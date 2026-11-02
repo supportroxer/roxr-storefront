@@ -15,7 +15,7 @@ const starterProducts = [
 starterProducts.forEach(p=>{p.stock=20;p.published=true});
 let products=starterProducts;
 try{const saved=JSON.parse(localStorage.getItem('roxr-products')||'null');if(Array.isArray(saved)&&saved.length)products=saved}catch{}
-const imageUrl=(id,w=700)=>/^(https?:|\/|data:|blob:)/i.test(String(id||''))?id:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
+const imageUrl=(id,w=700)=>{const value=String(id||'');const safeId=value==='photo-1625910513413-5fc45e1a40b5'?'photo-1521572163474-6864f9cf17ab':value;if(/^(https?:|\/|data:|blob:)/i.test(safeId))return safeId;return `https://images.unsplash.com/${safeId}?auto=format&fit=crop&w=${w}&q=85`};
 const productImages=p=>Array.isArray(p.images)&&p.images.length?p.images.filter(Boolean):p.image?[p.image]:[];
 const demoProduct=products.find(p=>String(p.id)==='1');
 if(demoProduct&&productImages(demoProduct).length<2){demoProduct.image=teeFront;demoProduct.images=[teeFront,teeBack,teeDetail];try{localStorage.setItem('roxr-products',JSON.stringify(products))}catch{}}
