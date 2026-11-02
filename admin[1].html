@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#11110f" />
+  <title>ROXR · Store Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="admin-auth.css" />
+  <link rel="stylesheet" href="responsive.css" />
+</head>
+<body>
+  <section class="admin-login" id="admin-login">
+    <a class="brand login-brand" href="index.html">ROXR<span>®</span><small>STORE ADMIN</small></a>
+    <div class="login-card"><p class="eyebrow">PRIVATE STORE ACCESS</p><h1>Welcome <em>back.</em></h1><p class="login-intro">Sign in with your ROXR administrator account.</p>
+      <form id="admin-login-form"><label>Email address<input type="email" name="email" autocomplete="username" required placeholder="you@yourstore.com"/></label><label>Password<input type="password" name="password" autocomplete="current-password" required placeholder="Your password"/></label><button class="primary-button login-submit" type="submit">SIGN IN ↗</button></form>
+      <p id="auth-message" class="auth-message" role="status">Login requires a separate ROXR Supabase project and an invited administrator account.</p>
+      <button class="local-preview-button" id="local-preview" type="button" hidden>OPEN LOCAL PREVIEW ONLY</button>
+      <small class="login-security">Admin access is restricted to the configured email allowlist. Do not enable public signups.</small>
+    </div>
+    <a class="login-back" href="index.html">← Back to ROXR storefront</a>
+  </section>
+  <div class="admin-shell" id="admin-workspace" hidden>
+    <aside class="admin-sidebar">
+      <a class="brand" href="index.html">ROXR<span>®</span><small>STORE ADMIN</small></a>
+      <nav aria-label="Admin navigation">
+        <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
+        <button class="nav-item" data-page="products"><span>▣</span> Products & stock</button>
+        <button class="nav-item" data-page="orders"><span>▤</span> Orders</button>
+        <button class="nav-item" data-page="content"><span>✳</span> Storefront content</button>
+        <button class="nav-item" data-page="support"><span>◌</span> Support requests</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="local-indicator"></span> LOCAL PREVIEW MODE<a href="index.html">← Back to storefront</a></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar"><div><p class="eyebrow">ROXR · STORE CONTROL</p><h1 id="page-title">Overview</h1></div><div class="top-actions"><span class="preview-pill">LOCAL DEMO · NOT LIVE</span><a class="store-link" href="index.html">View storefront ↗</a><button class="secondary-button logout-button" id="admin-logout" type="button">LOG OUT</button></div></header>
+      <div class="demo-warning"><b>Prototype admin panel</b><span>Changes save only in this browser’s local storage. There is no admin login, shared database, live orders, or payment connection. Don’t enter real customer data here.</span></div>
+      <section class="admin-page active" id="page-overview">
+        <div class="welcome-row"><div><p class="eyebrow">YOUR STORE, AT A GLANCE</p><h2>Make it <em>ROXR.</em></h2><p>Manage the demo catalog, stock and storefront copy.</p></div><button class="primary-button" data-goto="products">＋ ADD A PRODUCT</button></div>
+        <div class="stat-grid"><article class="stat-card"><span>LIVE CATALOG ITEMS</span><strong id="stat-products">0</strong><small>Published products in this browser</small></article><article class="stat-card"><span>LOW STOCK</span><strong id="stat-low">0</strong><small>Products with 5 or fewer pieces</small></article><article class="stat-card"><span>ORDERS</span><strong>—</strong><small>Connect an ecommerce backend</small></article><article class="stat-card"><span>SUPPORT REQUESTS</span><strong id="stat-support">0</strong><small>Local drafts only</small></article></div>
+        <div class="overview-grid"><article class="panel"><div class="panel-head"><div><p class="eyebrow">CATALOG</p><h3>Products needing attention</h3></div><button class="text-button" data-goto="products">MANAGE CATALOG ↗</button></div><div id="low-stock-list" class="compact-list"></div></article><article class="panel dark-panel"><p class="eyebrow">NEXT STEPS</p><h3>Connect the real shop.</h3><p>Use Shopify or another commerce backend for secure admin login, shared product and inventory data, order management, payments and customer records.</p><div class="connect-list"><span>01</span> Connect store and inventory <span>02</span> Set up payments and shipping <span>03</span> Add admin accounts</div><small>The current panel is a local UI prototype.</small></article></div>
+      </section>
+      <section class="admin-page" id="page-products">
+        <div class="section-toolbar"><div><p class="eyebrow">PRODUCT CATALOG</p><h2>Products & stock</h2><p>Update items shown on this browser’s storefront.</p></div><div class="toolbar-actions"><button class="secondary-button" id="export-products">EXPORT CSV ↓</button><button class="primary-button" id="add-product">＋ ADD PRODUCT</button></div></div>
+        <div class="filter-bar"><input id="product-search" type="search" placeholder="Search products…"/><select id="stock-filter"><option value="all">All products</option><option value="low">Low stock</option><option value="hidden">Unpublished</option></select></div>
+        <div class="table-panel"><table><thead><tr><th>PRODUCT</th><th>PRICE</th><th>STOCK</th><th>STATUS</th><th></th></tr></thead><tbody id="products-table"></tbody></table><div class="mobile-products" id="mobile-products"></div></div>
+        <p class="page-footnote">Inventory edits in this demo do not reserve stock or process sales. A live checkout needs server-side stock updates.</p>
+      </section>
+      <section class="admin-page" id="page-orders">
+        <div class="section-toolbar"><div><p class="eyebrow">SALES</p><h2>Orders</h2><p>Order processing is not connected in this prototype.</p></div></div>
+        <div class="empty-state"><span>▤</span><h3>No live orders connected</h3><p>When an ecommerce backend is connected, this area can show order number, buyer, total, payment state, fulfillment and returns.</p><button class="secondary-button" data-goto="content">SET UP STORE CONTENT</button></div>
+      </section>
+      <section class="admin-page" id="page-content">
+        <div class="section-toolbar"><div><p class="eyebrow">BRAND EXPERIENCE</p><h2>Storefront content</h2><p>Edit the main copy shown on the ROXR homepage.</p></div></div>
+        <form class="panel content-form" id="content-form"><label>Hero heading, first line<input name="heroTop" maxlength="50" placeholder="OWN YOUR"/></label><label>Hero heading, second line<input name="heroEm" maxlength="50" placeholder="CHAOS."/></label><label>Hero subtitle<input name="heroSub" maxlength="120" placeholder="Built for those who don’t follow the crowd."/></label><label>Announcement bar<input name="announcement" maxlength="100" placeholder="NEW DROP · FIND YOUR FIT"/></label><label>Promo / collection note<input name="dropNote" maxlength="120" placeholder="Fresh styles. Same attitude."/></label><div class="form-actions"><button class="primary-button" type="submit">SAVE LOCAL PREVIEW</button><span id="content-saved" role="status"></span></div><p class="page-footnote">Product claims, return terms, shipping promises and customer reviews must be verified before publication.</p></form>
+        <article class="panel integration-card"><p class="eyebrow">CUSTOMER CARE</p><h3>Support integrations</h3><p>WhatsApp automation, live order tracking, returns and abandoned-cart recovery need a verified business number, customer opt-in and service provider. They are not activated by saving this page.</p></article>
+      </section>
+      <section class="admin-page" id="page-support">
+        <div class="section-toolbar"><div><p class="eyebrow">CUSTOMER CARE</p><h2>Support requests</h2><p>Drafts saved in this browser. Nothing is sent to the ROXR team.</p></div><button class="secondary-button" id="clear-support">CLEAR LOCAL DRAFTS</button></div>
+        <div class="support-list" id="support-list"></div>
+      </section>
+      <footer class="admin-footer">ROXR STORE ADMIN · LOCAL PREVIEW BUILD <span>© 2026 ROXR</span></footer>
+    </main>
+  </div>
+  <dialog id="product-dialog"><form method="dialog" id="product-form"><div class="dialog-head"><div><p class="eyebrow">CATALOG EDITOR</p><h2 id="product-dialog-title">Add product</h2></div><button class="icon-close" value="cancel" aria-label="Close">×</button></div><input type="hidden" name="id"/><label>Product name<input name="name" required maxlength="80"/></label><div class="form-two"><label>Price (₹)<input name="price" type="number" min="0" step="1" required/></label><label>Stock quantity<input name="stock" type="number" min="0" step="1" required/></label></div><div class="form-two"><label>Category / tag<input name="tag" required placeholder="OVERSIZED"/></label><label>Audience<select name="gender"><option>Men</option><option>Women</option><option>Unisex</option></select></label></div><label>Fit details<input name="fit" placeholder="Relaxed fit"/></label><label>Product image URL or Unsplash photo ID<input name="image" placeholder="https://… or photo-…" required/></label><label>Colours (hex, comma separated)<input name="colors" placeholder="#171715,#eee9dd"/></label><label class="check-label"><input name="published" type="checkbox" checked/> Published on storefront</label><div class="dialog-actions"><button class="secondary-button" type="button" id="delete-product" hidden>DELETE</button><button class="secondary-button" value="cancel">CANCEL</button><button class="primary-button" type="submit" value="save">SAVE PRODUCT</button></div></form></dialog>
+  <div class="toast" id="admin-toast" role="status"></div>
+  <script>window.ROXR_SUPABASE_CONFIG=window.ROXR_SUPABASE_CONFIG||{url:'',anonKey:'',adminEmails:[]};</script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+  <script src="admin-auth.js"></script>
+</body>
+</html>
