@@ -154,3 +154,14 @@
 .product-carousel-arrow:hover:not(:disabled){background:var(--lime);color:#111;border-color:#111}
 .product-carousel-arrow[hidden]{display:none}
 @media(max-width:620px){.product-carousel-arrow{top:clamp(95px,31vw,145px);width:38px;height:38px;font-size:25px;box-shadow:0 4px 14px #0003}.product-carousel-arrow.previous{left:7px}.product-carousel-arrow.next{right:7px}}
+
+/* Give Men/Women category selections a more editorial, oversized product layout. */
+.products-section.is-gender-filter .product-card { flex-basis: calc((100% - 13px) / 2); }
+.products-section.is-gender-filter .product-photo { height: clamp(360px, 48vw, 560px); }
+@media (max-width: 900px) {
+  .products-section.is-gender-filter .product-card { flex-basis: calc((100% - 13px) / 2); }
+}
+@media (max-width: 620px) {
+  .products-section.is-gender-filter .product-card { flex-basis: 100%; }
+  .products-section.is-gender-filter .product-photo { height: clamp(420px, 118vw, 620px); }
+}
