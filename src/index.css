@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "./legacy/styles.css";
+@import "./legacy/features.css";
+@import "./legacy/admin.css";
+@import "./legacy/admin-auth.css";
+@import "./legacy/responsive.css";

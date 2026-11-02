@@ -1,0 +1,8 @@
+node_modules/
+.npm-cache/
+.openai/
+dist/
+.env
+.env.*
+!.env.example
+src/legacy/supabase-config.js
