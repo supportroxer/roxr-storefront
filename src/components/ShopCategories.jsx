@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import menHero from '../assets/categories/mens-streetwear-hero-ai.jpg';
 import womenHero from '../assets/categories/women-hero-ai.jpg';
 import menGraphic from '../assets/categories/men-graphic-tee.jpg';
@@ -39,6 +40,8 @@ const menProducts = [
 ];
 
 function Collection({ gender, eyebrow, title, image, alt, headline, action, products, className = '' }) {
+  const railRef = useRef(null);
+  const scrollRail = (direction) => railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth * 0.82, behavior: 'smooth' });
   return <div className={`shop-category-collection ${className}`}>
     <div className="shop-category-title">
       <div><p className="eyebrow">{eyebrow}</p><h3>{title}</h3></div>
@@ -49,21 +52,60 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
       <span className="category-hero-shade" aria-hidden="true"></span>
       <span className="category-hero-copy"><small>{eyebrow}</small><strong>{headline}</strong><span>{action} <b aria-hidden="true">↗</b></span></span>
     </a>
-    <div className="category-tile-grid" aria-label={`${title} featured products`}>
-      {products.map((product) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} key={product.title}>
-        <span className="category-tile-image"><img src={product.image} alt={product.alt} loading="lazy" /></span>
-        <span className="category-tile-copy"><strong>{product.title}</strong><small>{product.note}</small><b>{product.price}</b></span>
-      </a>)}
+    <div className="horizontal-rail-wrap">
+      <div className="category-tile-grid" ref={railRef} role="region" aria-label={`${title} featured products`} tabIndex={0}>
+        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} key={product.title} aria-label={`${index + 1} of ${products.length}: ${product.title}`}>
+          <span className="category-tile-image"><img src={product.image} alt={product.alt} loading="lazy" /></span>
+          <span className="category-tile-copy"><strong>{product.title}</strong><small>{product.note}</small><b>{product.price}</b></span>
+        </a>)}
+      </div>
+      <div className="horizontal-rail-controls" aria-label={`${title} carousel controls`}>
+        <button type="button" onClick={() => scrollRail(-1)} aria-label={`Scroll ${title} products left`}>‹</button>
+        <button type="button" onClick={() => scrollRail(1)} aria-label={`Scroll ${title} products right`}>›</button>
+      </div>
     </div>
   </div>;
 }
 
 export default function ShopCategories() {
-  return <section className="shop-categories" aria-label="Shop ROXR collections">
+  const [showAll, setShowAll] = useState(false);
+  const quickCategories = [
+    { title: 'Hoodies', image: menHoodieBlack, gender: 'Men', category: 'Hoodie' },
+    { title: 'Sweatshirts', image: menHoodieGreen, gender: 'Men', category: 'Hoodie' },
+    { title: 'Jackets', image: menStreetFit, gender: 'Men', category: 'All' },
+    { title: 'T-shirts', image: menGraphic, gender: 'Men', category: 'Tee' },
+    { title: 'Women’s tops', image: womenCheckVest, gender: 'Women', category: 'Tee' },
+    { title: 'Polos', image: menPolo, gender: 'Men', category: 'Polo' },
+  ];
+  const quickRailRef = useRef(null);
+  const scrollQuickRail = (direction) => quickRailRef.current?.scrollBy({ left: direction * quickRailRef.current.clientWidth * 0.82, behavior: 'smooth' });
+  return <section className="shop-categories" id="shop-categories" aria-label="Shop ROXR collections">
     <div className="shop-categories-heading">
       <p className="eyebrow">SHOP BY COLLECTION</p>
       <h2>FIND YOUR <em>FIT.</em></h2>
       <p>Explore the latest ROXR styles for every day.</p>
+    </div>
+    <div className="quick-category-block" aria-label="Browse categories">
+      <div className="horizontal-rail-wrap quick-category-rail-wrap">
+        <div className="quick-category-grid" ref={quickRailRef} role="region" aria-label="Browse clothing categories" tabIndex={0}>
+          {quickCategories.slice(0, showAll ? quickCategories.length : 3).map((category, index) => <a className="quick-category" href="#best" data-collection-category={category.category} data-gender={category.gender} key={category.title} aria-label={`${index + 1} of ${showAll ? quickCategories.length : 3}: ${category.title}`}>
+            <span className="quick-category-image"><img src={category.image} alt={`${category.title} collection`} loading="lazy" /></span>
+            <span>{category.title}</span>
+          </a>)}
+        </div>
+        <div className="horizontal-rail-controls" aria-label="Category carousel controls">
+          <button type="button" onClick={() => scrollQuickRail(-1)} aria-label="Scroll categories left">‹</button>
+          <button type="button" onClick={() => scrollQuickRail(1)} aria-label="Scroll categories right">›</button>
+        </div>
+      </div>
+      <button className="show-categories-button" type="button" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
+        {showAll ? 'Show fewer categories' : 'Show all categories'} <span aria-hidden="true">{showAll ? '⌃' : '⌄'}</span>
+      </button>
+    </div>
+    <div className="trust-badges" aria-label="Shopping benefits">
+      <div><span aria-hidden="true">₹</span><b>Cash on delivery</b></div>
+      <div><span aria-hidden="true">▣</span><b>Free shipping</b></div>
+      <div><span aria-hidden="true">↻</span><b>Easy returns</b></div>
     </div>
     <Collection gender="Women" eyebrow="NEW SEASON · WOMEN" title="Women’s tops" image={womenHero} alt="Model wearing a gold top in a warm boutique" headline={<>TOPS THAT<br />FEEL LIKE YOU.</>} action="Explore women’s tops" products={womenProducts} />
     <Collection gender="Men" eyebrow="ROXR · STREET DIVISION" title="Men’s streetwear" image={menHero} alt="Men’s streetwear look in a bright modern loft" headline={<>MADE FOR<br />THE EVERYDAY.</>} action="Shop men’s streetwear" products={menProducts} className="shop-category-collection-men" />
