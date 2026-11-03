@@ -3,8 +3,10 @@ import Announcement from '../components/Announcement.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import Hero from '../components/Hero.jsx';
 import ShopByStyle from '../components/ShopByStyle.jsx';
+import ShopCategories from '../components/ShopCategories.jsx';
 import NewDrop from '../components/NewDrop.jsx';
 import BestSellers from '../components/BestSellers.jsx';
+import FullLook from '../components/FullLook.jsx';
 import FitPromo from '../components/FitPromo.jsx';
 import Story from '../components/Story.jsx';
 import Quality from '../components/Quality.jsx';
@@ -36,7 +38,7 @@ export default function StorefrontPage() {
   return <>
     <Announcement /><SiteHeader />
     <main id="home">
-      <Hero /><ShopByStyle /><NewDrop /><BestSellers /><FitPromo /><Story />
+      <Hero /><ShopByStyle /><ShopCategories /><NewDrop /><BestSellers /><FullLook /><FitPromo /><Story />
       <Quality /><FabricStory /><Oversized /><WhyRoxr /><Reviews /><FinalCta /><SocialStrip />
     </main>
     <SiteFooter /><Overlay /><CartDrawer /><FitDrawer /><SearchDrawer /><ServiceDrawer /><SupportBubble /><Toast />

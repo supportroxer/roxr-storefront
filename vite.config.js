@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  cacheDir: resolve(process.cwd(), '.vite-cache'),
   build: {
     rollupOptions: {
       input: {

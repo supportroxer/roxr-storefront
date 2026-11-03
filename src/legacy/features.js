@@ -5,11 +5,14 @@
   const content = document.querySelector('#feature-content');
   const title = document.querySelector('#feature-title');
   const overlay = document.querySelector('#overlay');
+  let productGalleryTimer;
   const esc = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const note = text => { const el=document.querySelector('#toast'); el.textContent=text; el.classList.add('show'); clearTimeout(window.roxrToast); window.roxrToast=setTimeout(()=>el.classList.remove('show'),3400); };
   const open = (heading, html) => {
+    clearInterval(productGalleryTimer);
     document.querySelectorAll('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true')});
-    title.textContent=heading; content.innerHTML=html; overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+    drawer.classList.toggle('product-mode', heading.startsWith('product:'));
+    title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=html; overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
   };
   const field=(label,name,type='text',placeholder='')=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" required></label>`;
   const startPage={
@@ -37,14 +40,54 @@
     checkout:()=>open('SECURE CHECKOUT',`<p class="service-lede">Demo checkout layout based on the supplied brief. No order or payment is submitted from this preview.</p><form data-service-form="checkout"><h3 class="service-subhead">01 · CONTACT</h3>${field('MOBILE NUMBER','phone','tel','10-digit mobile number')}${field('EMAIL','email','email','you@example.com')}<h3 class="service-subhead">02 · DELIVERY ADDRESS</h3>${field('FULL NAME','name','text','Name for delivery')}${field('PIN CODE','pin','text','6-digit PIN code')}${field('HOUSE / STREET','address','text','Delivery address')}${field('AREA, CITY & STATE','city','text','Area, city, state')}<h3 class="service-subhead">03 · PAYMENT</h3><label class="pay-choice"><input type="radio" name="payment" value="UPI" checked> UPI</label><label class="pay-choice"><input type="radio" name="payment" value="Card"> Credit / debit card</label><label class="pay-choice"><input type="radio" name="payment" value="COD"> Cash on delivery (planned)</label><div class="notice-box">Payment provider, delivery rates, taxes and actual cart totals must be connected before orders can be placed.</div><button class="button button-dark service-submit">REVIEW DEMO CHECKOUT</button></form><p id="service-result" aria-live="polite"></p>`)
   };
   const productDetails = card => {
-    const name=card.querySelector('.product-name')?.textContent||'ROXR piece';
-    const price=card.querySelector('.product-price')?.textContent||'';
-    const image=card.querySelector('.product-photo img')?.src||'';
-    const fit=card.querySelector('.product-meta')?.textContent||'Fit details coming soon';
     const id=card.dataset.product;
-    open(name.toUpperCase(),`<div class="product-detail"><img src="${esc(image)}" alt="${esc(name)}"><div><p class="eyebrow">ROXR · DROP 01</p><h3>${esc(name)}</h3><strong class="detail-price">${esc(price)}</strong><p>${esc(fit)}</p><p>Colour: choose your colour when live inventory is connected.</p><div class="size-choices">${['S','M','L','XL','XXL'].map(s=>`<button type="button" data-detail-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div><button class="button button-dark service-submit" data-detail-add="${esc(id)}">ADD TO BAG ↗</button><button class="text-link detail-fit" data-open-fit>NOT SURE ABOUT SIZE? FIND MY SIZE ↗</button><h4>PRODUCT DETAILS</h4><p>Fabric, GSM, wash care and garment measurements must be confirmed for this specific product before launch.</p><h4>QUICK FAQ</h4><div class="faq-list"><details><summary>Is this 100% bio-washed cotton?</summary><p>Only show this claim after confirming the product material with the supplier.</p></details><details><summary>Will it shrink?</summary><p>Follow the garment care label. Do not promise zero shrinkage without verified testing.</p></details><details><summary>How long is delivery?</summary><p>Delivery estimates depend on your location and carrier; live delivery lookup is not connected.</p></details></div></div></div>`);
-    let selected=''; content.querySelectorAll('[data-detail-size]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.detailSize;content.querySelectorAll('[data-detail-size]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b?'true':'false')})}));
-    content.querySelector('[data-detail-add]').addEventListener('click',()=>{if(!selected){note('Choose a size first.');return}if(window.ROXRStore?.addToCart(id,selected))overlay.click();else note('Could not add this item. Please refresh the collection and try again.');});
+    const stored=(()=>{try{return (JSON.parse(localStorage.getItem('roxr-products')||'[]')).find(p=>String(p.id)===String(id))}catch{return null}})()||{};
+    const name=stored.name||card.querySelector('.product-name')?.textContent||'ROXR piece';
+    const price=Number(stored.price)||Number((card.querySelector('.product-price')?.textContent||'').replace(/[^0-9]/g,''))||0;
+    const fit=stored.fit||card.querySelector('.product-meta')?.textContent||'Everyday fit';
+    const rawImages=Array.isArray(stored.images)&&stored.images.length?stored.images:(stored.image?[stored.image]:[card.querySelector('.product-photo img')?.src||'']);
+    const photos=rawImages.filter(Boolean).map(src=>/^(https?:|\/|data:|blob:)/i.test(String(src))?String(src):`https://images.unsplash.com/${String(src)}?auto=format&fit=crop&w=1400&q=90`);
+    if(!photos.length)photos.push(card.querySelector('.product-photo img')?.src||'');
+    const colours=Array.isArray(stored.colors)&&stored.colors.length?stored.colors:['#171715'];
+    const all=window.ROXRStore?.getProducts?.()||[];
+    const candidates=all.filter(p=>String(p.id)!==String(id)&&p.published!==false);
+    const related=candidates.filter(p=>p.gender===stored.gender||p.tag===stored.tag).concat(candidates).filter((p,i,a)=>a.findIndex(x=>String(x.id)===String(p.id))===i).slice(0,6);
+    const srcOf=p=>{const src=Array.isArray(p.images)&&p.images.length?p.images[0]:p.image||'';return /^(https?:|\/|data:|blob:)/i.test(String(src))?String(src):`https://images.unsplash.com/${String(src)}?auto=format&fit=crop&w=500&q=85`};
+    const gallery=photos.map((src,i)=>`<button type="button" class="detail-thumb ${i===0?'active':''}" data-gallery-pick="${i}" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img src="${esc(src)}" alt="${esc(name)} view ${i+1}" loading="lazy"></button>`).join('');
+    const details=`<div class="product-page" data-product-detail="${esc(id)}">
+      <div class="product-detail-layout">
+        <section class="detail-gallery" aria-label="Product images">
+          <div class="detail-main-photo"><img data-gallery-main src="${esc(photos[0])}" alt="${esc(name)}"/><span class="detail-drop-tag">ROXR · DROP 01</span>${photos.length>1?`<button type="button" class="detail-gallery-arrow prev" data-gallery-step="-1" aria-label="Previous photo">‹</button><button type="button" class="detail-gallery-arrow next" data-gallery-step="1" aria-label="Next photo">›</button>`:''}</div>
+          ${photos.length>1?`<div class="detail-thumbs">${gallery}</div><p class="detail-gallery-hint">${photos.length} PRODUCT VIEWS · SWIPE TO EXPLORE</p>`:''}
+        </section>
+        <section class="detail-buy">
+          <p class="eyebrow">ROXR · ${esc(stored.tag||'DROP 01')}</p><h2>${esc(name)}</h2>
+          <div class="detail-price-row"><strong>₹${price.toLocaleString('en-IN')}</strong><span>Inclusive of taxes</span></div>
+          <p class="detail-fit-copy">${esc(fit)}</p><div class="detail-promo"><span>ROXR EVERYDAY</span><b>Made to move. Built to wear.</b></div>
+          <div class="detail-option-head"><b>COLOUR</b><span data-colour-label>${esc(colours[0])}</span></div>
+          <div class="detail-colours" role="radiogroup" aria-label="Choose colour">${colours.map((c,i)=>`<button type="button" class="detail-colour ${i===0?'selected':''}" style="--swatch:${esc(c)}" data-detail-colour="${esc(c)}" role="radio" aria-checked="${i===0}" aria-label="Colour ${i+1}"><span></span></button>`).join('')}</div>
+          <div class="detail-option-head size-title"><b>SELECT SIZE</b><button type="button" class="text-link" data-size-guide>SIZE GUIDE ↗</button></div>
+          <div class="size-choices" role="group" aria-label="Select a size">${['S','M','L','XL','XXL'].map(s=>`<button type="button" data-detail-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
+          <div class="size-guide-panel" data-size-guide-panel hidden><b>SIZE GUIDE</b><p>For the best fit, compare your measurements with the garment label. Choose your usual size for a regular fit, or size up for a roomier feel.</p><button type="button" data-open-fit>GET A SIZE ESTIMATE ↗</button></div>
+          <button class="button button-dark detail-add" data-detail-add="${esc(id)}">ADD TO BAG <span>↗</span></button>
+          <button class="text-link detail-fit" data-open-fit>NOT SURE ABOUT YOUR SIZE? FIND YOUR SIZE ↗</button>
+          <div class="detail-accordions"><details open><summary>PRODUCT DETAILS</summary><p>${esc(fit)}. Designed for everyday movement. Check the garment label for confirmed fabric and wash-care details.</p></details><details><summary>DELIVERY & RETURNS</summary><p>Delivery estimates depend on your PIN code. Contact ROXR support for help with an order or size exchange.</p></details><details><summary>CARE</summary><p>Follow the care instructions on the product label to keep your ROXR piece looking its best.</p></details></div>
+        </section>
+      </div>
+      ${related.length?`<section class="detail-related"><div class="detail-related-heading"><div><p class="eyebrow">MORE TO EXPLORE</p><h3>YOU MAY ALSO LIKE.</h3></div><span>ROXR FAVOURITES</span></div><div class="detail-related-rail">${related.map(p=>`<button class="detail-related-card" type="button" data-related-product="${esc(p.id)}"><img src="${esc(srcOf(p))}" alt="${esc(p.name)}" loading="lazy"><span><b>${esc(p.name)}</b><strong>₹${Number(p.price||0).toLocaleString('en-IN')}</strong></span><small>${esc(p.fit||p.tag||'ROXR')}</small></button>`).join('')}</div></section>`:''}
+    </div>`;
+    open(`product:${name.toUpperCase()}`,details);
+    let selectedSize='';let selectedColour=colours[0]||'';let activeImage=0;
+    let imageChangeRequest=0;const showImage=async index=>{const next=(index+photos.length)%photos.length;const request=++imageChangeRequest;const preload=new Image();preload.src=photos[next];try{if(!preload.complete)await new Promise((resolve,reject)=>{preload.onload=resolve;preload.onerror=reject});if(preload.naturalWidth===0||request!==imageChangeRequest)return;const main=content.querySelector('[data-gallery-main]');if(main)main.src=photos[next];activeImage=next;content.querySelectorAll('[data-gallery-pick]').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage))})}catch{}};
+    content.querySelectorAll('[data-gallery-pick]').forEach(b=>b.addEventListener('click',()=>showImage(Number(b.dataset.galleryPick))));
+    content.querySelectorAll('[data-gallery-step]').forEach(b=>b.addEventListener('click',()=>showImage(activeImage+Number(b.dataset.galleryStep))));
+    const mainPhoto=content.querySelector('.detail-main-photo');let touchStart=0;mainPhoto?.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});mainPhoto?.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>45)showImage(activeImage+(delta<0?1:-1))},{passive:true});
+    if(photos.length>1)productGalleryTimer=setInterval(()=>{if(!drawer.classList.contains('open')||!content.querySelector(`[data-product-detail="${CSS.escape(String(id))}"]`)){clearInterval(productGalleryTimer);return}if(document.hidden)return;showImage(activeImage+1)},3000);
+    content.querySelectorAll('[data-detail-size]').forEach(b=>b.addEventListener('click',()=>{selectedSize=b.dataset.detailSize;content.querySelectorAll('[data-detail-size]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))})}));
+    content.querySelectorAll('[data-detail-colour]').forEach(b=>b.addEventListener('click',()=>{selectedColour=b.dataset.detailColour;content.querySelectorAll('[data-detail-colour]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-checked',String(x===b))});const label=content.querySelector('[data-colour-label]');if(label)label.textContent=selectedColour}));
+    content.querySelector('[data-size-guide]')?.addEventListener('click',()=>{const panel=content.querySelector('[data-size-guide-panel]');panel.hidden=!panel.hidden});
+    content.querySelector('[data-detail-add]')?.addEventListener('click',()=>{if(!selectedSize){note('Choose a size first.');content.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return}if(window.ROXRStore?.addToCart(id,selectedSize,selectedColour))overlay.click();else note('Could not add this item. Please refresh the collection and try again.')});
+    content.querySelectorAll('[data-related-product]').forEach(b=>b.addEventListener('click',()=>{productDetails({dataset:{product:b.dataset.relatedProduct},querySelector:()=>null});content.scrollTop=0}));
   };
   document.addEventListener('click',e=>{
     const link=e.target.closest('[data-feature]'); if(link){e.preventDefault();const page=link.dataset.feature;(startPage[page]||startPage.faq)();return}
