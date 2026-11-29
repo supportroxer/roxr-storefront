@@ -6,7 +6,6 @@ import AdminToast from '../components/AdminToast.jsx';
 
 export default function AdminPage() {
   useEffect(() => {
-    window.ROXR_SUPABASE_CONFIG ||= { url: '', anonKey: '', adminEmails: [] };
     let active = true;
     (async () => {
       await import('../legacy/admin.js');

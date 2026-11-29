@@ -1,13 +1,14 @@
-# ROXR admin access setup
+# ROXR accounts setup
 
-The admin sign-in page is prepared for Supabase Auth, using a separate ROXR project. It is not connected until you configure the project.
+1. Create a separate Supabase project for ROXR. Enable email/password sign-in and email confirmation. Set the site URL and allowed redirect URLs to the ROXR site and the local development URL.
+2. Run `supabase/admin_roles.sql` in the Supabase SQL editor.
+3. Copy `.env.example` to `.env` and set the project URL and publishable/anon key. For deployment, set the same Vite environment variables in the build environment. Never use a secret or service-role key in the browser or commit it to Git.
+4. Create the administrator in Supabase Authentication, then grant their user ID access by running this in the SQL editor (replace the UUID with the user's actual ID):
 
-1. Create a new Supabase project for ROXR. Do not use the hostel project.
-2. In Supabase Authentication, create an administrator account and turn off public sign-ups.
-3. Copy `supabase-config.example.js` to `supabase-config.js` in this folder.
-4. Put the new project URL, its browser-safe publishable/anon key, and the administrator email in `supabase-config.js`.
-5. Never put a service-role key in website files. It bypasses database security.
+   `insert into public.admin_users (user_id) values ('00000000-0000-0000-0000-000000000000');`
 
-The configured email list currently controls the sign-in page UI. It does not protect shared database data by itself. Catalog edits and content are still kept in this browser's local storage; there is no shared database, order processing, or payment integration in this static prototype. Before storing shared/live business data, create the Supabase tables and row-level security policies and connect the admin operations to them.
+5. Customers may sign up from My Account and confirm their email. Signup does not grant admin rights. Further administrator grants are made by a trusted project owner in Supabase.
 
-When opened as a local file or on localhost, `OPEN LOCAL PREVIEW ONLY` is available so you can continue reviewing the panel without signing in. That preview is not secure and must not be used with real data.
+Supabase Auth stores passwords as hashes and manages sessions. The browser stores session tokens, not the password. Protect the Supabase owner account and configure production email delivery.
+
+The shared catalog starts empty. Administrators can add products using HTTPS image URLs; published products appear on the storefront. Database policies allow public reads of published products and only administrators to change products and storefront content. Signed-in customers can submit support requests and administrators can close them. Live orders, customer management, checkout and payments are not connected. Test account and database permissions against the configured project before using real data.

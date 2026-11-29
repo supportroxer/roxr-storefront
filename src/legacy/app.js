@@ -1,4 +1,5 @@
 import teeFront from '../assets/products/roxr-black-tee-front.png';
+import { authClient } from '../lib/auth.js';
 import teeBack from '../assets/products/roxr-black-tee-back.png';
 import teeDetail from '../assets/products/roxr-black-tee-detail.png';
 import heroCampaign from '../assets/roxr-hero-streetwear.png';
@@ -80,6 +81,7 @@ starterProducts.forEach(p=>{p.stock=20;p.published=true});
 let products=starterProducts;
 try{const saved=JSON.parse(localStorage.getItem('roxr-products')||'null');if(Array.isArray(saved)&&saved.length){const savedById=new Map(saved.map(product=>[String(product.id),product]));const seededIds=new Set(starterProducts.map(product=>String(product.id)));products=starterProducts.map(product=>{const existing=savedById.get(String(product.id));if(!existing)return product;const merged={...product,...existing,gender:product.gender};/* Refresh old demo photos while keeping any custom/admin-uploaded images. */if(typeof existing.image==='string'&&/^photo-[\w-]+$/.test(existing.image))merged.image=product.image;return merged}).concat(saved.filter(product=>!seededIds.has(String(product.id))))}}
 catch{}
+if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) products=[];
 const imageUrl=(id,w=1200)=>{const value=String(id||'');const safeId=value==='photo-1625910513413-5fc45e1a40b5'?'photo-1521572163474-6864f9cf17ab':value;if(/^(https?:|\/|data:|blob:)/i.test(safeId))return safeId;return `https://images.unsplash.com/${safeId}?auto=format&fit=crop&w=${w}&q=90`};
 const productImages=p=>Array.isArray(p.images)&&p.images.length?p.images.filter(Boolean):p.image?[p.image]:[];
 const collectionSlides={Men:['photo-1523398002811-999ca8dec234','photo-1529139574466-a303027c1d8b','photo-1521572163474-6864f9cf17ab'],Women:['photo-1539109136881-3be0616acf4b','photo-1503342217505-b0a15ec3261c','photo-1529139574466-a303027c1d8b']};
@@ -144,7 +146,7 @@ const demoProduct=products.find(p=>String(p.id)==='1');
 if(demoProduct&&productImages(demoProduct).length<2){demoProduct.image=teeFront;demoProduct.images=[teeFront,teeBack,teeDetail];try{localStorage.setItem('roxr-products',JSON.stringify(products))}catch{}}
 const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grid=document.querySelector('#product-grid');let currentFilter='All';let collectionFilter='All';let collectionSearch='';let visibleProductLimit=10;let cart=[];let saved=new Set();let stream=null;let scanSource=null;let posePromise=null;let toastTimer;const isSaved=id=>[...saved].some(value=>String(value)===String(id));
-function applyStoreSettings(){try{const s=JSON.parse(localStorage.getItem('roxr-store-settings')||'{}');if(s.heroTop||s.heroEm)document.querySelector('.hero h1').innerHTML=`${escapeHtml(s.heroTop||'OWN YOUR')}<br/><em>${escapeHtml(s.heroEm||'CHAOS.')}</em>`;if(s.heroSub)document.querySelector('.hero-sub').textContent=s.heroSub;if(s.announcement)document.querySelector('.announcement span:last-child').textContent=s.announcement;if(s.dropNote)document.querySelector('#drop .drop-copy p:not(.eyebrow)').textContent=s.dropNote}catch{}}
+function applyStoreSettings(s={}){if(s.heroTop||s.heroEm)document.querySelector('.hero h1').innerHTML=`${escapeHtml(s.heroTop||'OWN YOUR')}<br/><em>${escapeHtml(s.heroEm||'CHAOS.')}</em>`;if(s.heroSub)document.querySelector('.hero-sub').textContent=s.heroSub;if(s.announcement)document.querySelector('.announcement span:last-child').textContent=s.announcement;if(s.dropNote)document.querySelector('#drop .drop-copy p:not(.eyebrow)').textContent=s.dropNote}
 function renderProducts(){
   const isCollection=currentFilter==='Men'||currentFilter==='Women';
   const matches=products.filter(p=>{
@@ -258,3 +260,11 @@ async function estimate(){const height=Number(document.querySelector('#height-in
 const bmi=weight/((height/100)**2);if(!chest&&!waist){const bands=[{size:'S',max:20},{size:'M',max:23},{size:'L',max:26},{size:'XL',max:30},{size:'XXL',max:99}];sourceLabel='height and weight only (rough estimate)';document.querySelector('#fit-size').textContent=bands.find(r=>bmi<=r.max)?.size||'XXL';document.querySelector('#fit-result-text').textContent='This broad estimate uses height and weight only; it cannot account for body shape or your preferred fit. Compare the product’s actual garment measurements before choosing.'}else{const size=findSize(chest,waist);document.querySelector('#fit-size').textContent=size;document.querySelector('#fit-result-text').textContent=`Rough estimate from ${sourceLabel}${chest?`, estimated chest ${chest} cm`:''}${waist?` and waist ${waist} cm`:''}. Height and weight help contextualize the estimate. For a relaxed oversized look, consider sizing up.`}document.querySelector('#fit-result').hidden=false;document.querySelector('#fit-result').scrollIntoView({behavior:'smooth',block:'nearest'})}
 document.querySelector('#estimate-button').addEventListener('click',estimate);
 applyStoreSettings();renderProducts();renderCart();renderSearchResults();
+authClient().then(async db=>{
+  const settings=await db.from('store_settings').select('data').eq('id','storefront').maybeSingle();
+  if(!settings.error && settings.data) applyStoreSettings(settings.data.data);
+  const {data,error}=await db.from('products').select('id,data,published').eq('published',true).order('updated_at',{ascending:false});
+  if(error) throw error;
+  products=data.map(row=>({...row.data,id:row.id,published:row.published}));
+  renderProducts(); renderSearchResults();
+}).catch(()=>{});

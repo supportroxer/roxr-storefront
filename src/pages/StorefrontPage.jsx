@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { authClient } from '../lib/auth.js';
 import Announcement from '../components/Announcement.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import Hero from '../components/Hero.jsx';
@@ -36,6 +37,8 @@ function MobileBottomNav() {
 export default function StorefrontPage() {
   useEffect(() => {
     let active = true;
+    // Initialize on page load so Supabase can complete email confirmation redirects.
+    authClient().catch(() => {});
     (async () => {
       await import('../legacy/app.js');
       if (active) await import('../legacy/features.js');
