@@ -247,6 +247,7 @@ searchResults.addEventListener('click',e=>{
 document.querySelector('#newsletter').addEventListener('submit',e=>{e.preventDefault();document.querySelector('#newsletter-note').textContent='Newsletter signup is a preview; connect an email service to subscribe.';e.target.reset()});
 function showToast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
 
+document.querySelectorAll('#height-input,#weight-input').forEach(input=>input.addEventListener('input',()=>{document.querySelector('#fit-result').hidden=true;document.querySelector('#fit-error').textContent='';}));
 document.querySelector('#height-unit').addEventListener('change',e=>{
   const cm=e.target.value==='cm', input=document.querySelector('#height-input');
   input.value=''; input.placeholder=cm?'e.g. 168':'e.g. 5.6';

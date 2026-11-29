@@ -669,6 +669,22 @@ body { color:#111; }
 }
 .fit-promo-image { position:relative; inset:auto; grid-column:2; grid-row:1; min-height:440px; opacity:1!important; overflow:hidden; background:#eee; }
 .fit-promo-image img { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; object-position:center 28%; display:block; }
+.hero-index { display:none; }
+@media(max-width:620px){
+  .site-header{height:64px;padding-inline:16px;gap:10px}
+  .wordmark{font-size:27px;flex:none}
+  .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin-left:auto}
+  .header-actions .icon-button,.header-actions .menu-toggle{width:40px;height:44px;min-height:44px;margin:0;flex:none}
+  .header-actions .icon-button svg{width:20px;height:20px}
+  .header-actions [data-feature="account"]{display:none}
+  .hero-copy{left:18px;right:auto;top:auto;bottom:62px;transform:none;width:min(65%,300px);max-width:none}
+  .hero-copy .eyebrow{font-size:8px;line-height:1.45;max-width:24ch;margin-bottom:10px}
+  .hero h1{font-size:clamp(40px,11vw,62px);line-height:.88;letter-spacing:-.075em;margin-bottom:14px}
+  .hero-sub{font-size:12px;line-height:1.45;max-width:25ch;margin-bottom:16px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:8px;max-width:none}
+  .hero-cta .button{width:auto;min-width:0;min-height:42px;flex:1 1 110px;padding:9px 10px;font-size:9px}
+  .hero-caption{left:18px;right:18px}
+}
 .fit-promo-copy { position:relative; z-index:1; grid-column:1; grid-row:1; align-self:center; margin:0; padding:clamp(35px,6vw,88px); color:#111; }
 .fit-promo-copy .eyebrow { color:#666; }
 .fit-promo-copy h2 { color:#111; }
