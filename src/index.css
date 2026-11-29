@@ -812,6 +812,79 @@ html, body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Minimum pointer target for existing compact controls; visual glyphs stay small. */
+.product-heart,
+.close-drawer,
+.filter,
+.text-link,
+.skip-link,
+.roxr-wordmark,
+.footer-mark,
+.social-icons a,
+footer .footer-links a,
+.newsletter input,
+.newsletter button,
+.search-field input,
+.fit-field input,
+.fit-field select,
+.roxr-hamburger,
+.quick-add,
+.horizontal-rail-controls button,
+.full-look-arrow,
+.product-carousel-arrow,
+.story-content .button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.filter,
+.text-link,
+.roxr-wordmark,
+.footer-mark,
+.social-icons a,
+footer .footer-links a,
+.newsletter button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-heart {
+  width: 44px;
+  height: 44px;
+}
+.close-drawer {
+  display: grid;
+  place-items: center;
+}
+.newsletter button {
+  flex: 0 0 44px;
+}
+.roxr-hero-dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+}
+.roxr-hero-dot::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: 19px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.3);
+}
+.roxr-hero-dot.active {
+  width: 44px;
+}
+.roxr-hero-dot.active::before {
+  left: 15px;
+  width: 14px;
+  border-radius: 3px;
+  background: var(--roxr-red);
+}
 .roxr-error-page {
   min-height: 70vh;
   display: grid;
@@ -832,4 +905,12 @@ html, body {
   background: #11110f;
   color: #fff;
   font-size: 0.8rem;
+}
+
+/* AA contrast for small text on white backgrounds. */
+.quality-intro > p:last-child,
+.social-title small,
+.why-grid article > b,
+.roxr-bottom-nav-item span {
+  color: #666666;
 }

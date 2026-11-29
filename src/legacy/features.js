@@ -24,9 +24,10 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
   const open = (heading, html) => {
     clearInterval(productGalleryTimer);
     if (!heading.startsWith('product:')) clearProductHash();
-    document.querySelectorAll('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true')});
+    window.ROXRStore?.rememberDrawerFocus?.();
+    document.querySelectorAll('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true');d.inert=true});
     drawer.classList.toggle('product-mode', heading.startsWith('product:'));
-    title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=html; overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+    title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=html; overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); drawer.inert=false; document.body.style.overflow='hidden'; window.ROXRStore?.focusDrawer?.(drawer);
   };
   const field=(label,name,type='text',placeholder='',attrs='',required=true)=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" ${attrs} ${required?'required':''}></label>`;
   const razorpayPublicKey=import.meta.env.VITE_RAZORPAY_KEY_ID||'';

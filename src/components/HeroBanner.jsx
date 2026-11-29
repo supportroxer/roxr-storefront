@@ -3,18 +3,9 @@ import markup from '../templates/hero-banner.html?raw';
 import HtmlFragment from './HtmlFragment.jsx';
 
 const HERO_SLIDES = [
-  {
-    image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=90',
-    imageSet: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80 600w, https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=90 1200w',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=90',
-    imageSet: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80 600w, https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=90 1200w',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=90',
-    imageSet: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80 600w, https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=90 1200w',
-  },
+  { image: '/roxr-hero.webp' },
+  { image: '/look-men.webp' },
+  { image: '/look-women.webp' },
 ];
 
 export default function HeroBanner() {
@@ -63,7 +54,7 @@ export default function HeroBanner() {
     if (!img) return;
     const slide = HERO_SLIDES[activeIndex];
     img.src = slide.image;
-    img.srcset = slide.imageSet;
+    img.removeAttribute('srcset');
     // Update dot aria states
     document.querySelectorAll('.roxr-hero-dot').forEach((dot, i) => {
       dot.classList.toggle('active', i === activeIndex);

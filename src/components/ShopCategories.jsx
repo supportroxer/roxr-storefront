@@ -47,14 +47,14 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
       <div><p className="eyebrow">{eyebrow}</p><h3>{title}</h3></div>
       <span>{products.length} featured pieces</span>
     </div>
-    <a className={`category-hero category-hero-${gender.toLowerCase()}`} href="#best" data-collection-category="All" data-gender={gender} aria-label={action}>
+    <a className={`category-hero category-hero-${gender.toLowerCase()}`} href="#best" data-collection-category="All" data-gender={gender}>
       <img src={image} alt={alt} loading="lazy" />
       <span className="category-hero-shade" aria-hidden="true"></span>
       <span className="category-hero-copy"><small>{eyebrow}</small><strong>{headline}</strong><span>{action} <b aria-hidden="true">↗</b></span></span>
     </a>
     <div className="horizontal-rail-wrap">
       <div className="category-tile-grid" ref={railRef} role="region" aria-label={`${title} featured products`} tabIndex={0}>
-        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} key={product.title} aria-label={`${index + 1} of ${products.length}: ${product.title}`}>
+        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} key={product.title}>
           <span className="category-tile-image"><img src={product.image} alt={product.alt} loading="lazy" /></span>
           <span className="category-tile-copy"><strong>{product.title}</strong><small>{product.note}</small><b>{product.price}</b></span>
         </a>)}
