@@ -1,0 +1,57 @@
+# ROXR deployment
+
+## 1. Supabase
+
+1. Create a Supabase project. Enable email/password sign-in and email confirmation; set the site URL and redirect URLs to the deployed storefront origin.
+2. In the SQL editor, apply `supabase/migrations/0001_initial_schema.sql` through `0009_admin_operations.sql` in filename order.
+3. Run `supabase/seed.sql`, then `supabase/tests/rls_tests.sql`. Every RLS check must pass; the test script rolls back its changes.
+4. Upload product photos: set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` **in the shell only**, then run `node supabase/scripts/upload-images.mjs`. Never put the service-role key in `.env` or Git.
+5. Create the first administrator in Supabase Authentication and insert their user ID into `public.admin_users` as described in `src/legacy/ADMIN_SETUP.md`. Enable TOTP MFA and set it up from the admin Security page. Admin sessions end after 15 minutes of inactivity.
+
+## 2. Edge Functions
+
+Deploy every directory in `supabase/functions/` as a Supabase Edge Function: `create-order`, `cod-order`, `razorpay-webhook`, `cancel-order`, `refund-order`.
+
+Set these as Edge Function secrets (not browser variables):
+
+| Secret                                                           | Purpose                                     |
+| ---------------------------------------------------------------- | ------------------------------------------- |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` | Provided by Supabase for service-side calls |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                         | Server-side order creation and refunds      |
+| `RAZORPAY_WEBHOOK_SECRET`                                        | Verifies Razorpay webhook signatures        |
+| `SHIPPING_PAISE`, `TAX_RATE_BASIS_POINTS`                        | Optional; both default to `0`               |
+
+Point the Razorpay webhook at `https://<project>.supabase.co/functions/v1/razorpay-webhook` and subscribe to payment capture/refund events. Prices, stock, discounts and totals are always recalculated server-side; browser-submitted amounts are never accepted.
+
+## 3. Build
+
+```sh
+npm ci
+SITE_URL=https://your-store.example npm run build
+```
+
+Set these browser variables in the build environment:
+
+| Variable                        | Purpose                    |
+| ------------------------------- | -------------------------- |
+| `VITE_SUPABASE_URL`             | Supabase project URL       |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable/anon key       |
+| `VITE_RAZORPAY_KEY_ID`          | Razorpay **public** key id |
+
+`SITE_URL` writes the absolute URLs in `public/sitemap.xml`. The build still succeeds without it but emits a localhost sitemap, so set it for production.
+
+## 4. Hosting
+
+Upload `dist/`. `vercel.json` provides Vercel headers and rewrites; `public/_headers` and `public/_redirects` provide the same behaviour on Netlify. Keep `/admin.html` as a separate entry point. Do not enable generic client-side routing for asset paths.
+
+## 5. Verification
+
+```sh
+npm run lint
+npm test
+npm run build
+npx playwright install --with-deps chromium
+npm run test:e2e
+```
+
+Without Supabase and Razorpay credentials, the automated checks cover rendering, sanitisation helpers and product URL behaviour only. Live auth, SQL/RLS, Storage uploads, coupon redemption, payments, webhooks and refunds must be exercised against a configured project before launch.

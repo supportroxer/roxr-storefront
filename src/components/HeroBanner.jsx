@@ -20,7 +20,6 @@ const HERO_SLIDES = [
 export default function HeroBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
   const timerRef = useRef(null);
-  const touchStartRef = useRef(0);
   const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const startAutoplay = () => {
@@ -44,7 +43,18 @@ export default function HeroBanner() {
 
   useEffect(() => {
     startAutoplay();
-    return stopAutoplay;
+    const dots = document.querySelector('#roxr-hero-dots');
+    const onDotClick = event => {
+      const dot = event.target.closest('.roxr-hero-dot');
+      if (dot) goTo([...dots.children].indexOf(dot));
+    };
+    dots?.addEventListener('click', onDotClick);
+    window.ROXRHero = { goTo };
+    return () => {
+      stopAutoplay();
+      dots?.removeEventListener('click', onDotClick);
+      if (window.ROXRHero?.goTo === goTo) delete window.ROXRHero;
+    };
   }, []);
 
   // After the fragment is injected, swap the image src/srcset for the active slide.
@@ -64,13 +74,4 @@ export default function HeroBanner() {
   return (
     <HtmlFragment markup={markup} className="roxr-hero-banner-wrapper" />
   );
-}
-
-// Expose a global API so legacy code or other components can trigger slide changes.
-if (typeof window !== 'undefined') {
-  window.ROXRHero = {
-    goTo: (index) => {
-      // No-op placeholder; the React component manages its own state.
-    },
-  };
 }

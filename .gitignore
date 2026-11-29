@@ -7,3 +7,6 @@ dist/
 .env.*
 !.env.example
 src/legacy/supabase-config.js
+public/sitemap.xml
+test-results/
+playwright-report/

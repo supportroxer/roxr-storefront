@@ -38,21 +38,43 @@ export default function StorefrontPage() {
       await import('../legacy/app.js');
       if (active) await import('../legacy/features.js');
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
-  return <>
-    <Announcement />
-    <SiteHeader />
-    <main id="home" className="roxr-page-bottom-padding">
-      <HeroBanner />
-      <CategoryChips />
-      <TrustStrip />
-      <RecentlyViewed />
-      <ShopByStyle /><ShopCategories /><NewDrop /><BestSellers /><FullLook /><FitPromo /><Story />
-      <Quality /><FabricStory /><Oversized /><WhyRoxr /><FinalCta /><SocialStrip />
-    </main>
-    <SiteFooter /><Overlay /><CartDrawer /><FitDrawer /><SearchDrawer /><ServiceDrawer /><SupportBubble /><Toast />
-    <MobileBottomNav />
-  </>;
+  return (
+    <>
+      <Announcement />
+      <SiteHeader />
+      <main id="home" className="roxr-page-bottom-padding">
+        <HeroBanner />
+        <CategoryChips />
+        <TrustStrip />
+        <RecentlyViewed />
+        <ShopByStyle />
+        <ShopCategories />
+        <NewDrop />
+        <BestSellers />
+        <FullLook />
+        <FitPromo />
+        <Story />
+        <Quality />
+        <FabricStory />
+        <Oversized />
+        <WhyRoxr />
+        <FinalCta />
+        <SocialStrip />
+      </main>
+      <SiteFooter />
+      <Overlay />
+      <CartDrawer />
+      <FitDrawer />
+      <SearchDrawer />
+      <ServiceDrawer />
+      <SupportBubble />
+      <Toast />
+      <MobileBottomNav />
+    </>
+  );
 }

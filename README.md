@@ -17,11 +17,11 @@ npm run dev
 
 Set these in `.env` before signing in or loading catalog data:
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_SUPABASE_URL` | Supabase project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable/anon key |
-| `VITE_RAZORPAY_KEY_ID` | Razorpay **public** key id (only needed for checkout) |
+| Variable                        | Purpose                                               |
+| ------------------------------- | ----------------------------------------------------- |
+| `VITE_SUPABASE_URL`             | Supabase project URL                                  |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable/anon key                         |
+| `VITE_RAZORPAY_KEY_ID`          | Razorpay **public** key id (only needed for checkout) |
 
 Only public values belong in `.env`. A service-role key, Razorpay secret or any other private credential must never be committed or shipped to the browser — those go in Supabase Edge Function secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and optional `SHIPPING_PAISE` / `TAX_RATE_BASIS_POINTS` (both default to `0`). Deploy the functions in `supabase/functions/` and point the Razorpay webhook at `razorpay-webhook`.
 

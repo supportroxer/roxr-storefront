@@ -6,7 +6,7 @@ export const storeConfig = Object.freeze({
   brand: 'ROXR',
   currency: 'INR',
   locale: 'en-IN',
-  adminPath: '/admin.html',
+  adminPath: '/admin.html'
 });
 
 export function StoreProvider({ children }) {

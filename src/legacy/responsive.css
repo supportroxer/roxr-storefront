@@ -326,7 +326,7 @@ html,body { overflow-x: clip; }
 
 /* Keep garments crisp and fully visible on every screen size. */
 .hero-image {
-  background-image: url('../assets/roxr-hero-streetwear.png');
+  background-image: url('../assets/roxr-hero-streetwear.webp');
   background-position: center 38%;
   transform: none;
   filter: none;
