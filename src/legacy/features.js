@@ -1,4 +1,5 @@
 import { authClient } from '../lib/auth.js';
+import { escapeHtml as esc, safeColor } from '../lib/sanitize.js';
 
 (() => {
   // Support channel is intentionally unset until ROXR supplies its real business number.
@@ -8,7 +9,6 @@ import { authClient } from '../lib/auth.js';
   const title = document.querySelector('#feature-title');
   const overlay = document.querySelector('#overlay');
   let productGalleryTimer;
-  const esc = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const note = text => { const el=document.querySelector('#toast'); el.textContent=text; el.classList.add('show'); clearTimeout(window.roxrToast); window.roxrToast=setTimeout(()=>el.classList.remove('show'),3400); };
   const open = (heading, html) => {
     clearInterval(productGalleryTimer);
@@ -64,7 +64,7 @@ import { authClient } from '../lib/auth.js';
     const rawImages=Array.isArray(stored.images)&&stored.images.length?stored.images:(stored.image?[stored.image]:[card.querySelector('.product-photo img')?.src||'']);
     const photos=rawImages.filter(Boolean).map(src=>/^(https?:|\/|data:|blob:)/i.test(String(src))?String(src):`https://images.unsplash.com/${String(src)}?auto=format&fit=crop&w=1400&q=90`);
     if(!photos.length)photos.push(card.querySelector('.product-photo img')?.src||'');
-    const colours=Array.isArray(stored.colors)&&stored.colors.length?stored.colors:['#171715'];
+    const colours=(Array.isArray(stored.colors)&&stored.colors.length?stored.colors:['#171715']).map(c=>safeColor(c));
     const all=window.ROXRStore?.getProducts?.()||[];
     const candidates=all.filter(p=>String(p.id)!==String(id)&&p.published!==false);
     const related=candidates.filter(p=>p.gender===stored.gender||p.tag===stored.tag).concat(candidates).filter((p,i,a)=>a.findIndex(x=>String(x.id)===String(p.id))===i).slice(0,6);
@@ -81,7 +81,7 @@ import { authClient } from '../lib/auth.js';
           <div class="detail-price-row"><strong>₹${price.toLocaleString('en-IN')}</strong><span>Inclusive of taxes</span></div>
           <p class="detail-fit-copy">${esc(fit)}</p><div class="detail-promo"><span>ROXR EVERYDAY</span><b>Made to move. Built to wear.</b></div>
           <div class="detail-option-head"><b>COLOUR</b><span data-colour-label>${esc(colours[0])}</span></div>
-          <div class="detail-colours" role="radiogroup" aria-label="Choose colour">${colours.map((c,i)=>`<button type="button" class="detail-colour ${i===0?'selected':''}" style="--swatch:${esc(c)}" data-detail-colour="${esc(c)}" role="radio" aria-checked="${i===0}" aria-label="Colour ${i+1}"><span></span></button>`).join('')}</div>
+          <div class="detail-colours" role="radiogroup" aria-label="Choose colour">${colours.map((c,i)=>`<button type="button" class="detail-colour ${i===0?'selected':''}" style="--swatch:${c}" data-detail-colour="${c}" role="radio" aria-checked="${i===0}" aria-label="Colour ${i+1}"><span></span></button>`).join('')}</div>
           <div class="detail-option-head size-title"><b>SELECT SIZE</b><button type="button" class="text-link" data-size-guide>SIZE GUIDE ↗</button></div>
           <div class="size-choices" role="group" aria-label="Select a size">${['S','M','L','XL','XXL'].map(s=>`<button type="button" data-detail-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
           <div class="size-guide-panel" data-size-guide-panel hidden><b>SIZE GUIDE</b><p>For the best fit, compare your measurements with the garment label. Choose your usual size for a regular fit, or size up for a roomier feel.</p><button type="button" data-open-fit>GET A SIZE ESTIMATE ↗</button></div>
@@ -94,7 +94,7 @@ import { authClient } from '../lib/auth.js';
     </div>`;
     open(`product:${name.toUpperCase()}`,details);
     let selectedSize='';let selectedColour=colours[0]||'';let activeImage=0;
-    let imageChangeRequest=0;const showImage=async index=>{const next=(index+photos.length)%photos.length;const request=++imageChangeRequest;const preload=new Image();preload.src=photos[next];try{if(!preload.complete)await new Promise((resolve,reject)=>{preload.onload=resolve;preload.onerror=reject});if(preload.naturalWidth===0||request!==imageChangeRequest)return;const main=content.querySelector('[data-gallery-main]');if(main)main.src=photos[next];activeImage=next;content.querySelectorAll('[data-gallery-pick]').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage))})}catch{}};
+    let imageChangeRequest=0;const showImage=async index=>{const next=(index+photos.length)%photos.length;const request=++imageChangeRequest;const preload=new Image();preload.src=photos[next];try{if(!preload.complete)await new Promise((resolve,reject)=>{preload.onload=resolve;preload.onerror=reject});if(preload.naturalWidth===0||request!==imageChangeRequest)return;const main=content.querySelector('[data-gallery-main]');if(main)main.src=photos[next];activeImage=next;content.querySelectorAll('[data-gallery-pick]').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage))})}catch(error){console.warn('Product image could not load:',error)}};
     content.querySelectorAll('[data-gallery-pick]').forEach(b=>b.addEventListener('click',()=>showImage(Number(b.dataset.galleryPick))));
     content.querySelectorAll('[data-gallery-step]').forEach(b=>b.addEventListener('click',()=>showImage(activeImage+Number(b.dataset.galleryStep))));
     const mainPhoto=content.querySelector('.detail-main-photo');let touchStart=0;mainPhoto?.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});mainPhoto?.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>45)showImage(activeImage+(delta<0?1:-1))},{passive:true});

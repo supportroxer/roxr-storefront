@@ -1,27 +1,11 @@
-import teeFront from '../assets/products/roxr-black-tee-front.png';
-import teeBack from '../assets/products/roxr-black-tee-back.png';
-import teeDetail from '../assets/products/roxr-black-tee-detail.png';
 import { authClient } from '../lib/auth.js';
+import { escapeHtml } from '../lib/sanitize.js';
 
 (() => {
-  const starter = [
-    {id:1,name:'Classic Round Neck Tee',price:599,tag:'CORE TEE',gender:'Men',fit:'Regular fit · 220 GSM',image:'photo-1521572163474-6864f9cf17ab',colors:['#f4f0e9','#171715','#747b74'],badge:'BESTSELLER',stock:20,published:true},
-    {id:2,name:'Oversized ROXR Tee',price:799,tag:'OVERSIZED',gender:'Men',fit:'Relaxed fit · Drop shoulder',image:'photo-1523398002811-999ca8dec234',colors:['#151514','#e2ded3','#35433f'],badge:'NEW DROP',stock:20,published:true},
-    {id:3,name:'French Terry Hoodie',price:1099,tag:'FRENCH TERRY',gender:'Men',fit:'Heavyweight · Brushed inside',image:'photo-1556821840-3a63f95609a7',colors:['#35433f','#171715','#9c978a'],badge:'LIMITED',stock:20,published:true},
-    {id:4,name:'Ribbed Crop Tee',price:799,tag:'WOMEN',gender:'Women',fit:'Soft stretch · Cropped',image:'photo-1503342217505-b0a15ec3261c',colors:['#171715','#eee9dd','#843c35'],badge:'JUST IN',stock:20,published:true},
-    {id:5,name:'Everyday Polo',price:999,tag:'POLO',gender:'Men',fit:'Structured collar · Regular fit',image:'photo-1625910513413-5fc45e1a40b5',colors:['#171715','#f1ede4','#243c37'],badge:'',stock:20,published:true},
-    {id:6,name:'Graphic Back Tee',price:899,tag:'CORE TEE',gender:'Unisex',fit:'Relaxed fit · Screen print',image:'photo-1529139574466-a303027c1d8b',colors:['#f1eee6','#171715'],badge:'ROXR ORIGINAL',stock:20,published:true},
-    {id:7,name:'Boxy Heavy Tee',price:899,tag:'OVERSIZED',gender:'Women',fit:'Boxy fit · 260 GSM',image:'photo-1529139574466-a303027c1d8b',colors:['#555b50','#171715','#ede9e0'],badge:'',stock:20,published:true},
-    {id:8,name:'Essential Polo Tee',price:999,tag:'POLO',gender:'Unisex',fit:'Easy fit · Soft cotton',image:'photo-1625910513413-5fc45e1a40b5',colors:['#171715','#e9e4d8'],badge:'',stock:20,published:true}
-  ];
-  const read=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}};
-  let products=read('roxr-products',null);if(!Array.isArray(products)||!products.length)products=starter;
-  const settings={heroTop:'OWN YOUR',heroEm:'CHAOS.',heroSub:'Built for those who don’t follow the crowd.',announcement:'NEW DROP · FIND YOUR FIT',dropNote:'Fresh styles. Same attitude.',...read('roxr-store-settings',{})};
-  const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let products = [];
+  const settings={heroTop:'OWN YOUR',heroEm:'CHAOS.',heroSub:'Built for those who don’t follow the crowd.',announcement:'NEW DROP · FIND YOUR FIT',dropNote:'Fresh styles. Same attitude.'};
   const productImages=p=>Array.isArray(p?.images)&&p.images.length?p.images.filter(Boolean):p?.image?[p.image]:[];
-  const imageUrl=id=>{const value=String(id||'');const safeId=value==='photo-1625910513413-5fc45e1a40b5'?'photo-1521572163474-6864f9cf17ab':value;return /^(https?:|\/|data:|blob:)/i.test(safeId)?safeId:`https://images.unsplash.com/${safeId}?auto=format&fit=crop&w=120&q=80`};
-  const demoProduct=products.find(p=>String(p.id)==='1');
-  if(demoProduct&&productImages(demoProduct).length<2){demoProduct.image=teeFront;demoProduct.images=[teeFront,teeBack,teeDetail];try{localStorage.setItem('roxr-products',JSON.stringify(products))}catch{}}
+  const imageUrl=id=>{const value=String(id||'');const safeId=value==='photo-1625910513413-5fc45e1a40b5'?'photo-1521572163474-6864f9cf17ab':value;return /^(https?:\/\/|\/(?!\/)|blob:)/i.test(safeId)?safeId:`https://images.unsplash.com/${encodeURIComponent(safeId)}?auto=format&fit=crop&w=120&q=80`};
   const $=s=>document.querySelector(s);let toastTimer;
   function notify(message){const el=$('#admin-toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
   let sharedCatalog = false;

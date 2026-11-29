@@ -34,7 +34,7 @@ export default function StorefrontPage() {
   useEffect(() => {
     let active = true;
     // Initialize on page load so Supabase can complete email confirmation redirects.
-    authClient().catch(() => {});
+    authClient().catch(error => console.error('Account service could not start:', error));
     (async () => {
       await import('../legacy/app.js');
       if (active) await import('../legacy/features.js');
