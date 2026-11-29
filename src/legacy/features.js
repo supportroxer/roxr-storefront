@@ -110,7 +110,7 @@ import { authClient } from '../lib/auth.js';
     const link=e.target.closest('[data-feature]'); if(link){e.preventDefault();const page=link.dataset.feature;(startPage[page]||startPage.faq)();return}
     if(e.target.closest('.support-bubble')){open('HOW CAN WE HELP?',`<p class="service-lede">Pick a quick option. The support provider is not connected yet.</p><div class="support-menu"><button data-feature="track">📦 TRACK MY ORDER</button><button data-feature="returns">🔄 SIZE EXCHANGE OR RETURN</button><button data-feature="size">📏 HELP ME FIND MY SIZE</button><button data-feature="faq">💸 COD, PAYMENTS & FAQ</button><button data-contact="whatsapp">TALK TO THE ROXR TEAM</button></div><p class="service-footnote">Automatic WhatsApp replies and abandoned-cart messages require a verified business number, customer opt-in and a WhatsApp Business provider. They are not active in this preview.</p>`);return}
     if(e.target.closest('[data-open-fit]')){document.querySelector('#overlay').click();document.querySelector('.fit-open')?.click();return}
-    const card=e.target.closest('.product-card'); if(card&&!e.target.closest('button')){productDetails(card);return}
+    const card=e.target.closest('.product-card'); if(card&&!e.target.closest('button')){document.dispatchEvent(new CustomEvent('roxr:product-viewed',{detail:{productId:card.dataset.product}}));productDetails(card);return}
     if(e.target.closest('[data-contact="whatsapp"]')){if(!SUPPORT_WHATSAPP){note('Add ROXR’s verified WhatsApp number before launch.');return}window.open(`https://wa.me/${SUPPORT_WHATSAPP}`,'_blank','noopener');}
   });
   document.addEventListener('roxr:checkout',()=>startPage.checkout());

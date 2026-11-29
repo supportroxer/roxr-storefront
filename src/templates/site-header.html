@@ -1,31 +1,23 @@
-<header class="site-header">
-    <a class="wordmark" href="#home" aria-label="ROXR home">ROXR<span>®</span></a>
-    <nav class="main-nav" aria-label="Main navigation">
-      <a href="#home" class="active">Home</a>
-      <div class="nav-item" data-mega-item>
-        <a href="#shop" data-filter="Men" data-nav-toggle aria-haspopup="true" aria-expanded="false">Men</a>
-        <div class="mega-menu" aria-label="Men's collection">
-          <div class="mega-links"><p>SHOP MEN</p><a href="#shop" data-collection-category="All" data-gender="Men">Shop all men <span>↗</span></a><a href="#shop" data-collection-category="Tee" data-gender="Men">T-shirts</a><a href="#shop" data-collection-category="Polo" data-gender="Men">Polos</a><a href="#shop" data-collection-category="Hoodie" data-gender="Men">Hoodies & jackets</a><a href="#shop" data-collection-category="Jogger|Pants" data-gender="Men">Joggers & pants</a></div>
-          <div class="mega-links"><p>FEATURED</p><a href="#drop">New arrivals <span>↗</span></a><a href="#best">Best sellers <span>↗</span></a><a href="#fit-drawer" class="mega-note fit-open">Find your fit <span>↗</span><small>Get to know your ROXR size</small></a></div>
-          <a href="#shop" data-collection-category="All" data-gender="Men" class="mega-feature men-feature"><span>ROXR · STREET DIVISION</span><b>OWN THE<br/>EVERYDAY.</b><small>EXPLORE MEN ↗</small></a>
-        </div>
-      </div>
-      <div class="nav-item" data-mega-item>
-        <a href="#shop" data-filter="Women" data-nav-toggle aria-haspopup="true" aria-expanded="false">Women</a>
-        <div class="mega-menu" aria-label="Women's collection">
-          <div class="mega-links"><p>SHOP WOMEN</p><a href="#shop" data-collection-category="All" data-gender="Women">Shop all women <span>↗</span></a><a href="#shop" data-collection-category="Tee" data-gender="Women">T-shirts & tops</a><a href="#shop" data-collection-category="Crop" data-gender="Women">Crop tops</a><a href="#shop" data-collection-category="Hoodie" data-gender="Women">Hoodies & jackets</a><a href="#shop" data-collection-category="Jogger|Pants" data-gender="Women">Joggers & pants</a></div>
-          <div class="mega-links"><p>FEATURED</p><a href="#drop">New arrivals <span>↗</span></a><a href="#best">Best sellers <span>↗</span></a><a href="#fit-drawer" class="mega-note fit-open">Find your fit <span>↗</span><small>Find a fit that feels like you</small></a></div>
-          <a href="#shop" data-collection-category="All" data-gender="Women" class="mega-feature women-feature"><span>ROXR · URBAN DIVISION</span><b>MAKE IT<br/>YOUR OWN.</b><small>EXPLORE WOMEN ↗</small></a>
-        </div>
-      </div>
-      <a href="#drop">New arrivals</a><a href="#best">Best sellers</a><a href="#" data-feature="track">Track order</a>
-    </nav>
-    <div class="header-actions">
-      <button class="icon-button search-open" aria-label="Search products"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
-      <button class="icon-button fit-open" aria-label="Open size calculator"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg><span class="fit-dot"></span></button>
-      <button class="icon-button heart-open" aria-label="View saved items"><svg viewBox="0 0 24 24"><path d="M20.5 8.6c0 5.1-8.5 10.1-8.5 10.1S3.5 13.7 3.5 8.6a4.4 4.4 0 0 1 8.5-1.5 4.4 4.4 0 0 1 8.5 1.5Z"/></svg></button>
-      <button class="icon-button" aria-label="Account" data-feature="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-4.2 3.3-6.4 7.5-6.4s6.8 2.2 7.5 6.4"/></svg></button>
-      <button class="icon-button cart-open" aria-label="Open shopping bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span class="cart-count">0</span></button>
-      <button class="menu-toggle" aria-label="Open menu"><span></span><span></span></button>
-    </div>
-  </header>
+<!-- Site Header - mobile-first -->
+<header class="roxr-site-header" id="roxr-site-header">
+  <button class="roxr-hamburger" aria-label="Open menu" aria-expanded="false" id="roxr-hamburger">
+    <span></span>
+  </button>
+
+  <div class="roxr-header-center">
+    <a class="roxr-wordmark" href="#home" aria-label="ROXR home">
+      ROXR<svg class="roxr-logo-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </a>
+    <div class="roxr-tagline" id="roxr-tagline">OWN YOUR CHAOS.</div>
+  </div>
+
+  <div class="roxr-header-actions">
+    <button class="roxr-icon-button search-open" aria-label="Search products" id="roxr-search-open">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m21 21-4.3-4.3"/></svg>
+    </button>
+    <button class="roxr-icon-button cart-open" aria-label="Open shopping bag" id="roxr-cart-open">
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4l1-13z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+      <span class="roxr-badge" id="roxr-cart-badge">0</span>
+    </button>
+  </div>
+</header>
