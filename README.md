@@ -23,9 +23,9 @@ Set these in `.env` before signing in or loading catalog data:
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable/anon key |
 | `VITE_RAZORPAY_KEY_ID` | Razorpay **public** key id (only needed for checkout) |
 
-Only public values belong in `.env`. A service-role key, Razorpay secret or any other private credential must never be committed or shipped to the browser — those go in Supabase Edge Function secrets.
+Only public values belong in `.env`. A service-role key, Razorpay secret or any other private credential must never be committed or shipped to the browser — those go in Supabase Edge Function secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and optional `SHIPPING_PAISE` / `TAX_RATE_BASIS_POINTS` (both default to `0`). Deploy the functions in `supabase/functions/` and point the Razorpay webhook at `razorpay-webhook`.
 
-Apply the migrations in `supabase/migrations/` in filename order (`0001` … `0006`) in the Supabase SQL editor, then run `supabase/seed.sql` and `supabase/tests/rls_tests.sql`. To upload the seeded product photos, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the shell (never in `.env`) and run `node supabase/scripts/upload-images.mjs`. See [`src/legacy/ADMIN_SETUP.md`](src/legacy/ADMIN_SETUP.md) for administrator access.
+Apply the migrations in `supabase/migrations/` in filename order (`0001` … `0007`) in the Supabase SQL editor, then run `supabase/seed.sql` and `supabase/tests/rls_tests.sql`. To upload the seeded product photos, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the shell (never in `.env`) and run `node supabase/scripts/upload-images.mjs`. See [`src/legacy/ADMIN_SETUP.md`](src/legacy/ADMIN_SETUP.md) for administrator access.
 
 Vite prints a local URL. Open it on the computer, or use the computer's LAN IP on a phone connected to the same Wi-Fi.
 
