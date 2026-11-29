@@ -10,7 +10,7 @@ type QuoteLine = {
 
 const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
 
-export async function buildQuote(db: any, rawItems: unknown) {
+export async function buildQuote(db: any, rawItems: unknown, couponCode = '') {
   if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > 20) {
     throw new Error('Items could not be read. Refresh the bag and try again.');
   }
@@ -60,18 +60,35 @@ export async function buildQuote(db: any, rawItems: unknown) {
   }
 
   const subtotalPaise = lines.reduce((sum, line) => sum + line.line_total_paise, 0);
+  let discountPaise = 0;
+  let appliedCoupon = '';
+  const requested = String(couponCode || '').trim().toUpperCase();
+  if (requested) {
+    const { data: redeemed, error: couponError } = await db.rpc('redeem_coupon', { code: requested, subtotal: subtotalPaise });
+    if (couponError) throw new Error(/INVALID_COUPON/i.test(couponError.message) ? 'Invalid coupon code.' : 'Coupon could not be applied.');
+    discountPaise = Math.min(subtotalPaise, Math.max(0, Number(redeemed?.[0]?.discount_paise || 0)));
+    appliedCoupon = requested;
+  }
+
   const shippingInput = Number(Deno.env.get('SHIPPING_PAISE') || 0);
   const taxInput = Number(Deno.env.get('TAX_RATE_BASIS_POINTS') || 0);
   const shippingPaise = Number.isFinite(shippingInput) ? Math.max(0, Math.round(shippingInput)) : 0;
   const taxBasisPoints = Number.isFinite(taxInput) ? Math.max(0, Math.round(taxInput)) : 0;
   const taxPaise = Math.round(subtotalPaise * taxBasisPoints / 10000);
-  const totalPaise = subtotalPaise + shippingPaise + taxPaise;
+  const totalPaise = subtotalPaise - discountPaise + shippingPaise + taxPaise;
   return {
     lines,
     subtotalPaise,
+    couponCode: appliedCoupon,
+    discountPaise,
     shippingPaise,
     taxPaise,
     totalPaise,
     reserveItems: lines.map(line => ({ product_id: line.product_id, size: line.size, quantity: line.quantity })),
   };
+}
+
+export async function releaseCoupon(db: any, couponCode: string) {
+  if (!couponCode) return;
+  await db.rpc('release_coupon', { code: couponCode });
 }

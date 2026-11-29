@@ -17,7 +17,6 @@ import Quality from '../components/Quality.jsx';
 import FabricStory from '../components/FabricStory.jsx';
 import Oversized from '../components/Oversized.jsx';
 import WhyRoxr from '../components/WhyRoxr.jsx';
-import Reviews from '../components/Reviews.jsx';
 import FinalCta from '../components/FinalCta.jsx';
 import SocialStrip from '../components/SocialStrip.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -51,7 +50,7 @@ export default function StorefrontPage() {
       <TrustStrip />
       <RecentlyViewed />
       <ShopByStyle /><ShopCategories /><NewDrop /><BestSellers /><FullLook /><FitPromo /><Story />
-      <Quality /><FabricStory /><Oversized /><WhyRoxr /><Reviews /><FinalCta /><SocialStrip />
+      <Quality /><FabricStory /><Oversized /><WhyRoxr /><FinalCta /><SocialStrip />
     </main>
     <SiteFooter /><Overlay /><CartDrawer /><FitDrawer /><SearchDrawer /><ServiceDrawer /><SupportBubble /><Toast />
     <MobileBottomNav />

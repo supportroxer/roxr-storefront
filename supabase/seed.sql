@@ -1,4 +1,4 @@
--- Idempotent catalog seed. Run after migrations 0001-0006.
+-- Idempotent catalog seed. Run after migrations 0001-0008.
 -- Prices are rupees here and are stored as paise. Product images use the
 -- storage: scheme; upload the matching files with scripts/upload-images.mjs.
 
@@ -74,7 +74,42 @@ cross join (values ('S',4), ('M',6), ('L',5), ('XL',3), ('XXL',2)) as v(size, st
 on conflict (product_id, size) do update set stock = excluded.stock;
 
 insert into public.store_settings (id, data)
-values ('storefront', '{"heroTop":"OWN YOUR","heroEm":"CHAOS.","heroSub":"Built for those who don’t follow the crowd.","announcement":"NEW DROP · FIND YOUR FIT","dropNote":"Fresh styles. Same attitude."}'::jsonb)
-on conflict (id) do nothing;
+values ('storefront', '{
+  "heroTop": "OWN YOUR",
+  "heroEm": "CHAOS.",
+  "heroSub": "Built for those who don’t follow the crowd.",
+  "announcement": "NEW DROP · FIND YOUR FIT",
+  "dropNote": "Fresh styles. Same attitude.",
+  "heroOffer": "FLAT 25% OFF",
+  "heroCashback": "",
+  "heroVoucher": "FLAT 25% OFF",
+  "couponCode": "ROXR25",
+  "supportWhatsapp": "",
+  "supportEmail": "",
+  "faq": [
+    {"q":"How do I choose my size?","a":"Open Fit Studio for an estimate, then check the product fit notes and size guide before ordering."},
+    {"q":"How do I track my order?","a":"Sign in, open My Account and use Track Order with your ROXR reference and the phone number used at checkout."},
+    {"q":"Can I pay with cash on delivery?","a":"COD is selected at checkout. The confirmed total is shown before you place the order."},
+    {"q":"Can I cancel an order?","a":"Unpaid orders that are pending or confirmed can be cancelled from My Account. Paid orders need ROXR support."},
+    {"q":"How do I request an exchange or return?","a":"Open Returns & Exchanges, sign in and send your order number with the item and size you need."},
+    {"q":"How do I use a coupon?","a":"Enter an active code at checkout. The discount is calculated from the final item total on the server."}
+  ],
+  "policies": [
+    {"q":"Shipping","a":"Shipping and taxes, if any, are included in the confirmed checkout total before payment. Delivery timing depends on your PIN code and carrier."},
+    {"q":"Returns & exchanges","a":"Sign in and submit a request through Returns & Exchanges with your order reference. The ROXR team will respond with next steps."},
+    {"q":"Refunds","a":"Refunds for paid orders are handled by ROXR support through the original payment method."},
+    {"q":"Privacy","a":"ROXR stores the account, order and contact details needed to fulfil your order. Use the contact form for account or data requests."},
+    {"q":"Terms","a":"Prices, availability and order acceptance are confirmed at checkout. Orders are subject to stock confirmation."}
+  ]
+}'::jsonb)
+on conflict (id) do update set data = public.store_settings.data || excluded.data;
+
+insert into public.coupons (code, type, value, min_order_paise, active)
+values ('ROXR25', 'percent', 25, 0, true)
+on conflict (code) do update set
+  type = excluded.type,
+  value = excluded.value,
+  min_order_paise = excluded.min_order_paise,
+  active = true;
 
 commit;

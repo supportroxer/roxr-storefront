@@ -51,6 +51,8 @@ export function validateCheckout(body: Record<string, unknown>) {
   if (address.length < 5 || address.length > 200) throw new Error('Enter the house number and street.');
   const city = String(body.city ?? '').trim();
   if (city.length < 2 || city.length > 120) throw new Error('Enter area, city and state.');
+  const coupon = String(body.coupon ?? '').trim().toUpperCase();
+  if (coupon && !/^[A-Z0-9_-]{3,32}$/.test(coupon)) throw new Error('Enter a valid coupon code.');
   if (!['razorpay', 'cod'].includes(String(body.payment))) throw new Error('Choose a payment method.');
   if (!uuidPattern.test(String(body.idempotency_key ?? ''))) throw new Error('Checkout could not be started. Refresh and try again.');
   return {
@@ -60,6 +62,7 @@ export function validateCheckout(body: Record<string, unknown>) {
     pin,
     address,
     city,
+    coupon,
     payment: String(body.payment),
     idempotencyKey: String(body.idempotency_key),
     deliveryAddress: { name, phone, email, address, city, pin },

@@ -1,10 +1,20 @@
 import { authClient } from '../lib/auth.js';
 import { escapeHtml as esc, safeColor, safeImageUrl as safeUrl } from '../lib/sanitize.js';
 import { imageUrl } from '../lib/images.js';
+import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
 
 (() => {
-  // Support channel is intentionally unset until ROXR supplies its real business number.
-  const SUPPORT_WHATSAPP = '';
+  const storeSettings = () => window.ROXRStore?.getSettings?.() || defaultSettings;
+  const whatsappUrl = () => whatsappLink(storeSettings().supportWhatsapp);
+  const slugOf = (product) => product?.slug || `${String(product?.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product'}-${product?.id ?? ''}`;
+  const productToken = () => {
+    const match = /^#\/product\/([^/]+)$/.exec(location.hash || '');
+    if (!match) return '';
+    try { return decodeURIComponent(match[1]); } catch { return match[1]; }
+  };
+  const clearProductHash = () => {
+    if ((location.hash || '').startsWith('#/product/')) history.replaceState(null, '', location.pathname + location.search);
+  };
   const drawer = document.querySelector('#feature-drawer');
   const content = document.querySelector('#feature-content');
   const title = document.querySelector('#feature-title');
@@ -13,11 +23,12 @@ import { imageUrl } from '../lib/images.js';
   const note = text => { const el=document.querySelector('#toast'); el.textContent=text; el.classList.add('show'); clearTimeout(window.roxrToast); window.roxrToast=setTimeout(()=>el.classList.remove('show'),3400); };
   const open = (heading, html) => {
     clearInterval(productGalleryTimer);
+    if (!heading.startsWith('product:')) clearProductHash();
     document.querySelectorAll('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true')});
     drawer.classList.toggle('product-mode', heading.startsWith('product:'));
     title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=html; overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
   };
-  const field=(label,name,type='text',placeholder='',attrs='')=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" ${attrs} required></label>`;
+  const field=(label,name,type='text',placeholder='',attrs='',required=true)=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" ${attrs} ${required?'required':''}></label>`;
   const razorpayPublicKey=import.meta.env.VITE_RAZORPAY_KEY_ID||'';
   let razorpayScript;
   const loadRazorpay=()=>{
@@ -39,7 +50,8 @@ import { imageUrl } from '../lib/images.js';
     }
     throw new Error(message||'Request could not be completed.');
   };
-  const successBox=(order)=>`<div class="notice-box"><b>Order ${esc(order.reference)} confirmed.</b><br>${order.status==='cancelled'?'Your payment is being refunded.':'You can follow its progress from My Account.'}</div>`;
+  const successBox=(order)=>`<div class="notice-box"><b>Order ${esc(order.reference)} confirmed.</b><br>${order.discount_paise?`Coupon applied · ₹${(Number(order.discount_paise)/100).toLocaleString('en-IN')} saved.<br>`:''}${order.status==='cancelled'?'Your payment is being refunded.':'You can follow its progress from My Account.'}</div>`;
+  const pairsHtml=(value,fallback)=>{const pairs=parsePairs(value,fallback);return pairs.length?`<div class="faq-list">${pairs.map(pair=>`<details><summary>${esc(pair.q)}</summary><p>${esc(pair.a)}</p></details>`).join('')}</div>`:''};
   const waitForPayment=async(client,orderId)=>{
     for(let attempt=0;attempt<25;attempt++){
       const {data,error}=await client.from('orders').select('id,reference,status,payment_status').eq('id',orderId).maybeSingle();
@@ -51,24 +63,14 @@ import { imageUrl } from '../lib/images.js';
   };
   const startPage={
     track:()=>open('TRACK YOUR ORDER',`<p class="service-lede">Enter your ROXR order number and the phone used at checkout. Sign in to see tracking events.</p><form data-service-form="track">${field('ORDER NUMBER','order','text','e.g. ROXR-A1B2C3D4','pattern="ROXR-[A-Za-z0-9]{8}"')}${field('PHONE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}"')}<button class="button button-dark service-submit">CHECK ORDER STATUS ↗</button></form><div id="service-result" aria-live="polite"></div>`),
-    returns:()=>open('RETURNS & EXCHANGES',`<p class="service-lede">Start a size exchange or return request. Sign in to send your request to ROXR.</p><form data-service-form="returns">${field('ORDER NUMBER','order','text','Your order number')}${field('PHONE NUMBER','phone','tel','Phone used for the order')}<label class="service-field">WHAT DO YOU NEED?<select name="reason"><option>Change size</option><option>Return an item</option><option>Damaged or incorrect item</option></select></label><label class="service-field">NOTES<textarea name="notes" rows="3" placeholder="Tell us which item and size you need"></textarea></label><button class="button button-dark service-submit">SEND REQUEST ↗</button></form><p class="service-footnote">Draft policy for review: the provided brief suggests a 7-day request window and first size exchange. Confirm final terms before publishing them as a promise.</p><div id="service-result" aria-live="polite"></div>`),
-    size:()=>open('FIND YOUR PERFECT FIT',`<p class="service-lede">Use ROXR Fit Studio for an on-device estimate, then compare the garment's actual measurements before ordering.</p><button class="button button-dark" data-open-fit>OPEN SIZE CALCULATOR ↗</button><h3 class="service-subhead">HOW TO MEASURE</h3><div class="measurement-steps"><span>01 · CHEST</span><span>02 · SHOULDER</span><span>03 · LENGTH</span><span>04 · SLEEVE</span></div><div class="notice-box">Regular and oversized fits need separate garment charts. Verified garment measurements and fabric details have not been supplied yet, so this preview does not show an invented size chart.</div><p>Between sizes? Choose based on the fit you want: relaxed or closer to body. Always use the specific product's chart when available.</p>`),
-    faq:()=>open('QUICK ANSWERS',`<p class="service-lede">Answers shown here are launch-draft content. Replace delivery, fabric and exchange details with confirmed ROXR terms.</p><div class="faq-list">${[
-      ['How do I choose my size?','Open Fit Studio for an estimate and compare against the garment measurements on the product page.'],
-      ['How long does delivery take?','Delivery times depend on your PIN code and carrier. Connect a fulfilment provider to show an accurate estimate.'],
-      ['Do you offer COD?','Cash on delivery is planned in the supplied brief. Availability and any COD fee must be confirmed at checkout.'],
-      ['Can I exchange for another size?','The brief proposes a 7-day exchange window. Final conditions and pickup availability need confirmation before launch.'],
-      ['How should I wash my ROXR tee?','Follow the care label on the garment. Product-specific wash instructions should be added when inventory is finalized.'],
-      ['How can I cancel an order?','Contact ROXR with your order number. Cancellation actions are not connected in this demo.']
-    ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`),
-    policies:()=>open('POLICIES · DRAFTS',`<p class="service-lede">The supplied document contains example policy copy. These are editable placeholders, not approved legal or operational terms.</p><div class="faq-list">${[
-      ['Shipping','Confirm dispatch times, serviceable areas, prepaid shipping rules, COD fees and tracking provider before publishing.'],
-      ['Returns & exchanges','Confirm request window, eligibility, pickup process, exchange charges and refund timing.'],
-      ['Refunds','Confirm payment-provider settlement and refund timelines. Do not promise a fixed 48-hour refund until operations support it.'],
-      ['Privacy','Add the actual business identity, contact, data collection purposes, retention period and processors.'],
-      ['Terms & conditions','Add final pricing, stock, cancellation, delivery and dispute terms before taking orders.']
-    ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`),
-    contact:()=>open('CONTACT ROXR',`<p class="service-lede">Need help with a fit, order or exchange? Contact channels will appear here when ROXR supplies its real details.</p><div class="contact-options"><button class="service-action" data-contact="whatsapp">WHATSAPP THE TEAM ↗</button><div class="notice-box">Add ROXR’s verified WhatsApp number and support email before launch. No message is sent from this preview.</div></div>`),
+    returns:()=>open('RETURNS & EXCHANGES',`<p class="service-lede">Start a size exchange or return request. Sign in to send your request to ROXR.</p><form data-service-form="returns">${field('ORDER NUMBER','order','text','e.g. ROXR-A1B2C3D4','pattern="ROXR-[A-Za-z0-9]{8}"')}${field('PHONE NUMBER','phone','tel','Phone used for the order','pattern="[6-9][0-9]{9}"')}<label class="service-field">WHAT DO YOU NEED?<select name="reason"><option>Change size</option><option>Return an item</option><option>Damaged or incorrect item</option></select></label><label class="service-field">NOTES<textarea name="notes" rows="3" placeholder="Tell us which item and size you need"></textarea></label><button class="button button-dark service-submit">SEND REQUEST ↗</button></form><p class="service-footnote">${esc(parsePairs(storeSettings().policies,defaultSettings.policies).find(pair=>/return/i.test(pair.q))?.a||'Include the item and size you need so the team can help.')}</p><div id="service-result" aria-live="polite"></div>`),
+    size:()=>open('FIND YOUR PERFECT FIT',`<p class="service-lede">Use ROXR Fit Studio for an on-device estimate, then compare the garment's actual measurements before ordering.</p><button class="button button-dark" data-open-fit>OPEN SIZE CALCULATOR ↗</button><h3 class="service-subhead">HOW TO MEASURE</h3><div class="measurement-steps"><span>01 · CHEST</span><span>02 · SHOULDER</span><span>03 · LENGTH</span><span>04 · SLEEVE</span></div><div class="notice-box">Use a flexible tape measure, keep it level and record centimetres. Regular and oversized fits can feel different even at the same label size.</div><p>Between sizes? Choose based on the fit you want: relaxed or closer to body. Check the product fit notes before ordering.</p>`),
+    faq:()=>open('QUICK ANSWERS',`<p class="service-lede">Answers about orders, sizing, payment and coupons.</p>${pairsHtml(storeSettings().faq,defaultSettings.faq)}`),
+    policies:()=>open('POLICIES',`<p class="service-lede">How ROXR handles delivery, returns, refunds, privacy and orders.</p>${pairsHtml(storeSettings().policies,defaultSettings.policies)}`),
+    contact:()=>{
+      const settings=storeSettings(),wa=whatsappUrl();
+      open('CONTACT ROXR',`<p class="service-lede">Need help with a fit, order or exchange? Send ROXR a message and we will reply to your email.</p><div class="contact-options">${wa?`<button class="service-action" data-contact="whatsapp">WHATSAPP THE TEAM ↗</button>`:''}${settings.supportEmail?`<a class="service-action" href="mailto:${esc(settings.supportEmail)}">EMAIL SUPPORT ↗</a>`:''}</div><form data-service-form="contact">${field('YOUR NAME','name','text','Full name')}${field('EMAIL','email','email','you@example.com')}${field('PHONE (OPTIONAL)','phone','tel','10-digit mobile number','',false)}<label class="service-field">MESSAGE<textarea name="message" rows="4" placeholder="Tell us how we can help" required></textarea></label><button class="button button-dark service-submit">SEND MESSAGE ↗</button></form><div id="service-result" aria-live="polite"></div>`);
+    },
     about:()=>open('ABOUT ROXR',`<div class="about-panel"><p class="eyebrow">WEAR WHO YOU ARE.</p><h3>OWN YOUR CHAOS.</h3><p>ROXR is for people who move differently, think differently and choose their own way. Clothing should bring comfort, confidence and room to express yourself.</p><p>From fabric choices to confident fits, every piece is imagined for everyday movement—without following someone else's rules.</p><strong>BE COMFORTABLE. BE CONFIDENT. BE ROXR.</strong></div>`),
     account:async()=>{
       open('YOUR ROXR ACCOUNT', '<p class="service-lede">Loading account…</p>');
@@ -81,10 +83,11 @@ import { imageUrl } from '../lib/images.js';
           const history=orders.error?'<p>Order history is unavailable.</p>':orders.data.length?orders.data.map(o=>`<div class="notice-box">Order ${esc(o.reference||o.id)}<br>₹${(Number(o.total_paise)/100).toLocaleString('en-IN')} · ${esc(o.status)} · Payment ${esc(o.payment_status)}<br><button class="service-action" data-track-order="${esc(o.reference||'')}">TRACK ORDER ↗</button>${o.payment_status!=='paid'&&['pending','confirmed'].includes(o.status)?`<button class="service-action" data-cancel-order="${esc(o.reference||'')}">CANCEL ORDER</button>`:''}</div>`).join(''):'<p>No orders yet.</p>';
           open('YOUR ROXR ACCOUNT', `<p class="service-lede">Signed in as ${esc(data.user.email)}</p><button class="service-action" data-account-logout>LOG OUT</button><h3 class="service-subhead">YOUR ORDERS</h3>${history}`);
         } else {
-          open('YOUR ROXR ACCOUNT', `<p class="service-lede">Sign in or create a customer account.</p><form data-account-form><label class="service-field">EMAIL<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label><label class="service-field">PASSWORD<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label><button type="submit" name="action" value="signin" class="button button-dark service-submit">SIGN IN</button><button type="submit" name="action" value="signup" class="service-action">CREATE ACCOUNT</button></form><p id="account-result" role="status" aria-live="polite"></p>`);
+          open('YOUR ROXR ACCOUNT', `<p class="service-lede">Sign in or create a customer account.</p><form data-account-form><label class="service-field">EMAIL<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label><label class="service-field">PASSWORD<input name="password" type="password" autocomplete="current-password" placeholder="Your password"></label><button type="submit" name="action" value="signin" class="button button-dark service-submit">SIGN IN</button><button type="submit" name="action" value="signup" class="service-action">CREATE ACCOUNT</button><button type="submit" name="action" value="reset" class="text-link">FORGOT PASSWORD?</button></form><p id="account-result" role="status" aria-live="polite"></p>`);
         }
       } catch (error) { open('YOUR ROXR ACCOUNT', `<p class="service-lede">${esc(error.message || 'Account service is unavailable.')}</p>`); }
     },
+    password:()=>open('SET A NEW PASSWORD',`<p class="service-lede">Choose a new password for your ROXR account.</p><form data-password-form><label class="service-field">NEW PASSWORD<input name="password" type="password" autocomplete="new-password" minlength="6" required></label><button class="button button-dark service-submit">SAVE PASSWORD ↗</button></form><p id="password-result" role="status" aria-live="polite"></p>`),
     checkout:async()=>{
       const items=window.ROXRStore?.getCart?.()||[];
       if(!items.length){open('SECURE CHECKOUT','<p class="service-lede">Your bag is empty. Add a ROXR piece before checking out.</p><button class="service-action" data-feature="shop">BROWSE THE COLLECTION ↗</button>');return}
@@ -94,13 +97,13 @@ import { imageUrl } from '../lib/images.js';
         const {data}=await client.auth.getUser();
         if(!data.user){open('SECURE CHECKOUT','<p class="service-lede">Sign in to place your order. Your bag is saved while you sign in.</p><button class="service-action" data-feature="account">SIGN IN ↗</button>');return}
         const indicative=items.reduce((sum,item)=>sum+Number((window.ROXRStore.getProducts()||[]).find(p=>String(p.id)===String(item.id))?.price||0)*Number(item.quantity||1),0);
-        open('SECURE CHECKOUT',`<p class="service-lede">${items.length} item${items.length===1?'':'s'} in your bag. The final total, shipping and taxes are calculated securely before payment.</p><form data-service-form="checkout"><h3 class="service-subhead">01 · CONTACT</h3>${field('MOBILE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}"')}${field('EMAIL','email','email','you@example.com')}<h3 class="service-subhead">02 · DELIVERY ADDRESS</h3>${field('FULL NAME','name','text','Name for delivery')}${field('PIN CODE','pin','text','6-digit PIN code','pattern="[1-9][0-9]{5}"')}${field('HOUSE / STREET','address','text','House number and street')}${field('AREA, CITY & STATE','city','text','Area, city and state')}<h3 class="service-subhead">03 · PAYMENT</h3><label class="pay-choice"><input type="radio" name="payment" value="razorpay" checked> UPI / card / wallet (Razorpay)</label><label class="pay-choice"><input type="radio" name="payment" value="cod"> Cash on delivery</label><div class="notice-box">Indicative item total: ₹${indicative.toLocaleString('en-IN')}. The confirmed amount is shown before you pay.</div><button class="button button-dark service-submit">PLACE ORDER ↗</button></form><p id="service-result" role="status" aria-live="polite"></p>`);
+        open('SECURE CHECKOUT',`<p class="service-lede">${items.length} item${items.length===1?'':'s'} in your bag. The final total, shipping and taxes are calculated securely before payment.</p><form data-service-form="checkout"><h3 class="service-subhead">01 · CONTACT</h3>${field('MOBILE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}"')}${field('EMAIL','email','email','you@example.com')}<h3 class="service-subhead">02 · DELIVERY ADDRESS</h3>${field('FULL NAME','name','text','Name for delivery')}${field('PIN CODE','pin','text','6-digit PIN code','pattern="[1-9][0-9]{5}"')}${field('HOUSE / STREET','address','text','House number and street')}${field('AREA, CITY & STATE','city','text','Area, city and state')}<h3 class="service-subhead">03 · PAYMENT</h3><label class="pay-choice"><input type="radio" name="payment" value="razorpay" checked> UPI / card / wallet (Razorpay)</label><label class="pay-choice"><input type="radio" name="payment" value="cod"> Cash on delivery</label>${field('COUPON CODE (OPTIONAL)','coupon','text',storeSettings().couponCode||'ROXR25','',false)}<div class="notice-box">Indicative item total: ₹${indicative.toLocaleString('en-IN')}. The confirmed amount is shown before you pay.</div><button class="button button-dark service-submit">PLACE ORDER ↗</button></form><p id="service-result" role="status" aria-live="polite"></p>`);
       }catch(error){open('SECURE CHECKOUT',`<p class="service-lede">${esc(error.message||'Checkout is unavailable.')}</p>`)}
     }
   };
-  const productDetails = card => {
-    const id=card.dataset.product;
-    const stored=(window.ROXRStore?.getProducts?.()||[]).find(p=>String(p.id)===String(id))||{};
+  const productDetails = (card, override) => {
+    const id=override?.id??card.dataset.product;
+    const stored=override||(window.ROXRStore?.getProducts?.()||[]).find(p=>String(p.id)===String(id))||{};
     const name=stored.name||card.querySelector('.product-name')?.textContent||'ROXR piece';
     const price=Number(stored.price)||Number((card.querySelector('.product-price')?.textContent||'').replace(/[^0-9]/g,''))||0;
     const fit=stored.fit||card.querySelector('.product-meta')?.textContent||'Everyday fit';
@@ -148,18 +151,45 @@ import { imageUrl } from '../lib/images.js';
     content.querySelectorAll('[data-detail-colour]').forEach(b=>b.addEventListener('click',()=>{selectedColour=b.dataset.detailColour;content.querySelectorAll('[data-detail-colour]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-checked',String(x===b))});const label=content.querySelector('[data-colour-label]');if(label)label.textContent=selectedColour}));
     content.querySelector('[data-size-guide]')?.addEventListener('click',()=>{const panel=content.querySelector('[data-size-guide-panel]');panel.hidden=!panel.hidden});
     content.querySelector('[data-detail-add]')?.addEventListener('click',()=>{if(!selectedSize){note('Choose a size first.');content.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return}if(window.ROXRStore?.addToCart(id,selectedSize,selectedColour))overlay.click();else note('Could not add this item. Please refresh the collection and try again.')});
-    content.querySelectorAll('[data-related-product]').forEach(b=>b.addEventListener('click',()=>{productDetails({dataset:{product:b.dataset.relatedProduct},querySelector:()=>null});content.scrollTop=0}));
+    content.querySelectorAll('[data-related-product]').forEach(b=>b.addEventListener('click',()=>{openProduct(b.dataset.relatedProduct);content.scrollTop=0}));
   };
+  const findProduct = token => (window.ROXRStore?.getProducts?.()||[]).find(product=>
+    String(product.id)===String(token)||product.slug===token||slugOf(product)===token);
+  const openProduct = token => {
+    const product=findProduct(token);
+    if(!product)return false;
+    const card=document.querySelector(`[data-product="${CSS.escape(String(product.id))}"]`)||{dataset:{product:product.id},querySelector:()=>null};
+    const alreadyOpen=drawer.classList.contains('open')&&content.querySelector(`[data-product-detail="${CSS.escape(String(product.id))}"]`);
+    if(!alreadyOpen)productDetails(card,product);
+    const hash=`#/product/${encodeURIComponent(slugOf(product))}`;
+    if((location.hash||'')!==hash)history.replaceState(null,'',location.pathname+location.search+hash);
+    const images=Array.isArray(product.images)&&product.images.length?product.images:(product.image?[product.image]:[]);
+    document.dispatchEvent(new CustomEvent('roxr:product-viewed',{detail:{id:product.id,productId:product.id,name:product.name,price:Number(product.price)||0,image:imageUrl(images[0]||'',500),slug:slugOf(product)}}));
+    content.scrollTop=0;
+    return true;
+  };
+  if(window.ROXRStore)window.ROXRStore.openProduct=openProduct;
+  const openProductFromHash=()=>{const token=productToken();if(token)openProduct(token)};
+  window.addEventListener('hashchange',()=>{
+    const token=productToken();
+    if(token){openProduct(token);return}
+    if(drawer.classList.contains('open')&&content.querySelector('[data-product-detail]'))document.querySelector('#overlay')?.click();
+  });
+  document.addEventListener('roxr:products-loaded',openProductFromHash);
+  openProductFromHash();
+  authClient().then(db=>db.auth.onAuthStateChange((event)=>{
+    if(event==='PASSWORD_RECOVERY')startPage.password();
+  })).catch(error=>console.warn('Password recovery could not start:',error));
   document.addEventListener('click',async e=>{
     if(e.target.closest('[data-account-logout]')) { authClient().then(client=>client.auth.signOut()).then(()=>startPage.account()).catch(error=>note(error.message)); return; }
     if(e.target.closest('[data-feature="shop"]')){e.preventDefault();overlay.click();document.querySelector('#best')?.scrollIntoView({behavior:'smooth'});return}
     const trackOrder=e.target.closest('[data-track-order]');if(trackOrder&&trackOrder.dataset.trackOrder){e.preventDefault();startPage.track();const field=content.querySelector('[name="order"]');if(field)field.value=trackOrder.dataset.trackOrder;return}
     const cancel=e.target.closest('[data-cancel-order]');if(cancel){e.preventDefault();const reference=cancel.dataset.cancelOrder;if(!reference)return;if(!confirm(`Cancel order ${reference}?`))return;cancel.disabled=true;try{const client=await authClient();await callFunction(client,'cancel-order',{reference});await startPage.account();note('Order cancelled. Reserved stock has been released.')}catch(error){note(error.message);cancel.disabled=false}return}
     const link=e.target.closest('[data-feature]'); if(link){e.preventDefault();const page=link.dataset.feature;(startPage[page]||startPage.faq)();return}
-    if(e.target.closest('.support-bubble')){open('HOW CAN WE HELP?',`<p class="service-lede">Pick a quick option. The support provider is not connected yet.</p><div class="support-menu"><button data-feature="track">📦 TRACK MY ORDER</button><button data-feature="returns">🔄 SIZE EXCHANGE OR RETURN</button><button data-feature="size">📏 HELP ME FIND MY SIZE</button><button data-feature="faq">💸 COD, PAYMENTS & FAQ</button><button data-contact="whatsapp">TALK TO THE ROXR TEAM</button></div><p class="service-footnote">Automatic WhatsApp replies and abandoned-cart messages require a verified business number, customer opt-in and a WhatsApp Business provider. They are not active in this preview.</p>`);return}
+    if(e.target.closest('.support-bubble')){open('HOW CAN WE HELP?',`<p class="service-lede">Choose how you would like to reach ROXR.</p><div class="support-menu"><button data-feature="track">📦 TRACK MY ORDER</button><button data-feature="returns">🔄 SIZE EXCHANGE OR RETURN</button><button data-feature="size">📏 HELP ME FIND MY SIZE</button><button data-feature="faq">💸 COD, PAYMENTS & FAQ</button>${whatsappUrl()?'<button data-contact="whatsapp">TALK TO THE ROXR TEAM ↗</button>':''}<button data-feature="contact">✉️ SEND A MESSAGE</button></div>`);return}
     if(e.target.closest('[data-open-fit]')){document.querySelector('#overlay').click();document.querySelector('.fit-open')?.click();return}
-    const card=e.target.closest('.product-card'); if(card&&!e.target.closest('button')){document.dispatchEvent(new CustomEvent('roxr:product-viewed',{detail:{productId:card.dataset.product}}));productDetails(card);return}
-    if(e.target.closest('[data-contact="whatsapp"]')){if(!SUPPORT_WHATSAPP){note('Add ROXR’s verified WhatsApp number before launch.');return}window.open(`https://wa.me/${SUPPORT_WHATSAPP}`,'_blank','noopener');}
+    const card=e.target.closest('.product-card'); if(card&&!e.target.closest('button')){openProduct(card.dataset.product);return}
+    if(e.target.closest('[data-contact="whatsapp"]')){const url=whatsappUrl();if(url)window.open(url,'_blank','noopener,noreferrer');}
   });
   document.addEventListener('roxr:checkout',()=>startPage.checkout());
   content.addEventListener('submit',async e=>{
@@ -167,11 +197,26 @@ import { imageUrl } from '../lib/images.js';
     if(accountForm) {
       e.preventDefault(); const result=content.querySelector('#account-result'); const values=new FormData(accountForm);
       const action=e.submitter?.value || 'signin'; const buttons=accountForm.querySelectorAll('button'); buttons.forEach(b=>b.disabled=true);
-      try { const client=await authClient(); const credentials={email:String(values.get('email')).trim(),password:String(values.get('password'))};
+      try {
+        const client=await authClient(); const email=String(values.get('email')||'').trim().toLowerCase();
+        if(!email) throw new Error('Enter your email address.');
+        if(action==='reset'){
+          const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
+          if(error) throw error; result.textContent='Check your email for a password reset link.'; return;
+        }
+        const password=String(values.get('password')||''); if(!password) throw new Error('Enter your password.');
+        const credentials={email,password};
         const {data,error}=action==='signup' ? await client.auth.signUp({ ...credentials, options:{emailRedirectTo:location.origin+'/'} }) : await client.auth.signInWithPassword(credentials);
         if(error) throw error; accountForm.elements.password.value='';
-        if(data.session) await startPage.account(); else result.textContent='If registration is available, check your email for a confirmation link.';
-      } catch(error) { result.textContent=error.message || 'Unable to sign in.'; } finally { buttons.forEach(b=>b.disabled=false); }
+        if(data.session) await startPage.account(); else result.textContent='Check your email to confirm your account, then sign in.';
+      } catch(error) { result.textContent=error.message || 'Unable to continue.'; } finally { buttons.forEach(b=>b.disabled=false); }
+      return;
+    }
+    const passwordForm=e.target.closest('[data-password-form]');
+    if(passwordForm){
+      e.preventDefault();const result=content.querySelector('#password-result'),button=passwordForm.querySelector('button');button.disabled=true;result.textContent='Saving…';
+      try{const client=await authClient();const {error}=await client.auth.updateUser({password:passwordForm.elements.password.value});if(error)throw error;result.textContent='Password updated.';passwordForm.reset();await startPage.account()}
+      catch(error){result.textContent=error.message||'Could not update your password.'}finally{button.disabled=false}
       return;
     }
     const form=e.target.closest('[data-service-form]'); if(!form)return;e.preventDefault();const data=Object.fromEntries(new FormData(form));const result=content.querySelector('#service-result');
@@ -192,13 +237,34 @@ import { imageUrl } from '../lib/images.js';
       finally{button.disabled=false}
       return;
     }
-    if(form.dataset.serviceForm==='returns'){try{const db=await authClient();const user=await db.auth.getUser();if(!user.data.user)throw Error('Please sign in to your ROXR account before submitting a request.');const {error}=await db.from('support_requests').insert({order_reference:data.order,reason:data.reason,notes:data.notes||''});if(error)throw error;form.reset();result.textContent='Your request was sent to ROXR.'}catch(error){result.textContent=error.message || 'Could not submit your request.'}return}
+    if(form.dataset.serviceForm==='returns'||form.dataset.serviceForm==='contact'){
+      const button=form.querySelector('button[type="submit"]'),label=button.textContent;
+      button.disabled=true;button.textContent='SENDING…';result.textContent='Sending your message…';
+      try{
+        const db=await authClient();const {data:session}=await db.auth.getUser();
+        if(form.dataset.serviceForm==='returns'){
+          if(!session.user)throw Error('Please sign in to your ROXR account before submitting a request.');
+          const {error}=await db.from('support_requests').insert({order_reference:String(data.order||'').trim().toUpperCase(),reason:data.reason,notes:String(data.notes||'').trim()});
+          if(error)throw error;
+          result.textContent='Your request was sent to ROXR.';
+        }else{
+          const message={name:String(data.name||'').trim(),email:String(data.email||'').trim().toLowerCase(),phone:String(data.phone||'').trim(),subject:'Storefront enquiry',message:String(data.message||'').trim()};
+          if(session.user)message.user_id=session.user.id;
+          const {error}=await db.from('contact_messages').insert(message);
+          if(error)throw error;
+          result.textContent='Your message was sent to ROXR.';
+        }
+        form.reset();
+      }catch(error){result.textContent=error.message||'Could not send your message. Please try again.'}
+      finally{button.disabled=false;button.textContent=label}
+      return;
+    }
     if(form.dataset.serviceForm==='checkout'){
       const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='PLACING ORDER…';result.textContent='Creating your order securely…';
       try{
         const client=await authClient();const {data:session}=await client.auth.getUser();if(!session.user)throw new Error('Sign in before placing an order.');
         const items=window.ROXRStore?.getCart?.()||[];if(!items.length)throw new Error('Your bag is empty.');
-        form.dataset.idempotencyKey ||= globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;
+        form.dataset.idempotencyKey ||= globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,char=>{const random=Math.floor(Math.random()*16);return (char==='x'?random:(random&3)|8).toString(16)});
         const values=Object.fromEntries(new FormData(form));
         const isCod=values.payment==='cod';
         const order=await callFunction(client,isCod?'cod-order':'create-order',{...values,items,idempotency_key:form.dataset.idempotencyKey});
@@ -225,5 +291,5 @@ import { imageUrl } from '../lib/images.js';
       return;
     }
   });
-  document.querySelectorAll('.product-card').forEach(card=>card.addEventListener('keydown',e=>{if(e.key==='Enter')productDetails(card)}));
+  document.addEventListener('keydown',e=>{const card=e.target.closest?.('.product-card');if(card&&!e.target.closest('button')&&e.key==='Enter'){e.preventDefault();openProduct(card.dataset.product)}});
 })();

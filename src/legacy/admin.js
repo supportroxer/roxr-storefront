@@ -1,15 +1,25 @@
 import { authClient } from '../lib/auth.js';
 import { escapeHtml } from '../lib/sanitize.js';
 import { imageUrl } from '../lib/images.js';
+import { contentFields, defaultSettings, formatPairs, parsePairs } from '../lib/settings.js';
 
 (() => {
   let products = [];
-  const settings={heroTop:'OWN YOUR',heroEm:'CHAOS.',heroSub:'Built for those who don’t follow the crowd.',announcement:'NEW DROP · FIND YOUR FIT',dropNote:'Fresh styles. Same attitude.'};
+  const settings={...defaultSettings};
   const productImages=p=>Array.isArray(p?.images)&&p.images.length?p.images.filter(Boolean):p?.image?[p.image]:[];
   const SIZES=['S','M','L','XL','XXL'];
   const slugFor=(name,id)=>`${String(name||'product').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'product'}-${id}`;
   const fromRow=(row,variants=[])=>({id:row.id,name:row.name,price:Number(row.price_paise)/100,tag:row.tag||'',gender:row.gender||'Unisex',fit:row.fit||'',colors:row.colors||[],images:row.images||[],image:(row.images||[])[0]||'',badge:row.badge||'',description:row.description||'',slug:row.slug||'',stock:Number(row.stock)||0,published:row.published,sizes:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Number(v.stock)])),reserved:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Number(v.reserved)]))});
   const $=s=>document.querySelector(s);let toastTimer;
+  const contentLabels={heroTop:'Hero heading, first line',heroEm:'Hero heading, second line',heroSub:'Hero subtitle',announcement:'Announcement bar',dropNote:'Promo / collection note',heroOffer:'Hero offer',heroCashback:'Hero cashback line (leave blank to hide)',heroVoucher:'Hero voucher text',couponCode:'Checkout coupon code',supportWhatsapp:'Support WhatsApp number (with country code)',supportEmail:'Support email',faq:'Frequently asked questions',policies:'Policies'};
+  function renderContentFields(){
+    const host=$('#content-fields');if(!host)return;
+    host.innerHTML=contentFields.map(key=>{
+      const label=contentLabels[key]||key;
+      if(key==='faq'||key==='policies')return `<label>${label}<textarea name="${key}" rows="6">${escapeHtml(formatPairs(settings[key]))}</textarea><small>One "Question | Answer" per line.</small></label>`;
+      return `<label>${label}<input name="${key}" maxlength="${key==='supportWhatsapp'||key==='supportEmail'?120:160}" value="${escapeHtml(settings[key]||'')}"/></label>`;
+    }).join('');
+  }
   function notify(message){const el=$('#admin-toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
   let sharedCatalog = false;
   let requests=[];
@@ -21,7 +31,6 @@ import { imageUrl } from '../lib/images.js';
       const saved=await db.from('store_settings').select('data').eq('id','storefront').maybeSingle(); if(saved.error)throw saved.error; if(saved.data)Object.assign(settings,saved.data.data);
       const support=await db.from('support_requests').select('*').order('created_at',{ascending:false}); if(support.error)throw support.error; requests=support.data; render();
       const sales=await db.from('orders').select('*').order('created_at',{ascending:false}); if(sales.error)throw sales.error; orders=sales.data; render();
-      document.querySelector('.demo-warning span').textContent='Catalog, per-size stock, content and support requests are connected.';
     } catch(error){sharedCatalog=false; notify('Could not load shared catalog: '+error.message);}
   }
   window.addEventListener('roxr:admin-authenticated',loadCatalog);
@@ -49,12 +58,12 @@ import { imageUrl } from '../lib/images.js';
   function render(){
     $('#products-table').innerHTML=productRows();$('#mobile-products').innerHTML=mobileRows();
     const published=products.filter(p=>p.published!==false),low=products.filter(p=>p.published!==false&&Number(p.stock)<=5);
-    $('#stat-products').textContent=published.length;$('#stat-low').textContent=low.length;
+    $('#stat-products').textContent=published.length;$('#stat-low').textContent=low.length;$('#stat-orders').textContent=orders.length;
     $('#low-stock-list').innerHTML=low.length?low.map(p=>`<div class="compact-row"><b>${escapeHtml(p.name)}</b><span class="stock-warning">${Number(p.stock)} left</span><button class="text-button" data-edit="${escapeHtml(p.id)}">EDIT</button></div>`).join(''):'<p class="page-footnote">All published products have more than 5 pieces in stock.</p>';
     $('#stat-support').textContent=requests.filter(r=>r.status==='open').length;
-    $('#orders-list').innerHTML=orders.length?orders.map(o=>`<article class="support-card"><div><h3>Order ${escapeHtml(o.reference||o.id)}</h3><p>${escapeHtml(o.customer_name)} · ${escapeHtml(o.email)} · ${escapeHtml(o.phone)}</p><p>₹${(Number(o.total_paise)/100).toLocaleString('en-IN')} · Payment: ${escapeHtml(o.payment_status)} · ${escapeHtml(new Date(o.created_at).toLocaleString())}</p><p>${escapeHtml(JSON.stringify(o.delivery_address))}</p><p>${escapeHtml(JSON.stringify(o.items))}</p></div><label>Fulfilment <select data-order-status="${escapeHtml(o.id)}">${['pending','confirmed','shipped','delivered','cancelled'].map(status=>`<option value="${status}" ${o.status===status?'selected':''}>${status}</option>`).join('')}</select></label></article>`).join(''):'<div class="empty-state"><h3>No orders yet</h3><p>Checkout must be connected before customers can place orders.</p></div>';
+    $('#orders-list').innerHTML=orders.length?orders.map(o=>`<article class="support-card"><div><h3>Order ${escapeHtml(o.reference||o.id)}</h3><p>${escapeHtml(o.customer_name)} · ${escapeHtml(o.email)} · ${escapeHtml(o.phone)}</p><p>₹${(Number(o.total_paise)/100).toLocaleString('en-IN')} · Payment: ${escapeHtml(o.payment_status)} · ${escapeHtml(new Date(o.created_at).toLocaleString())}</p><p>${escapeHtml(JSON.stringify(o.delivery_address))}</p><p>${escapeHtml(JSON.stringify(o.items))}</p></div><label>Fulfilment <select data-order-status="${escapeHtml(o.id)}">${['pending','confirmed','shipped','delivered','cancelled'].map(status=>`<option value="${status}" ${o.status===status?'selected':''}>${status}</option>`).join('')}</select></label></article>`).join(''):'<div class="empty-state"><h3>No orders yet</h3><p>Orders appear here as soon as customers check out.</p></div>';
     $('#support-list').innerHTML=requests.length?requests.map(d=>`<article class="support-card"><div><h3>${escapeHtml(d.reason)}</h3><p>Order ${escapeHtml(d.order_reference)} · ${escapeHtml(d.notes||'No notes')}</p><small>${escapeHtml(d.status)} · ${escapeHtml(new Date(d.created_at).toLocaleString())}</small></div><button data-close-support="${escapeHtml(d.id)}" ${d.status==='closed'?'disabled':''}>${d.status==='closed'?'CLOSED':'CLOSE REQUEST'}</button></article>`).join(''):'<div class="empty-state"><h3>No support requests</h3></div>';
-    const form=$('#content-form');for(const key of ['heroTop','heroEm','heroSub','announcement','dropNote'])form.elements[key].value=settings[key]||'';
+    const form=$('#content-form');for(const key of contentFields){const el=form.elements[key];if(el)el.value=(key==='faq'||key==='policies')?formatPairs(settings[key]):(settings[key]||'')}
   }
   function showPage(name){document.querySelectorAll('.admin-page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const names={overview:'Overview',products:'Products & stock',orders:'Orders',content:'Storefront content',support:'Support requests'};$('#page-title').textContent=names[name]||'Overview';if(name==='overview')render()}
   function openEditor(product){const form=$('#product-form');form.reset();form.elements.id.value=product?.id||'';form.elements.name.value=product?.name||'';form.elements.price.value=product?.price??'';SIZES.forEach(size=>form.elements[`stock-${size}`].value=product?.sizes?.[size]??0);form.elements.tag.value=product?.tag||'';form.elements.gender.value=product?.gender||'Men';form.elements.fit.value=product?.fit||'';form.elements.images.value=productImages(product).join('\n');form.elements.colors.value=(product?.colors||[]).join(',');form.elements.published.checked=product?.published!==false;$('#product-dialog-title').textContent=product?'Edit product':'Add product';$('#delete-product').hidden=!product;$('#product-dialog').showModal()}
@@ -70,7 +79,7 @@ import { imageUrl } from '../lib/images.js';
   });
   $('#product-search').addEventListener('input',()=>{$('#products-table').innerHTML=productRows();$('#mobile-products').innerHTML=mobileRows()});$('#stock-filter').addEventListener('change',()=>{$('#products-table').innerHTML=productRows();$('#mobile-products').innerHTML=mobileRows()});
   $('#orders-list').addEventListener('change',async e=>{const select=e.target.closest('[data-order-status]');if(!select)return;select.disabled=true;try{const db=await authClient();const {error}=await db.from('orders').update({status:select.value}).eq('id',select.dataset.orderStatus);if(error)throw error;await loadCatalog();notify('Order status updated.')}catch(error){notify(error.message);render()}finally{select.disabled=false}});
-  $('#content-form').addEventListener('submit',async e=>{e.preventDefault();if(!sharedCatalog){notify('Store is not connected.');return}const data=Object.fromEntries(['heroTop','heroEm','heroSub','announcement','dropNote'].map(key=>[key,e.target.elements[key].value.trim()]));try{const db=await authClient();const {error}=await db.from('store_settings').upsert({id:'storefront',data});if(error)throw error;Object.assign(settings,data);$('#content-saved').textContent='Saved to the storefront.';notify('Storefront content saved.')}catch(error){notify(error.message)}});
+  $('#content-form').addEventListener('submit',async e=>{e.preventDefault();if(!sharedCatalog){notify('Store is not connected.');return}const button=e.target.querySelector('button[type="submit"]'),status=$('#content-saved');button.disabled=true;status.textContent='Saving…';const data={};for(const key of contentFields){const raw=e.target.elements[key]?.value||'';data[key]=(key==='faq'||key==='policies')?parsePairs(raw,defaultSettings[key]):String(raw).trim()}try{const db=await authClient();const {error}=await db.from('store_settings').upsert({id:'storefront',data});if(error)throw error;Object.assign(settings,data);status.textContent='Saved to the storefront.';notify('Storefront content saved.')}catch(error){status.textContent=error.message;notify(error.message)}finally{button.disabled=false}});
   $('#export-products').addEventListener('click',()=>{const safe=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};const lines=[['Name','Tag','Audience','Price INR','Stock','Published','Image URLs'].map(safe).join(','),...products.map(p=>[p.name,p.tag,p.gender,p.price,p.stock,p.published?'Yes':'No',productImages(p).map(image=>imageUrl(image)).join(' | ')].map(safe).join(','))];const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='roxr-product-catalog.csv';a.hidden=true;document.body.append(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Catalog download started.')});
-  render();
+  renderContentFields();render();
 })();
