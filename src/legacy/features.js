@@ -1,5 +1,6 @@
 import { authClient } from '../lib/auth.js';
 import { escapeHtml as esc, safeColor } from '../lib/sanitize.js';
+import { imageUrl } from '../lib/images.js';
 
 (() => {
   // Support channel is intentionally unset until ROXR supplies its real business number.
@@ -62,13 +63,15 @@ import { escapeHtml as esc, safeColor } from '../lib/sanitize.js';
     const price=Number(stored.price)||Number((card.querySelector('.product-price')?.textContent||'').replace(/[^0-9]/g,''))||0;
     const fit=stored.fit||card.querySelector('.product-meta')?.textContent||'Everyday fit';
     const rawImages=Array.isArray(stored.images)&&stored.images.length?stored.images:(stored.image?[stored.image]:[card.querySelector('.product-photo img')?.src||'']);
-    const photos=rawImages.filter(Boolean).map(src=>/^(https?:|\/|data:|blob:)/i.test(String(src))?String(src):`https://images.unsplash.com/${String(src)}?auto=format&fit=crop&w=1400&q=90`);
+    const photos=rawImages.filter(Boolean).map(src=>imageUrl(src,1400)).filter(Boolean);
     if(!photos.length)photos.push(card.querySelector('.product-photo img')?.src||'');
     const colours=(Array.isArray(stored.colors)&&stored.colors.length?stored.colors:['#171715']).map(c=>safeColor(c));
     const all=window.ROXRStore?.getProducts?.()||[];
     const candidates=all.filter(p=>String(p.id)!==String(id)&&p.published!==false);
     const related=candidates.filter(p=>p.gender===stored.gender||p.tag===stored.tag).concat(candidates).filter((p,i,a)=>a.findIndex(x=>String(x.id)===String(p.id))===i).slice(0,6);
-    const srcOf=p=>{const src=Array.isArray(p.images)&&p.images.length?p.images[0]:p.image||'';return /^(https?:|\/|data:|blob:)/i.test(String(src))?String(src):`https://images.unsplash.com/${String(src)}?auto=format&fit=crop&w=500&q=85`};
+    const srcOf=p=>imageUrl(Array.isArray(p.images)&&p.images.length?p.images[0]:p.image||'',500);
+    const sizeStock=s=>stored.sizes&&Object.prototype.hasOwnProperty.call(stored.sizes,s)?Number(stored.sizes[s]):Number(stored.stock)>0?Number(stored.stock):0;
+    const availableSizes=['S','M','L','XL','XXL'].filter(s=>sizeStock(s)>0);
     const gallery=photos.map((src,i)=>`<button type="button" class="detail-thumb ${i===0?'active':''}" data-gallery-pick="${i}" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img src="${esc(src)}" alt="${esc(name)} view ${i+1}" loading="lazy"></button>`).join('');
     const details=`<div class="product-page" data-product-detail="${esc(id)}">
       <div class="product-detail-layout">
@@ -83,9 +86,9 @@ import { escapeHtml as esc, safeColor } from '../lib/sanitize.js';
           <div class="detail-option-head"><b>COLOUR</b><span data-colour-label>${esc(colours[0])}</span></div>
           <div class="detail-colours" role="radiogroup" aria-label="Choose colour">${colours.map((c,i)=>`<button type="button" class="detail-colour ${i===0?'selected':''}" style="--swatch:${c}" data-detail-colour="${c}" role="radio" aria-checked="${i===0}" aria-label="Colour ${i+1}"><span></span></button>`).join('')}</div>
           <div class="detail-option-head size-title"><b>SELECT SIZE</b><button type="button" class="text-link" data-size-guide>SIZE GUIDE ↗</button></div>
-          <div class="size-choices" role="group" aria-label="Select a size">${['S','M','L','XL','XXL'].map(s=>`<button type="button" data-detail-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
+          <div class="size-choices" role="group" aria-label="Select a size">${['S','M','L','XL','XXL'].map(s=>`<button type="button" data-detail-size="${s}" aria-pressed="false" ${sizeStock(s)<=0?'disabled aria-label="'+s+' sold out"':''}>${s}</button>`).join('')}</div>
           <div class="size-guide-panel" data-size-guide-panel hidden><b>SIZE GUIDE</b><p>For the best fit, compare your measurements with the garment label. Choose your usual size for a regular fit, or size up for a roomier feel.</p><button type="button" data-open-fit>GET A SIZE ESTIMATE ↗</button></div>
-          <button class="button button-dark detail-add" data-detail-add="${esc(id)}">ADD TO BAG <span>↗</span></button>
+          <button class="button button-dark detail-add" data-detail-add="${esc(id)}" ${availableSizes.length?'':'disabled'}>${availableSizes.length?'ADD TO BAG <span>↗</span>':'SOLD OUT'}</button>
           <button class="text-link detail-fit" data-open-fit>NOT SURE ABOUT YOUR SIZE? FIND YOUR SIZE ↗</button>
           <div class="detail-accordions"><details open><summary>PRODUCT DETAILS</summary><p>${esc(fit)}. Designed for everyday movement. Check the garment label for confirmed fabric and wash-care details.</p></details><details><summary>DELIVERY & RETURNS</summary><p>Delivery estimates depend on your PIN code. Contact ROXR support for help with an order or size exchange.</p></details><details><summary>CARE</summary><p>Follow the care instructions on the product label to keep your ROXR piece looking its best.</p></details></div>
         </section>

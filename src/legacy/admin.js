@@ -1,29 +1,43 @@
 import { authClient } from '../lib/auth.js';
 import { escapeHtml } from '../lib/sanitize.js';
+import { imageUrl } from '../lib/images.js';
 
 (() => {
   let products = [];
   const settings={heroTop:'OWN YOUR',heroEm:'CHAOS.',heroSub:'Built for those who don’t follow the crowd.',announcement:'NEW DROP · FIND YOUR FIT',dropNote:'Fresh styles. Same attitude.'};
   const productImages=p=>Array.isArray(p?.images)&&p.images.length?p.images.filter(Boolean):p?.image?[p.image]:[];
-  const imageUrl=id=>{const value=String(id||'');const safeId=value==='photo-1625910513413-5fc45e1a40b5'?'photo-1521572163474-6864f9cf17ab':value;return /^(https?:\/\/|\/(?!\/)|blob:)/i.test(safeId)?safeId:`https://images.unsplash.com/${encodeURIComponent(safeId)}?auto=format&fit=crop&w=120&q=80`};
+  const SIZES=['S','M','L','XL','XXL'];
+  const slugFor=(name,id)=>`${String(name||'product').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'product'}-${id}`;
+  const fromRow=(row,variants=[])=>({id:row.id,name:row.name,price:Number(row.price_paise)/100,tag:row.tag||'',gender:row.gender||'Unisex',fit:row.fit||'',colors:row.colors||[],images:row.images||[],image:(row.images||[])[0]||'',badge:row.badge||'',description:row.description||'',slug:row.slug||'',stock:Number(row.stock)||0,published:row.published,sizes:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Number(v.stock)])),reserved:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Number(v.reserved)]))});
   const $=s=>document.querySelector(s);let toastTimer;
   function notify(message){const el=$('#admin-toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
   let sharedCatalog = false;
   let requests=[];
   let orders=[];
   async function loadCatalog(){
-    try { const db=await authClient(); const {data,error}=await db.from('products').select('id,data,published').order('updated_at',{ascending:false}); if(error)throw error;
-      products=data.map(row=>({...row.data,id:row.id,published:row.published})); sharedCatalog=true; render();
+    try { const db=await authClient(); const {data,error}=await db.from('products').select('id,name,price_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at').order('updated_at',{ascending:false}); if(error)throw error;
+      const {data:variantRows,error:variantError}=await db.from('product_variants').select('product_id,size,stock,reserved'); if(variantError)throw variantError;
+      products=data.map(row=>fromRow(row,variantRows)); sharedCatalog=true; render();
       const saved=await db.from('store_settings').select('data').eq('id','storefront').maybeSingle(); if(saved.error)throw saved.error; if(saved.data)Object.assign(settings,saved.data.data);
       const support=await db.from('support_requests').select('*').order('created_at',{ascending:false}); if(support.error)throw support.error; requests=support.data; render();
       const sales=await db.from('orders').select('*').order('created_at',{ascending:false}); if(sales.error)throw sales.error; orders=sales.data; render();
-      document.querySelector('.demo-warning span').textContent='Catalog, content and support are connected. Orders and payments are not connected.';
+      document.querySelector('.demo-warning span').textContent='Catalog, per-size stock, content and support requests are connected.';
     } catch(error){sharedCatalog=false; notify('Could not load shared catalog: '+error.message);}
   }
   window.addEventListener('roxr:admin-authenticated',loadCatalog);
   async function saveProduct(product){
     if(!sharedCatalog){notify('Shared catalog is not connected.');return false}
-    try {const db=await authClient();const {error}=await db.from('products').upsert({id:String(product.id),data:{...product,id:String(product.id)},published:product.published!==false,updated_at:new Date().toISOString()});if(error)throw error;await loadCatalog();return true}catch(error){notify('Could not save product: '+error.message);return false}
+    try {
+      const db=await authClient();
+      const id=String(product.id);
+      const pricePaise=Math.round(Number(product.price)*100);
+      if(!Number.isFinite(pricePaise)||pricePaise<0)throw new Error('Enter a valid price.');
+      const {error}=await db.from('products').upsert({id,name:String(product.name||'').trim(),price_paise:pricePaise,tag:String(product.tag||'').toUpperCase(),gender:product.gender||'Unisex',fit:String(product.fit||''),colors:product.colors||[],images:productImages(product),badge:product.badge||'',description:product.description||'',slug:product.slug||slugFor(product.name,id),published:product.published!==false},{onConflict:'id'});
+      if(error)throw error;
+      const {error:variantError}=await db.from('product_variants').upsert(SIZES.map(size=>({product_id:id,size,stock:Math.max(0,Math.floor(Number(product.sizes?.[size]||0)))})),{onConflict:'product_id,size'});
+      if(variantError)throw variantError;
+      await loadCatalog();return true;
+    }catch(error){notify('Could not save product: '+error.message);return false}
   }
   async function deleteProduct(id){
     if(!sharedCatalog){notify('Shared catalog is not connected.');return false}
@@ -43,15 +57,15 @@ import { escapeHtml } from '../lib/sanitize.js';
     const form=$('#content-form');for(const key of ['heroTop','heroEm','heroSub','announcement','dropNote'])form.elements[key].value=settings[key]||'';
   }
   function showPage(name){document.querySelectorAll('.admin-page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const names={overview:'Overview',products:'Products & stock',orders:'Orders',content:'Storefront content',support:'Support requests'};$('#page-title').textContent=names[name]||'Overview';if(name==='overview')render()}
-  function openEditor(product){const form=$('#product-form');form.reset();form.elements.id.value=product?.id||'';form.elements.name.value=product?.name||'';form.elements.price.value=product?.price??'';form.elements.stock.value=product?.stock??0;form.elements.tag.value=product?.tag||'';form.elements.gender.value=product?.gender||'Men';form.elements.fit.value=product?.fit||'';form.elements.images.value=productImages(product).join('\n');form.elements.colors.value=(product?.colors||[]).join(',');form.elements.published.checked=product?.published!==false;$('#product-dialog-title').textContent=product?'Edit product':'Add product';$('#delete-product').hidden=!product;$('#product-dialog').showModal()}
-  $('#product-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,old=products.find(p=>String(p.id)===String(f.elements.id.value));const images=f.elements.images.value.split(/[\n,]+/).map(value=>value.trim()).filter(Boolean);if(!images.length||images.some(image=>!image.startsWith('https://')&&!/^photo-[a-zA-Z0-9-]+$/.test(image))){notify('Add one or more HTTPS image URLs or Unsplash photo IDs, one per line.');return}const colors=f.elements.colors.value.split(',').map(x=>x.trim()).filter(x=>/^#[0-9a-fA-F]{6}$/.test(x));const item={...(old||{}),id:old?.id||Date.now(),name:f.elements.name.value.trim(),price:Number(f.elements.price.value),stock:Number(f.elements.stock.value),tag:f.elements.tag.value.trim().toUpperCase(),gender:f.elements.gender.value,fit:f.elements.fit.value.trim(),image:images[0],images,colors,published:f.elements.published.checked,badge:old?.badge||''};if(!await saveProduct(item))return;$('#product-dialog').close();notify('Product saved to the shared catalog.')});
+  function openEditor(product){const form=$('#product-form');form.reset();form.elements.id.value=product?.id||'';form.elements.name.value=product?.name||'';form.elements.price.value=product?.price??'';SIZES.forEach(size=>form.elements[`stock-${size}`].value=product?.sizes?.[size]??0);form.elements.tag.value=product?.tag||'';form.elements.gender.value=product?.gender||'Men';form.elements.fit.value=product?.fit||'';form.elements.images.value=productImages(product).join('\n');form.elements.colors.value=(product?.colors||[]).join(',');form.elements.published.checked=product?.published!==false;$('#product-dialog-title').textContent=product?'Edit product':'Add product';$('#delete-product').hidden=!product;$('#product-dialog').showModal()}
+  $('#product-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,old=products.find(p=>String(p.id)===String(f.elements.id.value));const images=f.elements.images.value.split(/[\n,]+/).map(value=>value.trim()).filter(Boolean);if(!images.length||images.some(image=>!image.startsWith('https://')&&!/^photo-[a-zA-Z0-9-]+$/.test(image)&&!/^storage:product-images\/[A-Za-z0-9._-]+$/.test(image))){notify('Add one or more HTTPS URLs, Unsplash photo IDs or storage:product-images/<file> paths, one per line.');return}const price=Number(f.elements.price.value);if(!Number.isFinite(price)||price<0){notify('Enter a valid price.');return}const sizes=Object.fromEntries(SIZES.map(size=>[size,Math.max(0,Math.floor(Number(f.elements[`stock-${size}`].value)||0))]));const colors=f.elements.colors.value.split(',').map(x=>x.trim()).filter(x=>/^#[0-9a-fA-F]{6}$/.test(x));const item={...(old||{}),id:old?.id||Date.now(),name:f.elements.name.value.trim(),price,tag:f.elements.tag.value.trim().toUpperCase(),gender:f.elements.gender.value,fit:f.elements.fit.value.trim(),images,image:images[0],colors,sizes,published:f.elements.published.checked,badge:old?.badge||''};if(!await saveProduct(item))return;$('#product-dialog').close();notify('Product saved to the shared catalog.')});
   $('#delete-product').addEventListener('click',async ()=>{const id=$('#product-form').elements.id.value;if(!id)return;if(!confirm('Delete this product from the shared catalog?'))return;if(!await deleteProduct(id))return;$('#product-dialog').close();notify('Product deleted from the shared catalog.')});
   document.addEventListener('click',async e=>{
     const nav=e.target.closest('[data-page]');if(nav){showPage(nav.dataset.page);return}
     const go=e.target.closest('[data-goto]');if(go){showPage(go.dataset.goto);return}
     if(e.target.closest('#add-product')){openEditor();return}
     const edit=e.target.closest('[data-edit]');if(edit){const p=products.find(x=>String(x.id)===String(edit.dataset.edit));if(p)openEditor(p);return}
-    const stock=e.target.closest('[data-stock]');if(stock){const p=products.find(x=>String(x.id)===String(stock.dataset.stock));if(p){await saveProduct({...p,stock:Math.max(0,Number(p.stock||0)+Number(stock.dataset.step))})}return}
+    const stock=e.target.closest('[data-stock]');if(stock){const p=products.find(x=>String(x.id)===String(stock.dataset.stock));if(p){const target=Math.max(0,Number(p.stock||0)+Number(stock.dataset.step));const current=SIZES.reduce((sum,size)=>sum+Number(p.sizes?.[size]||0),0)||Number(p.stock)||0;const delta=target-current;if(delta){const sizes={...(p.sizes||{})};SIZES.forEach((size,i)=>{const share=Math.floor(Math.abs(delta)/SIZES.length)+(i<Math.abs(delta)%SIZES.length?1:0);sizes[size]=Math.max(Number(p.reserved?.[size]||0),Math.max(0,Number(sizes[size]||0)+Math.sign(delta)*share))});await saveProduct({...p,sizes})}}return}
     const close=e.target.closest('[data-close-support]');if(close){try{const db=await authClient();const {error}=await db.from('support_requests').update({status:'closed'}).eq('id',close.dataset.closeSupport);if(error)throw error;await loadCatalog();notify('Request closed.')}catch(error){notify(error.message)}return}
   });
   $('#product-search').addEventListener('input',()=>{$('#products-table').innerHTML=productRows();$('#mobile-products').innerHTML=mobileRows()});$('#stock-filter').addEventListener('change',()=>{$('#products-table').innerHTML=productRows();$('#mobile-products').innerHTML=mobileRows()});
