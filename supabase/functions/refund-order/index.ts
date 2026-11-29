@@ -1,0 +1,61 @@
+import { corsHeaders, errorMessage, fail, json, requireUser, serviceClient, uuidPattern } from '../_shared/server.ts';
+
+Deno.serve(async (request: Request) => {
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  try {
+    const user = await requireUser(request);
+    const body = await request.json();
+    const orderId = String(body.order_id ?? '');
+    if (!uuidPattern.test(orderId)) return fail('Enter a valid order.', 400);
+    const db = serviceClient();
+
+    const { data: admin, error: adminError } = await db.from('admin_users')
+      .select('user_id').eq('user_id', user.id).maybeSingle();
+    if (adminError) throw adminError;
+    if (!admin) return fail('Administrator access is required.', 403);
+
+    const { data: order, error: orderError } = await db.from('orders')
+      .select('id,reference,payment_status,payment_provider,razorpay_payment_id,total_paise')
+      .eq('id', orderId).maybeSingle();
+    if (orderError) throw orderError;
+    if (!order) return fail('Order not found.', 404);
+    if (order.payment_provider !== 'razorpay') return fail('Only paid Razorpay orders can be refunded here.');
+    if (order.payment_status === 'refunded') return json({ reference: order.reference, refunded: true });
+    if (order.payment_status !== 'paid' || !order.razorpay_payment_id) return fail('Only paid orders can be refunded.');
+
+    const keyId = Deno.env.get('RAZORPAY_KEY_ID');
+    const secret = Deno.env.get('RAZORPAY_KEY_SECRET');
+    if (!keyId || !secret) return fail('Payments are not configured yet.', 503);
+    const response = await fetch('https://api.razorpay.com/v1/refunds', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${btoa(`${keyId}:${secret}`)}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        payment_id: order.razorpay_payment_id,
+        notes: { order_reference: order.reference, requested_by: user.id },
+      }),
+    });
+    if (!response.ok) return fail('The refund could not be started. Check the payment dashboard and try again.', 502);
+    const refund = await response.json();
+
+    const { error: updateError } = await db.from('orders')
+      .update({ payment_status: 'refunded' }).eq('id', order.id);
+    if (updateError) throw updateError;
+    await db.from('order_events').insert({
+      order_id: order.id,
+      payment_status: 'refunded',
+      note: `Refund ${refund.id} started for ${order.reference}.`,
+    });
+    await db.from('admin_audit_log').insert({
+      actor: user.id,
+      action: 'refund_order',
+      target: order.reference,
+      detail: { refund_id: refund.id, amount_paise: order.total_paise },
+    });
+    return json({ reference: order.reference, refund_id: refund.id, refunded: true });
+  } catch (error) {
+    return errorMessage(error, 400);
+  }
+});
