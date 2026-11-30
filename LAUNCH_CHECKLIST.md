@@ -1,6 +1,6 @@
 # ROXR Launch Checklist
 
-Branch: `complete-app`. Code is committed locally; GitHub push is blocked by a 403 permission denial for the signed-in account. Nothing is deployed. Items marked `UNTESTED` need credentials, business data, or a live host before launch sign-off.
+Branch: `complete-app`. Code is pushed to GitHub on `complete-app` and `admin-panel`; nothing is deployed. Items marked `UNTESTED` need credentials, business data, or a live host before launch sign-off.
 
 ## Local verification — PASSED
 
@@ -71,7 +71,7 @@ Branch: `complete-app`. Code is committed locally; GitHub push is blocked by a 4
 - [ ] Set `SITE_URL` to the final production origin for the build so canonical, sitemap and robots URLs are correct.
 - [ ] Deploy and verify production headers, canonical, robots.txt, sitemap and SPA fallbacks.
 - [ ] Re-run the full browser, security and Lighthouse checks against the deployed origin.
-- [ ] Push `complete-app` to GitHub: blocked by 403 permission denial for signed-in `Ajit-Yd`; needs collaborator access or push credentials. Launch sign-off also remains blocked by the UNTESTED items above.
+- [x] Pushed `complete-app` and `admin-panel` to GitHub; launch sign-off remains blocked by the UNTESTED items above.
 
 ## Known non-blocking Lighthouse findings
 
