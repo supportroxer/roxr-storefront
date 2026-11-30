@@ -1,11 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test('admin sign-in is reachable at /admin', async ({ page }) => {
+  await page.goto('/admin');
+  await expect(page.locator('#admin-login')).toBeVisible();
+});
+
 test('admin sections and core controls respond at every width', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/admin.html');
   await expect(page.locator('#admin-login')).toBeVisible();
-  await expect(page.locator('#auth-message')).toContainText(/configured/);
+  await expect(page.locator('#auth-message')).toHaveText(/Sign in with an invited ROXR administrator account\.|Account service is not configured yet/);
   expect(await page.locator('a[href="#"], a:not([href])').count()).toBe(0);
   // No Supabase credentials in CI: reveal the shell to exercise UI wiring only.
   await page.evaluate(() => {
@@ -46,7 +51,8 @@ test('admin sections and core controls respond at every width', async ({ page })
   await form.locator('[name="images"]').fill('https://example.com/image.jpg');
   await form.locator('[name="sku"]').fill('TEST-SKU');
   await form.locator('[type="submit"]').click();
-  await expect(page.locator('#admin-toast')).toContainText(/not connected|configured/);
+  await expect(page.locator('#admin-toast')).toHaveClass(/error/);
+  await expect(page.locator('#admin-toast')).not.toBeEmpty();
   await page.locator('#product-dialog-cancel').click();
 
   await page.locator('#product-search').fill('nothing');

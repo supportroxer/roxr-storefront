@@ -1,19 +1,19 @@
 # ROXR Launch Checklist
 
-Branch: `complete-app`. Code is pushed to GitHub on `complete-app` and `admin-panel`; nothing is deployed. Items marked `UNTESTED` need credentials, business data, or a live host before launch sign-off.
+Branch: `admin-panel`. Live site: `https://roxr-storefront.supportroxer.workers.dev`; live admin: `/admin`. Cloudflare builds from `admin-panel` against Supabase project `ojupdhosoxjyhtfgothh`. Items marked `UNTESTED` need credentials or business data before launch sign-off.
 
 ## Local verification — PASSED
 
 - [x] `npm ci` succeeds with 191 packages and 0 vulnerabilities.
 - [x] `npm run lint` passes with no errors or warnings.
-- [x] `npm test` passes 7/7 unit tests (sanitisation, settings, image resolution).
-- [x] Playwright passes 36/36 browser tests at 390, 820, 1280 and 1920px: 32/32 in one run plus the 4/4 every-control sweep in a second run.
-- [x] `npm run build` succeeds with `SITE_URL` set to the deployment origin.
+- [x] `npm test` passes 13/13 unit tests (sanitisation, settings, image resolution).
+- [x] Playwright passes 44/44 browser tests at 390, 820, 1280 and 1920px with 4 workers.
+- [x] `npm run build` succeeds; Cloudflare builds with `SITE_URL` set to the live origin.
 - [x] `npm audit` reports 0 high and 0 critical vulnerabilities.
 - [x] Worktree and full git history contain no real secrets, tokens, JWTs or service-role keys; no rotation required.
 - [x] `dist/` contains no secret-like values; stale demo/placeholder files and unused CSS were removed.
 - [x] SEO files are generated from `SITE_URL`: absolute canonical, absolute sitemap URL, robots.txt sitemap entry.
-- [x] Security headers configured in both `vercel.json` and `public/_headers`; CSP simulation produced 0 violations, all fonts and local/cross-origin images loaded, and the Razorpay script loaded.
+- [x] Security headers configured in `public/_headers` and served by Cloudflare; CSP simulation produced 0 violations, all fonts and local/cross-origin images loaded, and the Razorpay script loaded.
 - [x] Runtime XSS injection into a product name was rendered as text in the product card, product drawer and cart; no scripts, event handlers or dialogs executed.
 - [x] 320–1536px responsive sweep across Chromium, Firefox and WebKit: 0/48 horizontal overflow, 0/48 undersized controls, 0/48 load failures.
 - [x] Keyboard pass: visible 2px red focus rings, logical header order, focus trapped inside cart/search/account/product drawers, Escape closes and restores focus, closed drawers are `inert`.
@@ -34,17 +34,17 @@ Branch: `complete-app`. Code is pushed to GitHub on `complete-app` and `admin-pa
 | Area | Result |
 | --- | --- |
 | Lint, unit tests, build, audit, secret scan | PASSED |
-| Browser suites at 390/820/1280/1920px | PASSED — 36/36 (32 + 4 split runs) |
+| Browser suites at 390/820/1280/1920px | PASSED — 44/44 |
 | Every home control produces a visible effect | PASSED — 160/159/158/158 |
 | Broken controls fixed | hamburger submenus, support bubble overlap, saved drawer, cart quantity, rail arrows |
 | Failed local checks | none remaining |
-| Open / UNTESTED | Supabase data/auth/RLS, Razorpay/live payments, business data, reference image, hosting |
+| Open / UNTESTED | Real admin auth/RLS, Edge Functions/payments, business data, product images, reference image |
 
-## Supabase — UNTESTED
+## Supabase — LIVE DATA APPLIED, AUTH/RLS UNTESTED
 
-- [ ] Supply `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the test project.
-- [ ] Apply all SQL migrations, including `product_variants` per-size stock, RLS policies and admin role checks.
-- [ ] Confirm home page loads real `products` rows with no console errors. Current fallback cards and “Account service is not configured yet” errors are expected without `.env`.
+- [x] Supabase URL and publishable key set in Cloudflare build variables and the local gitignored `.env`.
+- [x] Applied migrations `0001`–`0011`, including `product_variants` per-size stock, RLS policies and admin role checks; `seed.sql` loaded 42 products.
+- [x] Confirmed live home page loads real `products` rows with no console errors; Supabase Auth site URL and `/admin` redirect URLs configured.
 - [ ] Verify signup, login, logout, password reset, session persistence and checkout-requires-login.
 - [ ] Verify anonymous and authenticated RLS attempts: cross-user cart/wishlist/order reads and writes must be denied; admin-only writes must be denied to normal users.
 - [ ] Verify coupons, wishlists, newsletter signup, contact messages and live storage reads/writes.
@@ -65,13 +65,14 @@ Branch: `complete-app`. Code is pushed to GitHub on `complete-app` and `admin-pa
 - [ ] Confirm verified WhatsApp number, support email, GST/seller/grievance details, policy and FAQ copy, and shipping/tax rules.
 - [ ] Review final legal/policy pages and footer links on mobile and desktop.
 
-## Hosting and launch — UNTESTED
+## Hosting and launch — CLOUDFLARE LIVE, SIGN-OFF PENDING
 
-- [ ] Choose the hosting target; Vercel and Netlify SPA/security-header configs are written but neither is deployed.
-- [ ] Set `SITE_URL` to the final production origin for the build so canonical, sitemap and robots URLs are correct.
-- [ ] Deploy and verify production headers, canonical, robots.txt, sitemap and SPA fallbacks.
-- [ ] Re-run the full browser, security and Lighthouse checks against the deployed origin.
-- [x] Pushed `complete-app` and `admin-panel` to GitHub; launch sign-off remains blocked by the UNTESTED items above.
+- [x] Cloudflare Workers project `roxr-storefront` builds from `admin-panel`; live origin is `https://roxr-storefront.supportroxer.workers.dev`.
+- [x] `SITE_URL`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set as Cloudflare build variables; canonical/sitemap/robots use the live origin.
+- [x] Production headers/CSP served from `public/_headers`; `/admin` renders the sign-in screen without a redirect loop.
+- [x] Live storefront and admin URLs checked in a browser with no console errors.
+- [ ] Re-run Lighthouse and a full keyboard/accessibility audit against the deployed origin.
+- [x] Pushed `admin-panel` to GitHub; launch sign-off remains blocked by the UNTESTED items above.
 
 ## Known non-blocking Lighthouse findings
 

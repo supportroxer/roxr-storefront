@@ -10,6 +10,7 @@ const viewports = [
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  workers: 4,
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
@@ -19,6 +20,7 @@ export default defineConfig({
   projects: viewports.map(({ name, viewport }) => ({ name, use: { viewport } })),
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4173',
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: true,
     timeout: 30000

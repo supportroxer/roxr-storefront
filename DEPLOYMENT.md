@@ -2,11 +2,11 @@
 
 ## 1. Supabase
 
-1. Create a Supabase project. Enable email/password sign-in and email confirmation; set the site URL and redirect URLs to the deployed storefront origin.
-2. In the SQL editor, apply `supabase/migrations/0001_initial_schema.sql` through `0009_admin_operations.sql` in filename order.
+1. Create a Supabase project. Enable email/password sign-in and email confirmation; set the site URL and redirect URLs to the deployed storefront origin (live project: `ojupdhosoxjyhtfgothh`).
+2. In the SQL editor, apply `supabase/migrations/0001_initial_schema.sql` through `0011_admin_core_operations.sql` in filename order.
 3. Run `supabase/seed.sql`, then `supabase/tests/rls_tests.sql`. Every RLS check must pass; the test script rolls back its changes.
 4. Upload product photos: set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` **in the shell only**, then run `node supabase/scripts/upload-images.mjs`. Never put the service-role key in `.env` or Git.
-5. Create the first administrator in Supabase Authentication and insert their user ID into `public.admin_users` as described in `src/legacy/ADMIN_SETUP.md`. Enable TOTP MFA and set it up from the admin Security page. Admin sessions end after 15 minutes of inactivity.
+5. Create the first administrator in Supabase Authentication and insert their user ID into `public.admin_users` as described in `src/legacy/ADMIN_SETUP.md`. Enable TOTP MFA and set it up from the admin Security page. Admin sessions end after 30 minutes of inactivity.
 
 ## 2. Edge Functions
 
@@ -42,7 +42,7 @@ Set these browser variables in the build environment:
 
 ## 4. Hosting
 
-Upload `dist/`. `vercel.json` provides Vercel headers and rewrites; `public/_headers` and `public/_redirects` provide the same behaviour on Netlify. Keep `/admin.html` as a separate entry point. Do not enable generic client-side routing for asset paths.
+The live site is a Cloudflare Workers static-asset project built from the `admin-panel` branch. Set `SITE_URL`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Cloudflare build variables; use `npm run build` and `npx wrangler deploy`. `public/_headers` supplies the security headers. Do not add a catch-all `public/_redirects` rule: Cloudflare rejects it as a loop. `/admin` and `/admin.html` both resolve to the admin entry point through `src/router.jsx`.
 
 ## 5. Verification
 

@@ -4,7 +4,7 @@ import NotFound from './components/NotFound.jsx';
 
 export default function Router() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (path.endsWith('/admin.html')) return <AdminPage />;
+  if (path === '/admin' || path.endsWith('/admin.html')) return <AdminPage />;
   if (path === '/' || path.endsWith('/index.html')) return <StorefrontPage />;
   return <NotFound />;
 }
