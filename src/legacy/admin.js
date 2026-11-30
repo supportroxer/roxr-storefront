@@ -2,13 +2,14 @@ import { authClient } from '../lib/auth.js';
 import { escapeHtml } from '../lib/sanitize.js';
 import { imageUrl } from '../lib/images.js';
 import { contentFields, defaultSettings, formatPairs, parsePairs } from '../lib/settings.js';
+import { allowedPages, canAccess, defaultPage } from '../lib/admin-permissions.js';
 
 (() => {
   const $ = s => document.querySelector(s);
   const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
   const settings = { ...defaultSettings };
   let products = [], requests = [], orders = [], coupons = [], contacts = [], audit = [];
-  let sharedCatalog = false, toastTimer;
+  let sharedCatalog = false, toastTimer, role = 'support';
 
   const productImages = p => Array.isArray(p?.images) && p.images.length ? p.images.filter(Boolean) : p?.image ? [p.image] : [];
   const slugFor = (name, id) => `${String(name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product'}-${id}`;
@@ -70,7 +71,10 @@ import { contentFields, defaultSettings, formatPairs, parsePairs } from '../lib/
       notify('Could not load store data: ' + error.message);
     }
   }
-  window.addEventListener('roxr:admin-authenticated', loadCatalog);
+  window.addEventListener('roxr:admin-authenticated', event => {
+    applyRole(event.detail?.role || 'support');
+    loadCatalog();
+  });
 
   async function saveProduct(product) {
     if (!sharedCatalog) { notify('Store data is not connected.'); return false; }
@@ -165,13 +169,46 @@ import { contentFields, defaultSettings, formatPairs, parsePairs } from '../lib/
     }
   }
 
-  const pageNames = { overview: 'Overview', products: 'Products & stock', orders: 'Orders', coupons: 'Coupons', content: 'Storefront content', support: 'Support requests', inbox: 'Message inbox', audit: 'Audit log', security: 'Security' };
+  const pageNames = {
+    dashboard: 'Dashboard', products: 'Products', inventory: 'Inventory', orders: 'Orders',
+    customers: 'Customers', coupons: 'Coupons', content: 'Content', settings: 'Settings',
+    support: 'Support inbox', inbox: 'Messages', newsletter: 'Newsletter',
+    'admin-users': 'Admin users', audit: 'Audit log', security: 'Security',
+  };
+
+  function closeMenu() {
+    $('#admin-sidebar')?.classList.remove('is-open');
+    $('.admin-shell')?.classList.remove('sidebar-open');
+    $('#admin-menu-toggle')?.setAttribute('aria-expanded', 'false');
+  }
+
+  function applyRole(nextRole) {
+    role = allowedPages(nextRole).length ? nextRole : 'support';
+    document.querySelectorAll('.nav-item').forEach(button => {
+      button.hidden = !canAccess(role, button.dataset.page);
+    });
+    if (!canAccess(role, $('#page-title')?.dataset.page || currentPage())) showPage(defaultPage(role));
+  }
+
+  function currentPage() {
+    return document.querySelector('.admin-page.active')?.id.replace('page-', '') || 'dashboard';
+  }
+
   function showPage(name) {
+    if (!canAccess(role, name)) { notify('Your role cannot open that section.'); return; }
     document.querySelectorAll('.admin-page').forEach(p => p.classList.toggle('active', p.id === `page-${name}`));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === name));
-    $('#page-title').textContent = pageNames[name] || 'Overview';
-    if (name === 'overview') render();
+    $('#page-title').textContent = pageNames[name] || 'Dashboard';
+    closeMenu();
+    if (name === 'dashboard') render();
   }
+
+  $('#admin-menu-toggle')?.addEventListener('click', () => {
+    const open = $('#admin-sidebar').classList.toggle('is-open');
+    $('.admin-shell').classList.toggle('sidebar-open', open);
+    $('#admin-menu-toggle').setAttribute('aria-expanded', String(open));
+  });
+  $('#admin-menu-close')?.addEventListener('click', closeMenu);
 
   function renderContentFields() {
     const host = $('#content-fields');

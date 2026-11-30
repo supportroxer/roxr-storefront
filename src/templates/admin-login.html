@@ -4,7 +4,14 @@
       <form id="admin-login-form"><label>Email address<input type="email" name="email" autocomplete="username" required placeholder="you@yourstore.com"/></label><label>Password<input type="password" name="password" autocomplete="current-password" required placeholder="Your password"/></label><button class="primary-button login-submit" type="submit">SIGN IN ↗</button></form>
       <p id="auth-message" class="auth-message" role="status" aria-live="polite">Administrator access requires an invited account.</p>
       <form id="admin-mfa-form" hidden><label>Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"/></label><button class="primary-button login-submit" type="submit">VERIFY &amp; SIGN IN</button></form>
-      <small class="login-security">Administrator access is granted separately from customer registration. Access ends when the session expires.</small>
+      <div id="admin-mfa-gate" hidden>
+        <p class="eyebrow">MFA REQUIRED</p>
+        <button class="secondary-button login-submit" id="admin-mfa-enroll-gate" type="button">SET UP AUTHENTICATOR</button>
+        <div id="admin-mfa-gate-enroll" hidden><div id="admin-mfa-gate-qr"></div><p>Secret: <code id="admin-mfa-gate-secret"></code></p></div>
+        <form id="admin-mfa-verify-gate" hidden><label>Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"/></label><button class="primary-button login-submit" type="submit">VERIFY &amp; CONTINUE</button></form>
+        <p id="admin-mfa-gate-result" role="status" aria-live="polite"></p>
+      </div>
+      <small class="login-security">Administrator access requires an invited account, MFA and 30-minute idle sessions.</small>
     </div>
     <a class="login-back" href="/">← Back to ROXR storefront</a>
   </section>

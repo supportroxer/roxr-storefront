@@ -54,8 +54,9 @@ test('interactive controls meet the 44px touch target floor', async ({ page }) =
 test('admin shell renders the login and all workspace sections', async ({ page }) => {
   await page.goto('/admin.html');
   await expect(page.locator('#admin-login')).toBeVisible();
-  await expect(page.locator('.nav-item')).toHaveCount(9);
+  await expect(page.locator('.nav-item')).toHaveCount(14);
   await expect(page.locator('#page-security')).toBeAttached();
+  await expect(page.locator('#admin-mfa-gate')).toBeAttached();
 });
 
 test('hamburger Men/Women toggles expand one submenu and its links filter products', async ({ page }) => {
