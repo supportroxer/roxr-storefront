@@ -248,6 +248,14 @@ test('every visible home button and link produces an observable effect', async (
     );
     const before = await snapshot();
     await control.click();
+    // Carousel arrows scroll smoothly, so wait for the scroll to start before snapshotting.
+    if (meta.cls.includes('product-carousel-arrow')) {
+      await page.waitForFunction(
+        previousScroll => Math.round(document.querySelector('#product-grid')?.scrollLeft || 0) !== previousScroll,
+        before.gridScroll,
+        { timeout: 3000 }
+      );
+    }
     if (meta.label.toLowerCase().includes('scroll')) await page.waitForTimeout(500);
     const after = await snapshot();
     const changed = Object.keys(before).filter((key) => before[key] !== after[key]);

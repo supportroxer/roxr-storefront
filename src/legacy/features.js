@@ -245,7 +245,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         const db=await authClient();const {data:session}=await db.auth.getUser();
         if(form.dataset.serviceForm==='returns'){
           if(!session.user)throw Error('Please sign in to your ROXR account before submitting a request.');
-          const {error}=await db.from('support_requests').insert({order_reference:String(data.order||'').trim().toUpperCase(),reason:data.reason,notes:String(data.notes||'').trim()});
+          const {error}=await db.from('support_requests').insert({order_reference:String(data.order||'').trim().toUpperCase(),reason:data.reason,notes:String(data.notes||'').trim(),phone:String(data.phone||'').trim()});
           if(error)throw error;
           result.textContent='Your request was sent to ROXR.';
         }else{

@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,13 +18,20 @@ export function serviceClient() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-export async function requireUser(request: Request) {
+export function userClient(request: Request) {
   const header = request.headers.get('Authorization') || '';
   const token = header.replace(/^Bearer\s+/i, '').trim();
   const url = Deno.env.get('SUPABASE_URL');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
   if (!token || !url || !anonKey) throw new Error('Sign in before placing an order.');
-  const client = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  return { token, client: createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  }) };
+}
+
+export async function requireUser(request: Request) {
+  const { token, client } = userClient(request);
   const { data, error } = await client.auth.getUser(token);
   if (error || !data.user) throw new Error('Your session has expired. Sign in again.');
   return data.user;

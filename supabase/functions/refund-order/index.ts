@@ -1,18 +1,17 @@
-import { corsHeaders, errorMessage, fail, json, requireUser, serviceClient, uuidPattern } from '../_shared/server.ts';
+import { corsHeaders, errorMessage, fail, json, requireUser, serviceClient, userClient, uuidPattern } from '../_shared/server.ts';
 
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
     const user = await requireUser(request);
+    const { client: caller } = userClient(request);
+    const { data: allowed, error: roleError } = await caller.rpc('admin_has_role', { p_roles: ['owner', 'manager'] });
+    if (roleError) throw roleError;
+    if (!allowed) return fail('Administrator access with MFA is required.', 403);
     const body = await request.json();
     const orderId = String(body.order_id ?? '');
     if (!uuidPattern.test(orderId)) return fail('Enter a valid order.', 400);
     const db = serviceClient();
-
-    const { data: admin, error: adminError } = await db.from('admin_users')
-      .select('user_id').eq('user_id', user.id).maybeSingle();
-    if (adminError) throw adminError;
-    if (!admin) return fail('Administrator access is required.', 403);
 
     const { data: order, error: orderError } = await db.from('orders')
       .select('id,reference,payment_status,payment_provider,razorpay_payment_id,total_paise')
@@ -48,6 +47,11 @@ Deno.serve(async (request: Request) => {
       payment_status: 'refunded',
       note: `Refund ${refund.id} started for ${order.reference}.`,
     });
+    if (body.restore_stock === true) {
+      const { data: restored, error: restoreError } = await db.rpc('restock_order_items', { p_order: order.id });
+      if (restoreError) throw restoreError;
+      if (!restored) return fail('Refund completed, but stock was already restored.', 409);
+    }
     await db.from('admin_audit_log').insert({
       actor: user.id,
       action: 'refund_order',
