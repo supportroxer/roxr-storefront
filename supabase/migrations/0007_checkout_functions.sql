@@ -56,11 +56,11 @@ end;
 $$;
 
 -- Paid orders permanently remove the reserved units from sellable stock.
-create or replace function public.fulfil_stock(order uuid)
+create or replace function public.fulfil_stock(p_order uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare item record;
 begin
-  for item in select product_id, size, quantity from public.order_items where order_id = order loop
+  for item in select product_id, size, quantity from public.order_items where order_id = p_order loop
     update public.product_variants
        set stock = greatest(0, stock - item.quantity),
            reserved = greatest(0, reserved - item.quantity)

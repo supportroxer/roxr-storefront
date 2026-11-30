@@ -53,7 +53,7 @@ do $$
 declare c record;
 begin
   for c in
-    select conname from pg_constraint
+    select conrelid, conname from pg_constraint
      where conrelid in ('public.support_requests'::regclass, 'public.contact_messages'::regclass)
        and contype = 'c' and pg_get_constraintdef(oid) like '%closed%'
   loop
@@ -170,17 +170,17 @@ grant execute on function public.admin_dashboard(text, integer) to authenticated
 -- Keep editor stock changes above reserved units so the variant check holds.
 create or replace function public.set_product_variants(p_product_id text, p_stocks jsonb)
 returns void language plpgsql security definer set search_path = public as $$
-declare size text; amount integer;
+declare item record; amount integer;
 begin
   if not public.admin_has_role(array['owner','manager']) then raise exception 'NOT_AUTHORIZED'; end if;
   if jsonb_typeof(p_stocks) <> 'object' then raise exception 'INVALID_STOCK'; end if;
   if not exists (select 1 from public.products where id = p_product_id) then raise exception 'PRODUCT_NOT_FOUND'; end if;
-  for size, value in select key, value from jsonb_each(p_stocks) loop
-    if size not in ('S','M','L','XL','XXL') then raise exception 'INVALID_SIZE'; end if;
-    amount := (value #>> '{}')::integer;
+  for item in select key, value from jsonb_each(p_stocks) loop
+    if item.key not in ('S','M','L','XL','XXL') then raise exception 'INVALID_SIZE'; end if;
+    amount := (item.value #>> '{}')::integer;
     if amount is null or amount < 0 or amount > 1000000 then raise exception 'INVALID_STOCK'; end if;
     insert into public.product_variants (product_id, size, stock, reserved)
-      values (p_product_id, size, amount, 0)
+      values (p_product_id, item.key, amount, 0)
       on conflict (product_id, size) do update set stock = greatest(product_variants.reserved, excluded.stock);
   end loop;
 end;

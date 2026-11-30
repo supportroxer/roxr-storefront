@@ -41,7 +41,7 @@ Deno.serve(async (request: Request) => {
         .update({ payment_status: 'paid', status: 'confirmed' })
         .eq('id', order.id).eq('payment_status', 'unpaid').select('id');
       if (updated?.length) {
-        await db.rpc('fulfil_stock', { order: order.id });
+        await db.rpc('fulfil_stock', { p_order: order.id });
         await db.from('order_events').insert({ order_id: order.id, status: 'confirmed', payment_status: 'paid', note: `Razorpay event ${kind}.` });
       }
     }
