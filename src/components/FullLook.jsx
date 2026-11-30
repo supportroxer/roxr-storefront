@@ -1,9 +1,9 @@
 import markup from '../templates/full-look.html?raw';
 import HtmlFragment from './HtmlFragment.jsx';
-import men from '../assets/campaign/look-men.png';
-import women from '../assets/campaign/look-women.png';
-import hoodie from '../assets/campaign/look-hoodie.png';
-import offDuty from '../assets/categories/men-street-fit.jpg';
+const men = '/images/campaign/look-men.webp';
+const women = '/images/campaign/look-women.webp';
+const hoodie = '/images/campaign/look-hoodie.webp';
+const offDuty = '/images/categories/men-street-fit.webp';
 
 export default function FullLook() {
   const withImages = markup

@@ -1,31 +1,32 @@
-import teeFront from '../assets/products/roxr-black-tee-front.png';
+const teeFront = '/images/products/roxr-black-tee-front.webp';
 import { authClient } from '../lib/auth.js';
-import teeBack from '../assets/products/roxr-black-tee-back.png';
-import teeDetail from '../assets/products/roxr-black-tee-detail.png';
-import heroCampaign from '../assets/roxr-hero-streetwear.png';
-import mensStreetwearHero from '../assets/categories/mens-streetwear-hero.jpg';
-import womensTopsHero from '../assets/categories/womens-tops-hero.jpg';
-import checkVestCategory from '../assets/categories/shop-all-check-vest.jpg';
-import ruffleBlouseCategory from '../assets/categories/best-seller-ruffle-blouse.jpg';
-import polkaHalterCategory from '../assets/categories/stylish-polka-halter.jpg';
-import yellowTieCategory from '../assets/categories/yellow-tie-blouse.jpg';
-import seedMenGraphic from '../assets/categories/men-graphic-tee.jpg';
-import seedMenHoodie from '../assets/categories/men-black-hoodie.jpg';
-import seedMenStreet from '../assets/categories/men-street-fit.jpg';
-import seedMenCore from '../assets/categories/men-core-tee.jpg';
-import seedMenUrban from '../assets/categories/men-urban-tee.jpg';
-import seedMenGreenHoodie from '../assets/categories/men-green-hoodie.jpg';
-import seedMenPolo from '../assets/categories/men-polo.jpg';
-import seedMenFleece from '../assets/categories/men-hoodie.jpg';
-import seedMenCargo from '../assets/categories/men-cargo-joggers-ai.png';
-import seedWomenYellow from '../assets/categories/women-yellow-tie.jpg';
-import seedWomenRuffle from '../assets/categories/women-ruffle-blouse.jpg';
-import seedWomenVest from '../assets/categories/women-check-vest.jpg';
-import seedWomenHalter from '../assets/categories/women-polka-halter.jpg';
-import seedWomenClassic from '../assets/categories/women-classic-tee.jpg';
-import seedWomenCrop from '../assets/categories/women-crop-top.jpg';
-import seedWomenOversized from '../assets/categories/women-oversized-tee.jpg';
-import seedWomenGold from '../assets/categories/women-hero-ai.jpg';
+import { localImage } from '../lib/image-url.js';
+const teeBack = '/images/products/roxr-black-tee-back.webp';
+const teeDetail = '/images/products/roxr-black-tee-detail.webp';
+const heroCampaign = '/images/roxr-hero-streetwear.webp';
+const mensStreetwearHero = '/images/categories/mens-streetwear-hero.webp';
+const womensTopsHero = '/images/categories/womens-tops-hero.webp';
+const checkVestCategory = '/images/categories/shop-all-check-vest.webp';
+const ruffleBlouseCategory = '/images/categories/best-seller-ruffle-blouse.webp';
+const polkaHalterCategory = '/images/categories/stylish-polka-halter.webp';
+const yellowTieCategory = '/images/categories/yellow-tie-blouse.webp';
+const seedMenGraphic = '/images/categories/men-graphic-tee.webp';
+const seedMenHoodie = '/images/categories/men-black-hoodie.webp';
+const seedMenStreet = '/images/categories/men-street-fit.webp';
+const seedMenCore = '/images/categories/men-core-tee.webp';
+const seedMenUrban = '/images/categories/men-urban-tee.webp';
+const seedMenGreenHoodie = '/images/categories/men-green-hoodie.webp';
+const seedMenPolo = '/images/categories/men-polo.webp';
+const seedMenFleece = '/images/categories/men-hoodie.webp';
+const seedMenCargo = '/images/categories/men-cargo-joggers-ai.webp';
+const seedWomenYellow = '/images/categories/women-yellow-tie.webp';
+const seedWomenRuffle = '/images/categories/women-ruffle-blouse.webp';
+const seedWomenVest = '/images/categories/women-check-vest.webp';
+const seedWomenHalter = '/images/categories/women-polka-halter.webp';
+const seedWomenClassic = '/images/categories/women-classic-tee.webp';
+const seedWomenCrop = '/images/categories/women-crop-top.webp';
+const seedWomenOversized = '/images/categories/women-oversized-tee.webp';
+const seedWomenGold = '/images/categories/women-hero-ai.webp';
 
 const starterProducts = [
   {id:1,name:'Classic Round Neck Tee',price:599,tag:'CORE TEE',gender:'Men',fit:'Regular fit · 220 GSM',image:seedMenCore,colors:['#f4f0e9','#171715','#747b74'],badge:'BESTSELLER'},
@@ -82,7 +83,7 @@ let products=starterProducts;
 try{const saved=JSON.parse(localStorage.getItem('roxr-products')||'null');if(Array.isArray(saved)&&saved.length){const savedById=new Map(saved.map(product=>[String(product.id),product]));const seededIds=new Set(starterProducts.map(product=>String(product.id)));products=starterProducts.map(product=>{const existing=savedById.get(String(product.id));if(!existing)return product;const merged={...product,...existing,gender:product.gender};/* Refresh old demo photos while keeping any custom/admin-uploaded images. */if(typeof existing.image==='string'&&/^photo-[\w-]+$/.test(existing.image))merged.image=product.image;return merged}).concat(saved.filter(product=>!seededIds.has(String(product.id))))}}
 catch{}
 if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) products=[];
-const imageUrl=(id,w=1200)=>{const value=String(id||'');const safeId=value==='photo-1625910513413-5fc45e1a40b5'?'photo-1521572163474-6864f9cf17ab':value;if(/^(https?:|\/|data:|blob:)/i.test(safeId))return safeId;return `https://images.unsplash.com/${safeId}?auto=format&fit=crop&w=${w}&q=90`};
+const imageUrl=(id)=>localImage(id);
 const productImages=p=>Array.isArray(p.images)&&p.images.length?p.images.filter(Boolean):p.image?[p.image]:[];
 const collectionSlides={Men:['photo-1523398002811-999ca8dec234','photo-1529139574466-a303027c1d8b','photo-1521572163474-6864f9cf17ab'],Women:['photo-1539109136881-3be0616acf4b','photo-1503342217505-b0a15ec3261c','photo-1529139574466-a303027c1d8b']};
 let collectionSlideGender='';let collectionSlideIndex=0;let collectionSlideTimer;
@@ -107,6 +108,7 @@ async function startHeroSlideshow(){
   layers[0].style.backgroundImage=`url("${first}")`;
   layers[0].classList.add('is-active');
   layers[0].style.opacity='1';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if(total)total.textContent=String(heroSlides.length).padStart(2,'0');
   // Keep the local hero visible while remote campaign photos load. A failed
   // image is simply skipped, so a broken URL can never blank the whole hero.
@@ -194,7 +196,7 @@ function renderProducts(){
 const imageIndexes=new Map();
 const productImageRequests=new WeakMap();
 async function showProductImage(id,index){const p=products.find(item=>String(item.id)===String(id));if(!p)return;const images=productImages(p);if(images.length<2)return;const next=(index+images.length)%images.length;const card=grid.querySelector(`[data-product="${CSS.escape(String(id))}"]`);if(!card)return;const image=card.querySelector('[data-product-image]');if(!image)return;const request=(productImageRequests.get(card)||0)+1;productImageRequests.set(card,request);const src=imageUrl(images[next]);if(!await preloadImage(src)||productImageRequests.get(card)!==request||!card.isConnected)return;image.src=src;imageIndexes.set(String(id),next);card.querySelectorAll('[data-image-pick]').forEach(dot=>{const active=Number(dot.dataset.imageIndex)===next;dot.classList.toggle('active',active);dot.setAttribute('aria-pressed',String(active))});const dots=card.querySelector('.product-image-dots');if(dots)dots.setAttribute('aria-label',`Product image ${next+1} of ${images.length}`)}
-function updateCarouselButtons(){const previous=document.querySelector('#product-prev'),next=document.querySelector('#product-next');if(!previous||!next)return;const overflow=grid.scrollWidth>grid.clientWidth+4;previous.hidden=!overflow||grid.scrollLeft<=4;next.hidden=!overflow;previous.disabled=grid.scrollLeft<=4;next.disabled=grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-4}
+function updateCarouselButtons(){const previous=document.querySelector('#product-prev'),next=document.querySelector('#product-next');if(!previous||!next)return;const overflow=grid.scrollWidth>grid.clientWidth+4;previous.hidden=!overflow;next.hidden=!overflow;previous.disabled=grid.scrollLeft<=4;next.disabled=grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-4}
 function moveProductCarousel(direction){const card=grid.querySelector('.product-card');if(!card)return;const gap=parseFloat(getComputedStyle(grid).columnGap||getComputedStyle(grid).gap)||0;grid.scrollBy({left:direction*(card.getBoundingClientRect().width+gap),behavior:'smooth'})}
 grid.addEventListener('scroll',updateCarouselButtons,{passive:true});window.addEventListener('resize',updateCarouselButtons);document.querySelector('#product-prev')?.addEventListener('click',()=>moveProductCarousel(-1));document.querySelector('#product-next')?.addEventListener('click',()=>moveProductCarousel(1));
 const lookRail=document.querySelector('#full-look-rail');document.querySelectorAll('[data-look-direction]').forEach(button=>button.addEventListener('click',()=>{const card=lookRail?.querySelector('.look-card');if(!card)return;const gap=parseFloat(getComputedStyle(lookRail).gap)||0;lookRail.scrollBy({left:Number(button.dataset.lookDirection)*(card.getBoundingClientRect().width+gap),behavior:'smooth'})}));

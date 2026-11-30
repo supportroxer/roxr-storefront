@@ -1,7 +1,8 @@
-import teeFront from '../assets/products/roxr-black-tee-front.png';
-import teeBack from '../assets/products/roxr-black-tee-back.png';
-import teeDetail from '../assets/products/roxr-black-tee-detail.png';
+const teeFront = '/images/products/roxr-black-tee-front.webp';
+const teeBack = '/images/products/roxr-black-tee-back.webp';
+const teeDetail = '/images/products/roxr-black-tee-detail.webp';
 import { authClient } from '../lib/auth.js';
+import { localImage } from '../lib/image-url.js';
 
 (() => {
   const starter = [
@@ -19,7 +20,7 @@ import { authClient } from '../lib/auth.js';
   const settings={heroTop:'OWN YOUR',heroEm:'CHAOS.',heroSub:'Built for those who don’t follow the crowd.',announcement:'NEW DROP · FIND YOUR FIT',dropNote:'Fresh styles. Same attitude.',...read('roxr-store-settings',{})};
   const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const productImages=p=>Array.isArray(p?.images)&&p.images.length?p.images.filter(Boolean):p?.image?[p.image]:[];
-  const imageUrl=id=>{const value=String(id||'');const safeId=value==='photo-1625910513413-5fc45e1a40b5'?'photo-1521572163474-6864f9cf17ab':value;return /^(https?:|\/|data:|blob:)/i.test(safeId)?safeId:`https://images.unsplash.com/${safeId}?auto=format&fit=crop&w=120&q=80`};
+  const imageUrl=localImage;
   const demoProduct=products.find(p=>String(p.id)==='1');
   if(demoProduct&&productImages(demoProduct).length<2){demoProduct.image=teeFront;demoProduct.images=[teeFront,teeBack,teeDetail];try{localStorage.setItem('roxr-products',JSON.stringify(products))}catch{}}
   const $=s=>document.querySelector(s);let toastTimer;

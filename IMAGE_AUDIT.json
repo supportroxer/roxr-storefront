@@ -1,0 +1,233 @@
+[
+  {
+    "file": "campaign/fabric-detail.png",
+    "bytes": 3267481,
+    "width": 1536,
+    "height": 1024,
+    "flagged": true
+  },
+  {
+    "file": "campaign/look-hoodie.png",
+    "bytes": 2358314,
+    "width": 1024,
+    "height": 1536,
+    "flagged": true
+  },
+  {
+    "file": "campaign/look-men.png",
+    "bytes": 2131920,
+    "width": 1024,
+    "height": 1536,
+    "flagged": true
+  },
+  {
+    "file": "campaign/look-women.png",
+    "bytes": 2283185,
+    "width": 1024,
+    "height": 1536,
+    "flagged": true
+  },
+  {
+    "file": "categories/best-seller-ruffle-blouse.jpg",
+    "bytes": 162239,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-black-hoodie.jpg",
+    "bytes": 165426,
+    "width": 1672,
+    "height": 941,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-cargo-joggers-ai.png",
+    "bytes": 1677968,
+    "width": 1122,
+    "height": 1402,
+    "flagged": true
+  },
+  {
+    "file": "categories/men-cargo-pants.jpg",
+    "bytes": 87400,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-core-tee.jpg",
+    "bytes": 146005,
+    "width": 1122,
+    "height": 1402,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-graphic-tee.jpg",
+    "bytes": 125601,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-green-hoodie.jpg",
+    "bytes": 204747,
+    "width": 1672,
+    "height": 941,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-hoodie.jpg",
+    "bytes": 122853,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-polo.jpg",
+    "bytes": 106301,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-street-fit.jpg",
+    "bytes": 178817,
+    "width": 1774,
+    "height": 887,
+    "flagged": false
+  },
+  {
+    "file": "categories/men-urban-tee.jpg",
+    "bytes": 171209,
+    "width": 1774,
+    "height": 887,
+    "flagged": false
+  },
+  {
+    "file": "categories/mens-streetwear-hero-ai.jpg",
+    "bytes": 208841,
+    "width": 1672,
+    "height": 941,
+    "flagged": false
+  },
+  {
+    "file": "categories/mens-streetwear-hero.jpg",
+    "bytes": 176881,
+    "width": 1672,
+    "height": 941,
+    "flagged": false
+  },
+  {
+    "file": "categories/shop-all-check-vest.jpg",
+    "bytes": 265986,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/stylish-polka-halter.jpg",
+    "bytes": 130501,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-check-vest.jpg",
+    "bytes": 245496,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-classic-tee.jpg",
+    "bytes": 138512,
+    "width": 1122,
+    "height": 1402,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-crop-top.jpg",
+    "bytes": 134602,
+    "width": 1122,
+    "height": 1402,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-hero-ai.jpg",
+    "bytes": 184146,
+    "width": 1672,
+    "height": 941,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-oversized-tee.jpg",
+    "bytes": 134837,
+    "width": 1122,
+    "height": 1402,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-polka-halter.jpg",
+    "bytes": 118141,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-ruffle-blouse.jpg",
+    "bytes": 146618,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/women-yellow-tie.jpg",
+    "bytes": 104971,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "categories/womens-tops-hero.jpg",
+    "bytes": 198336,
+    "width": 1672,
+    "height": 941,
+    "flagged": false
+  },
+  {
+    "file": "categories/yellow-tie-blouse.jpg",
+    "bytes": 116572,
+    "width": 1254,
+    "height": 1254,
+    "flagged": false
+  },
+  {
+    "file": "products/roxr-black-tee-back.png",
+    "bytes": 1928984,
+    "width": 1122,
+    "height": 1402,
+    "flagged": true
+  },
+  {
+    "file": "products/roxr-black-tee-detail.png",
+    "bytes": 1948261,
+    "width": 1122,
+    "height": 1402,
+    "flagged": true
+  },
+  {
+    "file": "products/roxr-black-tee-front.png",
+    "bytes": 1954023,
+    "width": 1122,
+    "height": 1402,
+    "flagged": true
+  },
+  {
+    "file": "roxr-hero-streetwear.png",
+    "bytes": 2012692,
+    "width": 1774,
+    "height": 887,
+    "flagged": true
+  }
+]

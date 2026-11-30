@@ -1,4 +1,5 @@
 import { authClient } from '../lib/auth.js';
+import { localImage } from '../lib/image-url.js';
 
 (() => {
   // Support channel is intentionally unset until ROXR supplies its real business number.
@@ -62,13 +63,13 @@ import { authClient } from '../lib/auth.js';
     const price=Number(stored.price)||Number((card.querySelector('.product-price')?.textContent||'').replace(/[^0-9]/g,''))||0;
     const fit=stored.fit||card.querySelector('.product-meta')?.textContent||'Everyday fit';
     const rawImages=Array.isArray(stored.images)&&stored.images.length?stored.images:(stored.image?[stored.image]:[card.querySelector('.product-photo img')?.src||'']);
-    const photos=rawImages.filter(Boolean).map(src=>/^(https?:|\/|data:|blob:)/i.test(String(src))?String(src):`https://images.unsplash.com/${String(src)}?auto=format&fit=crop&w=1400&q=90`);
+    const photos=rawImages.filter(Boolean).map(localImage);
     if(!photos.length)photos.push(card.querySelector('.product-photo img')?.src||'');
     const colours=Array.isArray(stored.colors)&&stored.colors.length?stored.colors:['#171715'];
     const all=window.ROXRStore?.getProducts?.()||[];
     const candidates=all.filter(p=>String(p.id)!==String(id)&&p.published!==false);
     const related=candidates.filter(p=>p.gender===stored.gender||p.tag===stored.tag).concat(candidates).filter((p,i,a)=>a.findIndex(x=>String(x.id)===String(p.id))===i).slice(0,6);
-    const srcOf=p=>{const src=Array.isArray(p.images)&&p.images.length?p.images[0]:p.image||'';return /^(https?:|\/|data:|blob:)/i.test(String(src))?String(src):`https://images.unsplash.com/${String(src)}?auto=format&fit=crop&w=500&q=85`};
+    const srcOf=p=>{const src=Array.isArray(p.images)&&p.images.length?p.images[0]:p.image||'';return localImage(src)};
     const gallery=photos.map((src,i)=>`<button type="button" class="detail-thumb ${i===0?'active':''}" data-gallery-pick="${i}" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img src="${esc(src)}" alt="${esc(name)} view ${i+1}" loading="lazy"></button>`).join('');
     const details=`<div class="product-page" data-product-detail="${esc(id)}">
       <div class="product-detail-layout">
