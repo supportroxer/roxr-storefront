@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import menHero from '../assets/categories/mens-streetwear-hero-ai.jpg';
 import womenHero from '../assets/categories/women-hero-ai.jpg';
 import menGraphic from '../assets/categories/men-graphic-tee.jpg';
@@ -39,8 +39,27 @@ const menProducts = [
   { title: 'ROXR green hoodie', image: menHoodie, alt: 'Green ROXR hoodie styled on a model', note: 'Heavyweight · Made to move', price: '₹1,699' },
 ];
 
+function useRailEdges(ref, dependency) {
+  const [edges, setEdges] = useState({ left: true, right: false });
+  useEffect(() => {
+    const rail = ref.current;
+    if (!rail) return undefined;
+    const update = () =>
+      setEdges({ left: rail.scrollLeft <= 1, right: rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1 });
+    update();
+    rail.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      rail.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [ref, dependency]);
+  return edges;
+}
+
 function Collection({ gender, eyebrow, title, image, alt, headline, action, products, className = '' }) {
   const railRef = useRef(null);
+  const edges = useRailEdges(railRef, products.length);
   const scrollRail = (direction) => railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth * 0.82, behavior: 'smooth' });
   return <div className={`shop-category-collection ${className}`}>
     <div className="shop-category-title">
@@ -60,8 +79,8 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
         </a>)}
       </div>
       <div className="horizontal-rail-controls" aria-label={`${title} carousel controls`}>
-        <button type="button" onClick={() => scrollRail(-1)} aria-label={`Scroll ${title} products left`}>‹</button>
-        <button type="button" onClick={() => scrollRail(1)} aria-label={`Scroll ${title} products right`}>›</button>
+        <button type="button" onClick={() => scrollRail(-1)} disabled={edges.left} aria-label={`Scroll ${title} products left`}>‹</button>
+        <button type="button" onClick={() => scrollRail(1)} disabled={edges.right} aria-label={`Scroll ${title} products right`}>›</button>
       </div>
     </div>
   </div>;
@@ -78,6 +97,7 @@ export default function ShopCategories() {
     { title: 'Polos', image: menPolo, gender: 'Men', category: 'Polo' },
   ];
   const quickRailRef = useRef(null);
+  const quickEdges = useRailEdges(quickRailRef, showAll);
   const scrollQuickRail = (direction) => quickRailRef.current?.scrollBy({ left: direction * quickRailRef.current.clientWidth * 0.82, behavior: 'smooth' });
   return <section className="shop-categories" id="shop-categories" aria-label="Shop ROXR collections">
     <div className="shop-categories-heading">
@@ -94,8 +114,8 @@ export default function ShopCategories() {
           </a>)}
         </div>
         <div className="horizontal-rail-controls" aria-label="Category carousel controls">
-          <button type="button" onClick={() => scrollQuickRail(-1)} aria-label="Scroll categories left">‹</button>
-          <button type="button" onClick={() => scrollQuickRail(1)} aria-label="Scroll categories right">›</button>
+          <button type="button" onClick={() => scrollQuickRail(-1)} disabled={quickEdges.left} aria-label="Scroll categories left">‹</button>
+          <button type="button" onClick={() => scrollQuickRail(1)} disabled={quickEdges.right} aria-label="Scroll categories right">›</button>
         </div>
       </div>
       <button className="show-categories-button" type="button" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>

@@ -57,3 +57,211 @@ test('admin shell renders the login and all workspace sections', async ({ page }
   await expect(page.locator('.nav-item')).toHaveCount(9);
   await expect(page.locator('#page-security')).toBeAttached();
 });
+
+test('hamburger Men/Women toggles expand one submenu and its links filter products', async ({ page }) => {
+  await page.goto('/');
+  const hamburger = page.locator('#roxr-hamburger');
+  const men = page.locator('[data-nav-toggle]').filter({ hasText: 'Men' }).first();
+  const women = page.locator('[data-nav-toggle]').filter({ hasText: 'Women' }).first();
+
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+  await hamburger.click();
+  await expect(page.locator('#roxr-main-nav')).toHaveClass(/show/);
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'true');
+
+  await men.click();
+  await expect(men).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#roxr-submenu-men')).toBeVisible();
+
+  await women.click();
+  await expect(women).toHaveAttribute('aria-expanded', 'true');
+  await expect(men).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#roxr-submenu-men')).toBeHidden();
+  await expect(page.locator('#roxr-submenu-women')).toBeVisible();
+
+  await page.locator('#roxr-submenu-women a[data-collection-category]').first().click();
+  await expect(page.locator('#roxr-main-nav')).not.toHaveClass(/show/);
+  await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#best')).toHaveClass(/is-gender-filter/);
+  await expect(page.locator('#collection-count')).toContainText(/pieces?/);
+});
+
+test('support bubble clears the bottom nav and opens the support menu at every width', async ({ page }) => {
+  for (const width of [390, 820, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const bubble = page.locator('.support-bubble');
+    await expect(bubble).toBeVisible();
+    const boxes = await page.evaluate(() => {
+      const rect = (selector) => {
+        const el = document.querySelector(selector);
+        if (!el || getComputedStyle(el).display === 'none') return null;
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+      };
+      return { bubble: rect('.support-bubble'), nav: rect('.roxr-bottom-nav') };
+    });
+    expect(boxes.bubble).toBeTruthy();
+    if (boxes.nav) expect(boxes.bubble.bottom).toBeLessThanOrEqual(boxes.nav.top - 4);
+    await bubble.click();
+    await expect(page.locator('#feature-drawer')).toHaveClass(/open/);
+    await expect(page.locator('.support-menu button').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#feature-drawer')).not.toHaveClass(/open/);
+  }
+});
+
+test('saved drawer persists in localStorage and can add to bag or remove', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+  const card = page.locator('.product-card').first();
+  const name = await card.locator('.product-name').textContent();
+  await card.locator('[data-heart]').click();
+  await expect(page.locator('#roxr-saved-badge')).toHaveText('1');
+
+  await page.reload();
+  await expect(page.locator('#roxr-saved-badge')).toHaveText('1');
+  await page.locator('#roxr-heart-open').click();
+  await expect(page.locator('#saved-drawer')).toHaveClass(/open/);
+  await expect(page.locator('.saved-row')).toHaveCount(1);
+  await expect(page.locator('.saved-row strong')).toHaveText(name.trim());
+
+  await page.locator('[data-saved-add]').click();
+  await expect(page.locator('#roxr-cart-badge')).not.toHaveText('0');
+  await page.locator('[data-saved-remove]').click();
+  await expect(page.locator('#saved-empty')).toBeVisible();
+  await expect(page.locator('#roxr-saved-badge')).toHaveText('0');
+});
+
+test('cart quantity buttons update line totals and respect stock', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+  const card = page.locator('.product-card').first();
+  await card.locator('[data-quick]').click();
+  await card.locator('[data-add]').first().click();
+  await page.locator('#roxr-cart-open').click();
+  await expect(page.locator('.cart-row')).toHaveCount(1);
+
+  const firstLineTotal = await page.locator('.cart-row > span').textContent();
+  const firstSubtotal = await page.locator('#cart-subtotal').textContent();
+  await page.locator('[data-cart-step="1"]').click();
+  await expect(page.locator('.cart-qty span')).toHaveText('Qty 2');
+  expect(await page.locator('.cart-row > span').textContent()).not.toBe(firstLineTotal);
+  expect(await page.locator('#cart-subtotal').textContent()).not.toBe(firstSubtotal);
+  await expect(page.locator('#roxr-cart-badge')).toHaveText('2');
+
+  const stock = await page.evaluate(() => {
+    const item = window.ROXRStore.getCart()[0];
+    const product = window.ROXRStore.getProducts().find((p) => String(p.id) === String(item.id));
+    return product?.sizes?.[item.size] ?? product?.stock ?? 20;
+  });
+  expect(await page.locator('[data-cart-step="1"]').isDisabled()).toBe(stock <= 2);
+
+  await page.locator('[data-cart-step="-1"]').click();
+  await page.locator('[data-cart-step="-1"]').click();
+  await expect(page.locator('#cart-empty')).toBeVisible();
+  await expect(page.locator('#roxr-cart-badge')).toHaveText('0');
+});
+
+test('every visible home button and link produces an observable effect', async ({ page }) => {
+  test.setTimeout(600000);
+  await page.addInitScript(() => {
+    window.__e2eOpens = [];
+    window.open = (url) => {
+      window.__e2eOpens.push(String(url));
+      return null;
+    };
+  });
+
+  let resetCount = 0;
+  const reset = async () => {
+    resetCount += 1;
+    await page.goto(`/?e2e=${resetCount}`);
+    await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+    await page.evaluate(() => {
+      const visible = [...document.querySelectorAll('button, a[href]')].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          getComputedStyle(el).visibility !== 'hidden' &&
+          !el.closest('[inert]') &&
+          !el.disabled
+        );
+      });
+      visible.forEach((el, index) => {
+        el.dataset.e2eControl = String(index);
+      });
+      return visible.length;
+    });
+  };
+
+  const snapshot = () =>
+    page.evaluate(() => ({
+      hash: location.hash,
+      scroll: Math.round(scrollY),
+      openDrawer: [...document.querySelectorAll('.drawer.open')].map((d) => d.id).join(','),
+      menuOpen: document.querySelector('#roxr-main-nav')?.classList.contains('show') || false,
+      expanded: [...document.querySelectorAll('[aria-expanded="true"]')].map((el) => el.id || el.dataset.navToggle || el.className).join(','),
+      cart: document.querySelector('#roxr-cart-badge')?.textContent || '0',
+      saved: document.querySelector('#roxr-saved-badge')?.textContent || '0',
+      toast: document.querySelector('#toast')?.textContent || '',
+      activeFilter: [...document.querySelectorAll('.filter.active,.smart-filter.active,.roxr-category-chip.active')]
+        .map((el) => el.dataset.filter || el.dataset.collectionFilter || '')
+        .join(','),
+      collectionCount: document.querySelector('#collection-count')?.textContent || '',
+      cartRows: document.querySelectorAll('.cart-row').length,
+      sizePickers: [...document.querySelectorAll('[data-size-picker]')].filter((el) => !el.hidden).length,
+      productImages: [...document.querySelectorAll('.product-main-image')].slice(0, 3).map((el) => el.src).join('|'),
+      productCount: document.querySelectorAll('.product-card').length,
+      gridScroll: Math.round(document.querySelector('#product-grid')?.scrollLeft || 0),
+      lookScroll: Math.round(document.querySelector('#full-look-rail')?.scrollLeft || 0),
+      railScroll: [...document.querySelectorAll('.category-tile-grid,.quick-category-grid')].reduce((sum, el) => sum + Math.round(el.scrollLeft), 0),
+      quickCategories: document.querySelectorAll('.quick-category').length,
+      note: document.querySelector('#newsletter-note')?.textContent || '',
+      heroCounter: document.querySelector('.hero-index span:first-child')?.textContent || '',
+      heroDot: [...document.querySelectorAll('.roxr-hero-dot')].findIndex((el) => el.classList.contains('active')),
+      external: (window.__e2eOpens || []).length
+    }));
+
+  await reset();
+  const total = await page.locator('[data-e2e-control]').count();
+  const checked = [];
+
+  for (let index = 0; index < total; index += 1) {
+    await reset();
+    const control = page.locator(`[data-e2e-control="${index}"]`);
+    const meta = await control.evaluate((el) => ({
+      tag: el.tagName,
+      label: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60),
+      href: el.getAttribute('href') || '',
+      cls: String(el.className || '').slice(0, 60)
+    }));
+    if (meta.cls.includes('newsletter') || meta.tag === 'BUTTON' && (await control.evaluate((el) => el.closest('#newsletter')))) {
+      await page.locator('#email').fill('customer@roxr.test');
+    }
+    if (meta.cls.includes('skip-link')) await control.focus();
+    await control.scrollIntoViewIfNeeded();
+    const wasActive = await control.evaluate(
+      (el) => el.classList.contains('active') || el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-current') === 'page'
+    );
+    const before = await snapshot();
+    await control.click();
+    if (meta.label.toLowerCase().includes('scroll')) await page.waitForTimeout(500);
+    const after = await snapshot();
+    const changed = Object.keys(before).filter((key) => before[key] !== after[key]);
+    const stillActive =
+      wasActive &&
+      (await control.evaluate(
+        (el) => el.classList.contains('active') || el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-current') === 'page'
+      ));
+    expect(
+      changed.length || stillActive,
+      `No visible effect from ${meta.tag} "${meta.label}" (${meta.cls}) href=${meta.href} at width ${page.viewportSize().width}`
+    ).toBeTruthy();
+    checked.push(`${meta.tag}:${meta.label || meta.href}:${changed.join('+') || 'active'}`);
+  }
+
+  expect(checked.length).toBe(total);
+  console.log(`Checked ${total} home controls at ${page.viewportSize().width}px`);
+});

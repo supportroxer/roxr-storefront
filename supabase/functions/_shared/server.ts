@@ -14,7 +14,7 @@ export const fail = (message: string, status = 400) => json({ error: message }, 
 export function serviceClient() {
   const url = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !key) throw new Error('Checkout service is not configured.');
+  if (!url || !key) throw new Error('Checkout service is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the Edge Function secrets.');
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 

@@ -270,7 +270,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         const isCod=values.payment==='cod';
         const order=await callFunction(client,isCod?'cod-order':'create-order',{...values,items,idempotency_key:form.dataset.idempotencyKey});
         if(isCod){window.ROXRStore.clearCart();result.innerHTML=successBox(order);form.reset();return}
-        const keyId=order.key_id||razorpayPublicKey;if(!keyId)throw new Error('Payments are not configured yet.');
+        const keyId=order.key_id||razorpayPublicKey;if(!keyId)throw new Error('Payments are not configured yet. Add VITE_RAZORPAY_KEY_ID to .env or RAZORPAY_KEY_ID to the create-order Edge Function.');
         await loadRazorpay();result.textContent='Choose a payment method in the secure Razorpay window…';
         let paid=false;
         await new Promise(resolve=>{

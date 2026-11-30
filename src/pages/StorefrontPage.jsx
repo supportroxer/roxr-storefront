@@ -22,6 +22,7 @@ import SocialStrip from '../components/SocialStrip.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import Overlay from '../components/Overlay.jsx';
 import CartDrawer from '../components/CartDrawer.jsx';
+import SavedDrawer from '../components/SavedDrawer.jsx';
 import FitDrawer from '../components/FitDrawer.jsx';
 import SearchDrawer from '../components/SearchDrawer.jsx';
 import ServiceDrawer from '../components/ServiceDrawer.jsx';
@@ -69,6 +70,7 @@ export default function StorefrontPage() {
       <SiteFooter />
       <Overlay />
       <CartDrawer />
+      <SavedDrawer />
       <FitDrawer />
       <SearchDrawer />
       <ServiceDrawer />

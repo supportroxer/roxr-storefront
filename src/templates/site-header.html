@@ -15,9 +15,37 @@
     <button class="roxr-icon-button search-open" aria-label="Search products" id="roxr-search-open">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m21 21-4.3-4.3"/></svg>
     </button>
+    <button class="roxr-icon-button heart-open" aria-label="Open saved items" id="roxr-heart-open">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>
+      <span class="roxr-badge" id="roxr-saved-badge" hidden>0</span>
+    </button>
     <button class="roxr-icon-button cart-open" aria-label="Open shopping bag" id="roxr-cart-open">
       <svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4l1-13z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
       <span class="roxr-badge" id="roxr-cart-badge">0</span>
     </button>
   </div>
+
+  <nav class="main-nav" id="roxr-main-nav" aria-label="Shop categories">
+    <div class="main-nav-item" data-mega-item>
+      <button class="main-nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="roxr-submenu-men">
+        Men <span aria-hidden="true">+</span>
+      </button>
+      <div class="mega-menu" id="roxr-submenu-men" hidden>
+        <a href="#best" data-collection-category="All" data-gender="Men">All men</a>
+        <a href="#best" data-collection-category="T-Shirt" data-gender="Men">Tees &amp; polos</a>
+        <a href="#best" data-collection-category="Hoodie" data-gender="Men">Hoodies</a>
+      </div>
+    </div>
+    <div class="main-nav-item" data-mega-item>
+      <button class="main-nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="roxr-submenu-women">
+        Women <span aria-hidden="true">+</span>
+      </button>
+      <div class="mega-menu" id="roxr-submenu-women" hidden>
+        <a href="#best" data-collection-category="All" data-gender="Women">All women</a>
+        <a href="#best" data-collection-category="Crop Top" data-gender="Women">Tops</a>
+        <a href="#best" data-collection-category="Hoodie" data-gender="Women">Hoodies</a>
+      </div>
+    </div>
+    <a class="main-nav-all" href="#best" data-filter="All">Shop all</a>
+  </nav>
 </header>

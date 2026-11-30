@@ -1,13 +1,13 @@
 # ROXR Launch Checklist
 
-Branch: `complete-app`. Nothing is pushed or deployed. Items marked `UNTESTED` need credentials, business data, or a live host before launch sign-off.
+Branch: `complete-app`. Code is committed locally; GitHub push is blocked by a 403 permission denial for the signed-in account. Nothing is deployed. Items marked `UNTESTED` need credentials, business data, or a live host before launch sign-off.
 
 ## Local verification — PASSED
 
 - [x] `npm ci` succeeds with 191 packages and 0 vulnerabilities.
 - [x] `npm run lint` passes with no errors or warnings.
 - [x] `npm test` passes 7/7 unit tests (sanitisation, settings, image resolution).
-- [x] `npm run test:e2e` passes 4/4 browser tests (shareable product drawer, admin shell, focus trap/restore, 44px touch targets).
+- [x] Playwright passes 36/36 browser tests at 390, 820, 1280 and 1920px: 32/32 in one run plus the 4/4 every-control sweep in a second run.
 - [x] `npm run build` succeeds with `SITE_URL` set to the deployment origin.
 - [x] `npm audit` reports 0 high and 0 critical vulnerabilities.
 - [x] Worktree and full git history contain no real secrets, tokens, JWTs or service-role keys; no rotation required.
@@ -19,6 +19,26 @@ Branch: `complete-app`. Nothing is pushed or deployed. Items marked `UNTESTED` n
 - [x] Keyboard pass: visible 2px red focus rings, logical header order, focus trapped inside cart/search/account/product drawers, Escape closes and restores focus, closed drawers are `inert`.
 - [x] Lighthouse mobile: Performance 91, Accessibility 100, Best Practices 93, SEO 100.
 - [x] Lighthouse desktop: Performance 97, Accessibility 100, Best Practices 96, SEO 100.
+
+## Home control fixes — PASSED
+
+- [x] Support bubble sits above `.mobile-bottom-nav` using `bottom: calc(var(--roxr-bottom-nav-height) + 12px + env(safe-area-inset-bottom))`, z-index 95, and is hidden under overlays/open menu; verified at 390/820/1280/1920px.
+- [x] Hamburger Men/Women each expand one submenu with synced `aria-expanded`; duplicate toggle handlers removed; submenu links filter products and close the menu.
+- [x] Header heart opens a Saved items drawer with persisted `roxr-saved` products, add-to-bag, remove and empty state.
+- [x] Cart has quantity `+/-`, line totals, quantity-based subtotal/badges and per-size stock limits without mutating product stock.
+- [x] Bottom nav Home/Shop/Categories handlers wired with active state synced; Account/Cart remained wired.
+- [x] Every visible home control click test passes: 160 controls at 390px, 159 at 820px, 158 at 1280px, 158 at 1920px; each click has a visible effect.
+- [x] ShopCategories and FullLook rail arrows disable at scroll boundaries, removing dead controls at large widths.
+- [x] Missing-env errors name `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` where relevant.
+
+| Area | Result |
+| --- | --- |
+| Lint, unit tests, build, audit, secret scan | PASSED |
+| Browser suites at 390/820/1280/1920px | PASSED — 36/36 (32 + 4 split runs) |
+| Every home control produces a visible effect | PASSED — 160/159/158/158 |
+| Broken controls fixed | hamburger submenus, support bubble overlap, saved drawer, cart quantity, rail arrows |
+| Failed local checks | none remaining |
+| Open / UNTESTED | Supabase data/auth/RLS, Razorpay/live payments, business data, reference image, hosting |
 
 ## Supabase — UNTESTED
 
@@ -51,7 +71,7 @@ Branch: `complete-app`. Nothing is pushed or deployed. Items marked `UNTESTED` n
 - [ ] Set `SITE_URL` to the final production origin for the build so canonical, sitemap and robots URLs are correct.
 - [ ] Deploy and verify production headers, canonical, robots.txt, sitemap and SPA fallbacks.
 - [ ] Re-run the full browser, security and Lighthouse checks against the deployed origin.
-- [ ] Push the local commits only after the checks above pass.
+- [ ] Push `complete-app` to GitHub: blocked by 403 permission denial for signed-in `Ajit-Yd`; needs collaborator access or push credentials. Launch sign-off also remains blocked by the UNTESTED items above.
 
 ## Known non-blocking Lighthouse findings
 
