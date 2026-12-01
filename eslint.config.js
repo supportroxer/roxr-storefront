@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', '.vite-cache/**', 'public/**', 'supabase/functions/**'] },
+  { ignores: ['dist/**', 'node_modules/**', '.vite-cache/**', '.playwright-browsers/**', 'public/**', 'supabase/functions/**'] },
   js.configs.recommended,
   {
     files: ['src/**/*.{js,jsx}'],
