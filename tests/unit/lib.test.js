@@ -37,6 +37,8 @@ describe('settings helpers', () => {
 describe('image resolver', () => {
   it('keeps absolute URLs and maps photo ids', () => {
     expect(imageUrl('https://example.com/a.jpg')).toBe('https://example.com/a.jpg');
-    expect(imageUrl('photo-1521572163474-6864f9cf17ab')).toContain('images.unsplash.com');
+    expect(imageUrl('photo-1521572163474-6864f9cf17ab')).toBe('/images/categories/men-core-tee.webp');
+    expect(imageUrl('storage:product-images/men-core-tee.jpg')).toBe('/images/categories/men-core-tee.webp');
+    expect(imageUrl('photo-unrecognized')).toBe('/images/placeholder.svg');
   });
 });
