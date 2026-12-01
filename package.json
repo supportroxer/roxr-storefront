@@ -12,7 +12,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write README.md DEPLOYMENT.md src/lib src/pages src/router.jsx src/store.jsx src/App.jsx src/main.jsx scripts eslint.config.js vite.config.js playwright.config.js",
     "format:check": "prettier --check README.md DEPLOYMENT.md src/lib src/pages src/router.jsx src/store.jsx src/App.jsx src/main.jsx scripts eslint.config.js vite.config.js playwright.config.js",
-    "test": "vitest run tests/unit",
+    "test": "vitest run tests/unit --configLoader runner",
     "test:e2e": "playwright test"
   },
   "dependencies": {
