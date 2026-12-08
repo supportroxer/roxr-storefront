@@ -37,3 +37,24 @@ Every rendered image has AVIF → WebP → JPEG `srcset`, `sizes`, intrinsic wid
 ## Admin uploads
 
 `src/lib/image-compress.js` validates JPG/PNG/WebP up to 8 MB, resizes without upscaling and converts to WebP q78 at the same six widths. Uploads are stored as `storage:product-images/<hash>` with `<hash>-<width>.webp` objects; `imageUrl()` picks the closest width. Cache rules in `public/_headers` give Vite-hashed `/assets/*` immutable caching and long-lived revalidation for `/images/*` and `/fonts/*`.
+
+## Supabase Storage (optional)
+
+The storefront ships the optimized set in `/images`, and legacy
+`storage:product-images/<name>.jpg` references resolve to those local files, so
+an empty bucket no longer 404s the catalog. To serve new uploads from Storage
+instead:
+
+1. Create a public bucket named `product-images` (public read, admin-only
+   write). Supabase Dashboard → Storage → New bucket.
+2. In the shell only (never in `.env`, never committed):
+
+   ```powershell
+   $env:SUPABASE_URL = "https://<project>.supabase.co"
+   $env:SUPABASE_SERVICE_ROLE_KEY = "<service-role-key>"
+   node supabase/scripts/upload-images.mjs
+   ```
+
+3. New admin uploads write `storage:product-images/<hash>-<width>.webp` and
+   need no manifest entry; legacy square filenames are uploaded as-is.
+

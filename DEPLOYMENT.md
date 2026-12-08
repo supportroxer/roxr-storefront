@@ -5,7 +5,7 @@
 1. Create a Supabase project. Enable email/password sign-in and email confirmation; set the site URL and redirect URLs to the deployed storefront origin (live project: `ojupdhosoxjyhtfgothh`).
 2. In the SQL editor, apply `supabase/migrations/0001_initial_schema.sql` through `0011_admin_core_operations.sql` in filename order.
 3. Run `supabase/seed.sql`, then `supabase/tests/rls_tests.sql`. Every RLS check must pass; the test script rolls back its changes.
-4. Upload product photos: set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` **in the shell only**, then run `node supabase/scripts/upload-images.mjs`. Never put the service-role key in `.env` or Git.
+4. Product photos ship with the build: `npm run images` generates `public/images/` from `assets-src/`. The bucket is optional and only needed for admin uploads. To enable it, create a public `product-images` bucket, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` **in the shell only** and run `node supabase/scripts/upload-images.mjs`. Never put the service-role key in `.env` or Git. Legacy `storage:product-images/...` rows resolve to the bundled images until then.
 5. Create the first administrator in Supabase Authentication and insert their user ID into `public.admin_users` as described in `src/legacy/ADMIN_SETUP.md`. Enable TOTP MFA and set it up from the admin Security page. Admin sessions end after 30 minutes of inactivity.
 
 ## 2. Edge Functions
