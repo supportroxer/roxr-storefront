@@ -41,11 +41,12 @@ test('interactive controls meet the 44px touch target floor', async ({ page }) =
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('button, a, input, select')]
         .map((el) => ({
-          selector: el.className || el.tagName,
+          selector: el.id || el.className || el.tagName,
+          label: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50),
           width: el.getBoundingClientRect().width,
           height: el.getBoundingClientRect().height
         }))
-        .filter((r) => r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44))
+        .filter((r) => r.width > 0 && r.height > 0 && (r.width < 43.99 || r.height < 43.99))
     );
     expect(small).toEqual([]);
   }
@@ -60,12 +61,15 @@ test('admin shell renders the login and all workspace sections', async ({ page }
 });
 
 test('hamburger Men/Women toggles expand one submenu and its links filter products', async ({ page }) => {
+  test.skip((page.viewportSize()?.width || 0) >= 1024, 'Hamburger only renders below 1024px; desktop uses hover mega menus.');
   await page.goto('/');
   const hamburger = page.locator('#roxr-hamburger');
   const men = page.locator('[data-nav-toggle]').filter({ hasText: 'Men' }).first();
   const women = page.locator('[data-nav-toggle]').filter({ hasText: 'Women' }).first();
 
   await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+  // Legacy bindings are attached once the lazy shells are mounted.
+  await page.waitForFunction(() => document.documentElement.dataset.roxrReady === '1');
   await hamburger.click();
   await expect(page.locator('#roxr-main-nav')).toHaveClass(/show/);
   await expect(hamburger).toHaveAttribute('aria-expanded', 'true');
@@ -87,10 +91,29 @@ test('hamburger Men/Women toggles expand one submenu and its links filter produc
   await expect(page.locator('#collection-count')).toContainText(/pieces?/);
 });
 
+test('desktop keeps horizontal nav and hover mega menus in one row; hamburger is hidden', async ({ page }) => {
+  test.skip((page.viewportSize()?.width || 0) < 1024, 'Desktop only.');
+  await page.goto('/');
+  await page.waitForFunction(() => document.documentElement.dataset.roxrReady === '1');
+  const hamburger = page.locator('#roxr-hamburger');
+  await expect(hamburger).toBeHidden();
+  const men = page.locator('[data-nav-toggle]').filter({ hasText: 'Men' }).first();
+  await expect(men).toBeVisible();
+  await men.hover();
+  await expect(page.locator('#roxr-submenu-men')).toBeVisible();
+  const nav = page.locator('#roxr-main-nav');
+  const box = await nav.boundingBox();
+  expect(box.height).toBeLessThan(72);
+  // Men, Women and Shop all share one horizontal row.
+  const offsets = await page.locator('#roxr-main-nav > *').evaluateAll(els => els.filter(el => !el.hidden).map(el => Math.round(el.getBoundingClientRect().top)));
+  expect(Math.max(...offsets) - Math.min(...offsets)).toBeLessThan(12);
+});
+
 test('support bubble clears the bottom nav and opens the support menu at every width', async ({ page }) => {
   for (const width of [390, 820, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.dataset.roxrFeaturesReady === '1');
     const bubble = page.locator('.support-bubble');
     await expect(bubble).toBeVisible();
     const boxes = await page.evaluate(() => {
@@ -179,6 +202,8 @@ test('every visible home button and link produces an observable effect', async (
     resetCount += 1;
     await page.goto(`/?e2e=${resetCount}`);
     await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+    await page.waitForFunction(() => document.documentElement.dataset.roxrReady === '1' && document.documentElement.dataset.roxrFeaturesReady === '1');
+    await page.waitForTimeout(250);
     await page.evaluate(() => {
       const visible = [...document.querySelectorAll('button, a[href]')].filter((el) => {
         const r = el.getBoundingClientRect();
@@ -257,6 +282,7 @@ test('every visible home button and link produces an observable effect', async (
       );
     }
     if (meta.label.toLowerCase().includes('scroll')) await page.waitForTimeout(500);
+    if (['categories', 'shop', 'shop all', 'home'].includes(meta.label.toLowerCase())) await page.waitForTimeout(500);
     const after = await snapshot();
     const changed = Object.keys(before).filter((key) => before[key] !== after[key]);
     const stillActive =

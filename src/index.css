@@ -892,6 +892,7 @@ html, body {
 .footer-mark,
 .social-icons a,
 footer .footer-links a,
+footer .footer-links button,
 .newsletter input,
 .newsletter button,
 .search-field input,
@@ -912,10 +913,19 @@ footer .footer-links a,
 .footer-mark,
 .social-icons a,
 footer .footer-links a,
+footer .footer-links button,
 .newsletter button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+footer .footer-links button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 .product-heart {
   width: 44px;

@@ -298,4 +298,5 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     }
   });
   document.addEventListener('keydown',e=>{const card=e.target.closest?.('.product-card');if(card&&!e.target.closest('button')&&e.key==='Enter'){e.preventDefault();openProduct(card.dataset.product)}});
+  document.documentElement.dataset.roxrFeaturesReady='1';
 })();
