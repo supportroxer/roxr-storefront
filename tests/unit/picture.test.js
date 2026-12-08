@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { artPictureHtml, imageSrc, pictureHtml, resolveImageKey } from '../../src/lib/picture.js';
+import { imageUrl } from '../../src/lib/images.js';
+
+describe('shared picture helper', () => {
+  it('maps legacy refs to local optimized assets', () => {
+    expect(resolveImageKey('photo-1521572163474-6864f9cf17ab')).toBe('categories/men-core-tee');
+    expect(imageSrc('campaign:fabric', 640)).toMatch(/^\/images\/campaign\/fabric-detail-\d+\.webp$/);
+    expect(imageUrl('photo-1521572163474-6864f9cf17ab')).toMatch(/^\/images\/categories\/men-core-tee-\d+\.webp$/);
+    // Legacy storage refs must resolve locally; 8-char word tails are not build hashes.
+    expect(imageUrl('storage:product-images/men-core-tee.jpg')).toMatch(/^\/images\/categories\/men-core-tee-\d+\.webp$/);
+    expect(resolveImageKey('storage:product-images/women-crop-top.jpg')).toBe('categories/women-crop-top');
+    expect(imageUrl('https://example.com/a.jpg')).toBe('https://example.com/a.jpg');
+  });
+
+  it('emits AVIF, WebP and JPEG sources with reserved dimensions', () => {
+    const html = pictureHtml('categories/men-core-tee', { alt: 'Tee', sizes: '50vw', eager: true });
+    expect(html).toContain('type="image/avif"');
+    expect(html).toContain('type="image/webp"');
+    expect(html).toContain('srcset=');
+    expect(html).toContain('width=');
+    expect(html).toContain('height=');
+    expect(html).toContain('decoding="async"');
+    expect(html).toContain('fetchpriority="high"');
+    expect(html).toContain('alt="Tee"');
+  });
+
+  it('provides separate mobile and desktop hero crops', () => {
+    const html = artPictureHtml('campaign:hero-mobile', 'campaign:hero-desktop', { eager: true });
+    expect(html).toContain('media="(max-width: 767px)"');
+    expect(html).toContain('media="(min-width: 768px)"');
+    expect(html).toContain('/images/campaign/hero-mobile-');
+    expect(html).toContain('/images/campaign/hero-desktop-');
+  });
+});

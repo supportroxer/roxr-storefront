@@ -16,7 +16,8 @@ describe('image validation', () => {
   it('accepts jpg/png/webp and rejects larger or unsupported files', () => {
     expect(() => validateImageFile({ type: 'image/png', size: 100 })).not.toThrow();
     expect(() => validateImageFile({ type: 'image/gif', size: 100 })).toThrow(/JPG/);
-    expect(() => validateImageFile({ type: 'image/png', size: 6 * 1024 * 1024 })).toThrow(/5 MB/);
+    expect(() => validateImageFile({ type: 'image/png', size: 8 * 1024 * 1024 })).not.toThrow();
+    expect(() => validateImageFile({ type: 'image/png', size: 9 * 1024 * 1024 })).toThrow(/8 MB/);
   });
 });
 

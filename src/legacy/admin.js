@@ -4,7 +4,7 @@ import { imageUrl } from '../lib/images.js';
 import { contentFields, defaultSettings, formatPairs, parsePairs, whatsappLink } from '../lib/settings.js';
 import { allowedPages, canAccess, defaultPage } from '../lib/admin-permissions.js';
 import { parseCsv, toCsv } from '../lib/csv.js';
-import { compressToWebP, validateImageFile } from '../lib/image-compress.js';
+import { createImageSizes, validateImageFile } from '../lib/image-compress.js';
 import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
 
 (() => {
@@ -550,16 +550,18 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
   async function uploadImage(file) {
     const safeFile = validateImageFile(file);
     const status = $('#product-upload-status');
-    if (status) status.textContent = 'Compressing image…';
-    const webp = await compressToWebP(safeFile);
-    if (status) status.textContent = 'Uploading image…';
+    if (status) status.textContent = 'Creating WebP sizes…';
+    const sizes = await createImageSizes(safeFile);
+    if (status) status.textContent = `Uploading ${sizes.length} sizes…`;
     const db = await authClient();
-    const name = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.webp`;
-    const { error } = await db.storage.from('product-images').upload(name, webp, { contentType: 'image/webp', upsert: false });
-    if (error) throw error;
+    const base = globalThis.crypto?.randomUUID?.()?.replace(/-/g, '').slice(0, 16) || `${Date.now()}${Math.random().toString(36).slice(2)}`;
+    for (const { width, blob } of sizes) {
+      const { error } = await db.storage.from('product-images').upload(`${base}-${width}.webp`, blob, { contentType: 'image/webp', upsert: false });
+      if (error) throw error;
+    }
     const refs = $('#product-form').elements.images.value.split(/[\n,]+/).map(value => value.trim()).filter(Boolean);
-    setImageRefs([...refs, `storage:product-images/${name}`]);
-    if (status) status.textContent = 'Image uploaded.';
+    setImageRefs([...refs, `storage:product-images/${base}`]);
+    if (status) status.textContent = `${sizes.length} image sizes uploaded.`;
   }
 
   async function saveProduct(product) {
@@ -638,7 +640,9 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       if (ref?.startsWith('storage:product-images/')) {
         try {
           const db = await authClient();
-          const { error } = await db.storage.from('product-images').remove([ref.slice('storage:product-images/'.length)]);
+          const object = ref.slice('storage:product-images/'.length);
+          const names = object.endsWith('.webp') ? [object] : [320, 480, 640, 960, 1280, 1600].map(width => `${object}-${width}.webp`);
+          const { error } = await db.storage.from('product-images').remove(names);
           if (error) throw error;
         } catch (error) { notify(error.message, true); return; }
       }

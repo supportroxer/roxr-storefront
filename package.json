@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/generate-seo.mjs",
+    "prebuild": "node scripts/generate-seo.mjs && node scripts/optimize-images.mjs",
+    "images": "node scripts/optimize-images.mjs",
     "build": "vite build --configLoader runner",
     "preview": "vite preview",
     "lint": "eslint .",

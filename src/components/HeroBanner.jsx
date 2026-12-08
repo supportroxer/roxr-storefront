@@ -1,24 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import markup from '../templates/hero-banner.html?raw';
 import HtmlFragment from './HtmlFragment.jsx';
+import { artPictureHtml, pictureHtml } from '../lib/picture.js';
 
 const HERO_SLIDES = [
-  { image: '/roxr-hero.webp' },
-  { image: '/look-men.webp' },
-  { image: '/look-women.webp' },
+  'campaign:hero',
+  'categories/mens-streetwear-hero-ai',
+  'categories/women-hero-ai',
 ];
+
+const slideMarkup = (slide, eager) =>
+  slide === HERO_SLIDES[0]
+    ? artPictureHtml('campaign:hero-mobile', 'campaign/hero-desktop', {
+        eager,
+        className: 'roxr-hero-image',
+        alt: 'ROXR streetwear campaign',
+      })
+    : pictureHtml(slide, { eager, className: 'roxr-hero-image', sizes: '100vw', width: 1280, alt: 'ROXR streetwear campaign' });
 
 export default function HeroBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
   const timerRef = useRef(null);
   const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const startAutoplay = () => {
     if (reducedMotion) return;
     if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      setActiveIndex((i) => (i + 1) % HERO_SLIDES.length);
-    }, 4000);
+    timerRef.current = setInterval(() => setActiveIndex((i) => (i + 1) % HERO_SLIDES.length), 7000);
   };
 
   const stopAutoplay = () => {
@@ -26,43 +33,72 @@ export default function HeroBanner() {
     timerRef.current = null;
   };
 
-  const goTo = (index) => {
-    setActiveIndex(index);
-    stopAutoplay();
-    startAutoplay();
-  };
-
   useEffect(() => {
     startAutoplay();
     const dots = document.querySelector('#roxr-hero-dots');
-    const onDotClick = event => {
+    const onDotClick = (event) => {
       const dot = event.target.closest('.roxr-hero-dot');
-      if (dot) goTo([...dots.children].indexOf(dot));
+      if (!dot) return;
+      stopAutoplay();
+      setActiveIndex([...dots.children].indexOf(dot));
+      startAutoplay();
+    };
+    const pill = document.querySelector('#roxr-hero-code-pill');
+    const onCopy = async () => {
+      const code = document.querySelector('#roxr-hero-code')?.textContent?.trim() || '';
+      const label = document.querySelector('#roxr-hero-code-action');
+      if (!code || !label) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        label.textContent = 'COPIED';
+      } catch {
+        label.textContent = code;
+      }
+      window.setTimeout(() => { label.textContent = 'COPY'; }, 1600);
     };
     dots?.addEventListener('click', onDotClick);
-    window.ROXRHero = { goTo };
+    pill?.addEventListener('click', onCopy);
+    // Pause the carousel while it is hovered, touched or the tab is hidden.
+    const media = document.querySelector('#roxr-hero-media');
+    const pause = () => stopAutoplay();
+    const resume = () => { if (!document.hidden) startAutoplay(); };
+    const onVisibility = () => (document.hidden ? stopAutoplay() : startAutoplay());
+    media?.addEventListener('pointerenter', pause);
+    media?.addEventListener('pointerleave', resume);
+    media?.addEventListener('touchstart', pause, { passive: true });
+    media?.addEventListener('touchend', resume, { passive: true });
+    media?.addEventListener('focusin', pause);
+    media?.addEventListener('focusout', resume);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       stopAutoplay();
       dots?.removeEventListener('click', onDotClick);
-      if (window.ROXRHero?.goTo === goTo) delete window.ROXRHero;
+      pill?.removeEventListener('click', onCopy);
+      media?.removeEventListener('pointerenter', pause);
+      media?.removeEventListener('pointerleave', resume);
+      media?.removeEventListener('touchstart', pause);
+      media?.removeEventListener('touchend', resume);
+      media?.removeEventListener('focusin', pause);
+      media?.removeEventListener('focusout', resume);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
-  // After the fragment is injected, swap the image src/srcset for the active slide.
+  const shownSlide = useRef(0);
   useEffect(() => {
-    const img = document.querySelector('.roxr-hero-image');
-    if (!img) return;
-    const slide = HERO_SLIDES[activeIndex];
-    img.src = slide.image;
-    img.removeAttribute('srcset');
-    // Update dot aria states
+    if (shownSlide.current === activeIndex) return;
+    shownSlide.current = activeIndex;
+    const media = document.querySelector('#roxr-hero-media');
+    if (media) media.innerHTML = slideMarkup(HERO_SLIDES[activeIndex], activeIndex === 0);
     document.querySelectorAll('.roxr-hero-dot').forEach((dot, i) => {
       dot.classList.toggle('active', i === activeIndex);
       dot.setAttribute('aria-selected', String(i === activeIndex));
     });
   }, [activeIndex]);
 
-  return (
-    <HtmlFragment markup={markup} className="roxr-hero-banner-wrapper" />
+  const initialMarkup = markup.replace(
+    '<div class="roxr-hero-media" id="roxr-hero-media"></div>',
+    `<div class="roxr-hero-media" id="roxr-hero-media">${slideMarkup(HERO_SLIDES[0], true)}</div>`
   );
+  return <HtmlFragment markup={initialMarkup} className="roxr-hero-banner-wrapper" />;
 }

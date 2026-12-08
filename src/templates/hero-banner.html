@@ -1,28 +1,23 @@
 <!-- Hero Banner - editable offer text via store_settings -->
 <section class="roxr-hero-banner" aria-label="Hero promotion">
-  <img
-    class="roxr-hero-image"
-    src="/roxr-hero.webp"
-    sizes="100vw"
-    width="1200"
-    height="675"
-    alt="ROXR hero campaign"
-    loading="eager"
-    decoding="async"
-    fetchpriority="high"
-  />
+  <div class="roxr-hero-media" id="roxr-hero-media"></div>
+  <div class="roxr-hero-shade" aria-hidden="true"></div>
   <div class="roxr-hero-overlay">
     <p class="roxr-hero-eyebrow" id="roxr-hero-eyebrow">INDIAN YOUTH · STREETWEAR · UNDERDOGS</p>
-    <h1 class="roxr-hero-headline" id="roxr-hero-headline">
-      OWN YOUR<span class="red"> CHAOS.</span>
-    </h1>
+    <h1 class="roxr-hero-headline" id="roxr-hero-headline">OWN YOUR <em>CHAOS.</em></h1>
+    <p class="roxr-hero-sub" id="roxr-hero-sub">Built for those who don’t follow the crowd.</p>
+    <div class="roxr-hero-cta">
+      <a class="button button-light" href="#shop-categories" data-filter="Men">SHOP MEN <span aria-hidden="true">↗</span></a>
+      <a class="button button-outline" href="#shop-categories" data-filter="Women">SHOP WOMEN <span aria-hidden="true">↗</span></a>
+    </div>
     <p class="roxr-hero-offer" id="roxr-hero-offer">FLAT 25% OFF</p>
     <p class="roxr-hero-cashback" id="roxr-hero-cashback" hidden></p>
-    <div class="roxr-hero-coupon">
+    <button class="roxr-hero-code-pill" id="roxr-hero-code-pill" type="button" aria-label="Copy coupon code">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H4v12h16V6z"/><path d="M8 10h8M8 14h8"/></svg>
-      <span id="roxr-hero-voucher-text">FLAT 25% OFF</span>
-    </div>
-    <span class="roxr-hero-code" id="roxr-hero-code">USE CODE : ROXR25</span>
+      <span class="roxr-hero-code-label">USE CODE:</span>
+      <code id="roxr-hero-code">ROXR25</code>
+      <span class="roxr-hero-code-action" id="roxr-hero-code-action">COPY</span>
+    </button>
   </div>
   <div class="roxr-hero-dots" id="roxr-hero-dots" role="tablist" aria-label="Carousel slides">
     <button class="roxr-hero-dot active" id="roxr-hero-dot-0" role="tab" aria-selected="true" aria-label="Slide 1"></button>

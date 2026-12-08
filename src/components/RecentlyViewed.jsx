@@ -3,6 +3,7 @@ import markup from '../templates/recently-viewed.html?raw';
 import HtmlFragment from './HtmlFragment.jsx';
 import { escapeHtml, safeImageUrl } from '../lib/sanitize.js';
 import { imageUrl } from '../lib/images.js';
+import { pictureHtml } from '../lib/picture.js';
 
 const readRecent = () => {
   try {
@@ -59,7 +60,7 @@ function renderCards(list) {
     const image = escapeHtml(imageUrl(product.image, 264));
     const price = Number(product.price) || 0;
     return `<button class="roxr-recent-card" type="button" data-product-id="${id}" aria-label="View ${name}">
-      <img src="${image}" width="132" height="132" alt="${name}" loading="lazy" decoding="async" />
+      ${pictureHtml(image, { alt: name, sizes: '(max-width: 767px) 132px, 170px', width: 480 })}
       <div class="roxr-recent-price-strip"><span class="roxr-recent-price">₹${price.toLocaleString('en-IN')}</span></div>
     </button>`;
   }).join('');

@@ -1,46 +1,133 @@
-import { useEffect } from 'react';
-import { authClient } from '../lib/auth.js';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Announcement from '../components/Announcement.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import HeroBanner from '../components/HeroBanner.jsx';
 import CategoryChips from '../components/CategoryChips.jsx';
 import TrustStrip from '../components/TrustStrip.jsx';
 import RecentlyViewed from '../components/RecentlyViewed.jsx';
-import ShopByStyle from '../components/ShopByStyle.jsx';
-import ShopCategories from '../components/ShopCategories.jsx';
-import NewDrop from '../components/NewDrop.jsx';
-import BestSellers from '../components/BestSellers.jsx';
-import FullLook from '../components/FullLook.jsx';
-import FitPromo from '../components/FitPromo.jsx';
-import Story from '../components/Story.jsx';
-import Quality from '../components/Quality.jsx';
-import FabricStory from '../components/FabricStory.jsx';
-import Oversized from '../components/Oversized.jsx';
-import WhyRoxr from '../components/WhyRoxr.jsx';
-import FinalCta from '../components/FinalCta.jsx';
-import SocialStrip from '../components/SocialStrip.jsx';
-import SiteFooter from '../components/SiteFooter.jsx';
-import Overlay from '../components/Overlay.jsx';
-import CartDrawer from '../components/CartDrawer.jsx';
-import SavedDrawer from '../components/SavedDrawer.jsx';
-import FitDrawer from '../components/FitDrawer.jsx';
-import SearchDrawer from '../components/SearchDrawer.jsx';
-import ServiceDrawer from '../components/ServiceDrawer.jsx';
-import SupportBubble from '../components/SupportBubble.jsx';
-import Toast from '../components/Toast.jsx';
-import MobileBottomNav from '../components/MobileBottomNav.jsx';
+
+const ShopByStyle = lazy(() => import('../components/ShopByStyle.jsx'));
+const ShopCategories = lazy(() => import('../components/ShopCategories.jsx'));
+const NewDrop = lazy(() => import('../components/NewDrop.jsx'));
+const BestSellers = lazy(() => import('../components/BestSellers.jsx'));
+const FullLook = lazy(() => import('../components/FullLook.jsx'));
+const FitPromo = lazy(() => import('../components/FitPromo.jsx'));
+const Story = lazy(() => import('../components/Story.jsx'));
+const Quality = lazy(() => import('../components/Quality.jsx'));
+const FabricStory = lazy(() => import('../components/FabricStory.jsx'));
+const Oversized = lazy(() => import('../components/Oversized.jsx'));
+const WhyRoxr = lazy(() => import('../components/WhyRoxr.jsx'));
+const FinalCta = lazy(() => import('../components/FinalCta.jsx'));
+const SocialStrip = lazy(() => import('../components/SocialStrip.jsx'));
+const SiteFooter = lazy(() => import('../components/SiteFooter.jsx'));
+const Overlay = lazy(() => import('../components/Overlay.jsx'));
+const CartDrawer = lazy(() => import('../components/CartDrawer.jsx'));
+const SavedDrawer = lazy(() => import('../components/SavedDrawer.jsx'));
+const FitDrawer = lazy(() => import('../components/FitDrawer.jsx'));
+const SearchDrawer = lazy(() => import('../components/SearchDrawer.jsx'));
+const ServiceDrawer = lazy(() => import('../components/ServiceDrawer.jsx'));
+const SupportBubble = lazy(() => import('../components/SupportBubble.jsx'));
+const Toast = lazy(() => import('../components/Toast.jsx'));
+const MobileBottomNav = lazy(() => import('../components/MobileBottomNav.jsx'));
+
+const BelowFold = () => (
+  <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
+    <>
+      <ShopByStyle />
+      <ShopCategories />
+      <NewDrop />
+      <BestSellers />
+    </>
+  </Suspense>
+);
+
+const BelowFoldRest = () => (
+  <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
+    <>
+      <FullLook />
+      <FitPromo />
+      <Story />
+      <Quality />
+      <FabricStory />
+      <Oversized />
+      <WhyRoxr />
+      <FinalCta />
+      <SocialStrip />
+    </>
+  </Suspense>
+);
+
+// Mount the long tail only when the shopper gets near it; this keeps first paint light.
+function DeferredRest() {
+  const [show, setShow] = useState(false);
+  const sentinel = useRef(null);
+  useEffect(() => {
+    if (show) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setShow(true);
+      return undefined;
+    }
+    const element = sentinel.current;
+    if (!element) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setShow(true);
+        observer.disconnect();
+      },
+      { rootMargin: '400px' }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [show]);
+  return (
+    <>
+      {!show && <div ref={sentinel} className="roxr-skeleton" style={{ minHeight: 480 }} aria-hidden="true" />}
+      {show && <BelowFoldRest />}
+    </>
+  );
+}
+
+const Drawers = () => (
+  <Suspense fallback={null}>
+    <>
+      <Overlay />
+      <CartDrawer />
+      <SavedDrawer />
+      <FitDrawer />
+      <SearchDrawer />
+      <ServiceDrawer />
+      <SupportBubble />
+      <Toast />
+      <MobileBottomNav />
+    </>
+  </Suspense>
+);
 
 export default function StorefrontPage() {
   useEffect(() => {
     let active = true;
-    // Initialize on page load so Supabase can complete email confirmation redirects.
-    authClient().catch(error => console.error('Account service could not start:', error));
-    (async () => {
+    let observer;
+    const required = ['#product-grid', '#feature-drawer', '#overlay', '#toast'];
+    const ready = () => required.every(selector => document.querySelector(selector));
+    const start = async () => {
+      if (!active) return;
       await import('../legacy/app.js');
       if (active) await import('../legacy/features.js');
-    })();
+    };
+    if (ready()) start();
+    else {
+      // Lazy sections mount after this effect; bind legacy UI only when their shells exist.
+      observer = new MutationObserver(() => {
+        if (!ready()) return;
+        observer.disconnect();
+        start();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
     return () => {
       active = false;
+      observer?.disconnect();
     };
   }, []);
 
@@ -53,30 +140,11 @@ export default function StorefrontPage() {
         <CategoryChips />
         <TrustStrip />
         <RecentlyViewed />
-        <ShopByStyle />
-        <ShopCategories />
-        <NewDrop />
-        <BestSellers />
-        <FullLook />
-        <FitPromo />
-        <Story />
-        <Quality />
-        <FabricStory />
-        <Oversized />
-        <WhyRoxr />
-        <FinalCta />
-        <SocialStrip />
+        <BelowFold />
+        <DeferredRest />
       </main>
-      <SiteFooter />
-      <Overlay />
-      <CartDrawer />
-      <SavedDrawer />
-      <FitDrawer />
-      <SearchDrawer />
-      <ServiceDrawer />
-      <SupportBubble />
-      <Toast />
-      <MobileBottomNav />
+      <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}><SiteFooter /></Suspense>
+      <Drawers />
     </>
   );
 }

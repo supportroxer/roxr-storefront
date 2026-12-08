@@ -22,7 +22,7 @@ const files = [
 const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 let failed = false;
 for (const file of files) {
-  const path = resolve('src/assets/categories', file);
+  const path = resolve('assets-src/categories', file);
   const body = await readFile(path);
   const contentType = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
   const { error } = await db.storage.from('product-images').upload(file, body, { contentType, upsert: true });

@@ -1,12 +1,22 @@
-// One resolver for stored image references: Supabase Storage paths, absolute URLs
-// and legacy Unsplash photo ids.
+import { imageSrc, resolveImageKey } from './picture.js';
+
+const STORAGE_WIDTHS = [320, 480, 640, 960, 1280, 1600];
+
+// Stored product references resolve to local optimized WebP when a matching
+// source photo exists. New admin uploads use a base ref with width variants.
 export function imageUrl(value, width = 1200) {
   const id = String(value ?? '');
-  if (id.startsWith('storage:')) {
+  if (/^https?:\/\//i.test(id)) return id;
+  if (id.startsWith('storage:product-images/') && resolveImageKey(id) === 'neutral') {
     const base = import.meta.env?.VITE_SUPABASE_URL;
-    return base ? `${base}/storage/v1/object/public/${id.slice(8)}` : '';
+    const object = id.slice('storage:product-images/'.length);
+    if (!base) return '';
+    // Legacy uploads are single files (keep the filename); new uploads are
+    // extension-less bases that have been resized into width variants.
+    if (/\.[a-z0-9]+$/i.test(object)) return `${base}/storage/v1/object/public/product-images/${object}`;
+    const chosen = STORAGE_WIDTHS.find(size => size >= width) || STORAGE_WIDTHS.at(-1);
+    return `${base}/storage/v1/object/public/product-images/${object}-${chosen}.webp`;
   }
-  const safeId = id === 'photo-1625910513413-5fc45e1a40b5' ? 'photo-1521572163474-6864f9cf17ab' : id;
-  if (/^(https?:\/\/|\/(?!\/)|blob:)/i.test(safeId)) return safeId;
-  return `https://images.unsplash.com/${encodeURIComponent(safeId)}?auto=format&fit=crop&w=${width}&q=90`;
+  if (/^https?:\/\/[^/]*supabase\.co\//i.test(id) && resolveImageKey(id) === 'neutral') return id;
+  return imageSrc(id, width, 'webp');
 }

@@ -1,9 +1,13 @@
-import { authClient } from '../lib/auth.js';
 import { escapeHtml as esc, safeColor, safeImageUrl as safeUrl } from '../lib/sanitize.js';
 import { imageUrl } from '../lib/images.js';
+import { resolvePictureMarkup } from '../lib/picture.js';
 import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
 
 (() => {
+  const authClient = () => import('../lib/auth.js').then(module => module.authClient()).then(client => {
+    window.dispatchEvent(new CustomEvent('roxr:auth-ready', { detail: client }));
+    return client;
+  });
   const storeSettings = () => window.ROXRStore?.getSettings?.() || defaultSettings;
   const whatsappUrl = () => whatsappLink(storeSettings().supportWhatsapp);
   const slugOf = (product) => product?.slug || `${String(product?.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product'}-${product?.id ?? ''}`;
@@ -27,7 +31,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     window.ROXRStore?.rememberDrawerFocus?.();
     document.querySelectorAll('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true');d.inert=true});
     drawer.classList.toggle('product-mode', heading.startsWith('product:'));
-    title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=html; overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); drawer.inert=false; document.body.style.overflow='hidden'; window.ROXRStore?.focusDrawer?.(drawer);
+    title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=resolvePictureMarkup(html); overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); drawer.inert=false; document.body.style.overflow='hidden'; window.ROXRStore?.focusDrawer?.(drawer);
   };
   const field=(label,name,type='text',placeholder='',attrs='',required=true)=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" ${attrs} ${required?'required':''}></label>`;
   const razorpayPublicKey=import.meta.env.VITE_RAZORPAY_KEY_ID||'';
@@ -143,7 +147,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     </div>`;
     open(`product:${name.toUpperCase()}`,details);
     let selectedSize='';let selectedColour=colours[0]||'';let activeImage=0;
-    let imageChangeRequest=0;const showImage=async index=>{const next=(index+photos.length)%photos.length;const request=++imageChangeRequest;const preload=new Image();preload.src=photos[next];try{if(!preload.complete)await new Promise((resolve,reject)=>{preload.onload=resolve;preload.onerror=reject});if(preload.naturalWidth===0||request!==imageChangeRequest)return;const main=content.querySelector('[data-gallery-main]');if(main)main.src=photos[next];activeImage=next;content.querySelectorAll('[data-gallery-pick]').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage))})}catch(error){console.warn('Product image could not load:',error)}};
+    let imageChangeRequest=0;const showImage=async index=>{const next=(index+photos.length)%photos.length;const request=++imageChangeRequest;const preload=new Image();preload.src=photos[next];try{if(!preload.complete)await new Promise((resolve,reject)=>{preload.onload=resolve;preload.onerror=reject});if(preload.naturalWidth===0||request!==imageChangeRequest)return;const main=content.querySelector('[data-gallery-main]');if(main){main.closest('picture')?.querySelectorAll('source').forEach(source=>source.remove());main.removeAttribute('srcset');main.src=photos[next]}activeImage=next;content.querySelectorAll('[data-gallery-pick]').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage))})}catch(error){console.warn('Product image could not load:',error)}};
     content.querySelectorAll('[data-gallery-pick]').forEach(b=>b.addEventListener('click',()=>showImage(Number(b.dataset.galleryPick))));
     content.querySelectorAll('[data-gallery-step]').forEach(b=>b.addEventListener('click',()=>showImage(activeImage+Number(b.dataset.galleryStep))));
     const mainPhoto=content.querySelector('.detail-main-photo');let touchStart=0;mainPhoto?.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});mainPhoto?.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>45)showImage(activeImage+(delta<0?1:-1))},{passive:true});
@@ -178,7 +182,8 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
   });
   document.addEventListener('roxr:products-loaded',openProductFromHash);
   openProductFromHash();
-  authClient().then(db=>db.auth.onAuthStateChange((event)=>{
+  // Only boot the auth client on page load for a recovery link; account actions load it lazily.
+  if(/type=recovery|access_token=/.test(location.hash))authClient().then(db=>db.auth.onAuthStateChange((event)=>{
     if(event==='PASSWORD_RECOVERY')startPage.password();
   })).catch(error=>console.warn('Password recovery could not start:',error));
   document.addEventListener('click',async e=>{

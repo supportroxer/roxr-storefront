@@ -15,11 +15,37 @@
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Store","name":"ROXR","url":"/","image":"/favicon.svg","description":"Indian streetwear for those who don't follow the crowd."}
     </script>
-    <link rel="preconnect" href="https://images.unsplash.com" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="image" href="/roxr-hero.webp" fetchpriority="high" />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-latin.woff2" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(max-width: 767px)"
+      href="/images/campaign/hero-mobile-960.avif"
+      imagesrcset="/images/campaign/hero-mobile-320.avif 320w, /images/campaign/hero-mobile-480.avif 480w, /images/campaign/hero-mobile-640.avif 640w, /images/campaign/hero-mobile-960.avif 960w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(min-width: 768px)"
+      href="/images/campaign/hero-desktop-1280.avif"
+      imagesrcset="/images/campaign/hero-desktop-320.avif 320w, /images/campaign/hero-desktop-480.avif 480w, /images/campaign/hero-desktop-640.avif 640w, /images/campaign/hero-desktop-960.avif 960w, /images/campaign/hero-desktop-1280.avif 1280w, /images/campaign/hero-desktop-1600.avif 1600w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <style>
+      @font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/dm-sans-latin.woff2') format('woff2')}
+      @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500 700;font-display:swap;src:url('/fonts/space-grotesk-latin.woff2') format('woff2')}
+      .roxr-skeleton{min-height:420px;background:linear-gradient(100deg,#eee 30%,#f7f7f7 50%,#eee 70%) 0 0/200% 100%;animation:roxr-shimmer 1.4s linear infinite}
+      @keyframes roxr-shimmer{to{background-position:-200% 0}}
+      @media (prefers-reduced-motion: reduce){.roxr-skeleton{animation:none}}
+      .roxr-reveal{opacity:0;transform:translateY(12px);transition:opacity 400ms var(--ease-out, ease-out),transform 400ms var(--ease-out, ease-out)}
+      .roxr-reveal.is-visible{opacity:1;transform:none}
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#home">Skip to content</a>
