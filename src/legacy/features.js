@@ -55,11 +55,16 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     }
     throw new Error(message||'Request could not be completed.');
   };
-  const successBox=(order)=>`<div class="notice-box"><b>Order ${esc(order.reference)} confirmed.</b><br>${order.discount_paise?`Coupon applied · ₹${(Number(order.discount_paise)/100).toLocaleString('en-IN')} saved.<br>`:''}${order.status==='cancelled'?'Your payment is being refunded.':'You can follow its progress from My Account.'}</div>`;
+  const confirmationItems=()=>{const items=window.ROXRStore?.getCart?.()||[];const products=window.ROXRStore?.getProducts?.()||[];return items.map(item=>({...item,name:products.find(p=>String(p.id)===String(item.id))?.name||'ROXR item'}))};
+  const showConfirmation=(order,paymentMethod)=>{
+    try{sessionStorage.setItem('roxr-last-order',JSON.stringify({...order,payment_method:paymentMethod,items:confirmationItems()}))}catch(error){console.warn('Could not keep a local order confirmation copy:',error)}
+    window.ROXRStore?.clearCart?.();
+    location.assign('/order-confirmation');
+  };
   const pairsHtml=(value,fallback)=>{const pairs=parsePairs(value,fallback);return pairs.length?`<div class="faq-list">${pairs.map(pair=>`<details><summary>${esc(pair.q)}</summary><p>${esc(pair.a)}</p></details>`).join('')}</div>`:''};
   const waitForPayment=async(client,orderId)=>{
     for(let attempt=0;attempt<25;attempt++){
-      const {data,error}=await client.from('orders').select('id,reference,status,payment_status').eq('id',orderId).maybeSingle();
+      const {data,error}=await client.from('orders').select('id,reference,status,payment_status,total_paise,discount_paise,coupon_code,created_at').eq('id',orderId).maybeSingle();
       if(error)throw error;
       if(data?.payment_status==='paid')return data;
       await new Promise(resolve=>setTimeout(resolve,1400));
@@ -101,8 +106,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         const client=await authClient();
         const {data}=await client.auth.getUser();
         if(!data.user){open('SECURE CHECKOUT','<p class="service-lede">Sign in to place your order. Your bag is saved while you sign in.</p><button class="service-action" data-feature="account">SIGN IN ↗</button>');return}
-        const indicative=items.reduce((sum,item)=>sum+Number((window.ROXRStore.getProducts()||[]).find(p=>String(p.id)===String(item.id))?.price||0)*Number(item.quantity||1),0);
-        open('SECURE CHECKOUT',`<p class="service-lede">${items.length} item${items.length===1?'':'s'} in your bag. The final total, shipping and taxes are calculated securely before payment.</p><form data-service-form="checkout"><h3 class="service-subhead">01 · CONTACT</h3>${field('MOBILE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}"')}${field('EMAIL','email','email','you@example.com')}<h3 class="service-subhead">02 · DELIVERY ADDRESS</h3>${field('FULL NAME','name','text','Name for delivery')}${field('PIN CODE','pin','text','6-digit PIN code','pattern="[1-9][0-9]{5}"')}${field('HOUSE / STREET','address','text','House number and street')}${field('AREA, CITY & STATE','city','text','Area, city and state')}<h3 class="service-subhead">03 · PAYMENT</h3><label class="pay-choice"><input type="radio" name="payment" value="razorpay" checked> UPI / card / wallet (Razorpay)</label><label class="pay-choice"><input type="radio" name="payment" value="cod"> Cash on delivery</label>${field('COUPON CODE (OPTIONAL)','coupon','text',storeSettings().couponCode||'ROXR25','',false)}<div class="notice-box">Indicative item total: ₹${indicative.toLocaleString('en-IN')}. The confirmed amount is shown before you pay.</div><button class="button button-dark service-submit">PLACE ORDER ↗</button></form><p id="service-result" role="status" aria-live="polite"></p>`);
+        open('SECURE CHECKOUT',`<p class="service-lede">${items.length} item${items.length===1?'':'s'} in your bag. The final total, shipping and taxes are calculated securely before payment.</p><form data-service-form="checkout"><h3 class="service-subhead">01 · CONTACT</h3>${field('MOBILE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel"')}${field('EMAIL','email','email','you@example.com','autocomplete="email"')}<h3 class="service-subhead">02 · DELIVERY ADDRESS</h3>${field('FULL NAME','name','text','Name for delivery','autocomplete="name"')}${field('PIN CODE','pin','text','6-digit PIN code','pattern="[1-9][0-9]{5}" maxlength="6" inputmode="numeric" autocomplete="postal-code"')}${field('HOUSE / STREET','address','text','House number and street','autocomplete="street-address"')}${field('AREA, CITY & STATE','city','text','Area, city and state','autocomplete="address-level2"')}<h3 class="service-subhead">03 · PAYMENT</h3><label class="pay-choice"><input type="radio" name="payment" value="razorpay" checked> UPI / card / wallet (Razorpay)</label><label class="pay-choice"><input type="radio" name="payment" value="cod"> Cash on delivery</label>${field('COUPON CODE (OPTIONAL)','coupon','text',storeSettings().couponCode||'ROXR25','',false)}<div class="notice-box">Shipping, coupon discounts, taxes and the final payable total are calculated on the server. The confirmed amount is shown before payment.</div><button type="submit" class="button button-dark service-submit">PLACE ORDER ↗</button></form><p id="service-result" role="status" aria-live="polite"></p>`);
       }catch(error){open('SECURE CHECKOUT',`<p class="service-lede">${esc(error.message||'Checkout is unavailable.')}</p>`)}
     }
   };
@@ -266,7 +270,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
       return;
     }
     if(form.dataset.serviceForm==='checkout'){
-      const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='PLACING ORDER…';result.textContent='Creating your order securely…';
+      const button=form.querySelector('button[type="submit"],.service-submit');if(!button)throw new Error('Checkout could not be opened. Refresh and try again.');button.disabled=true;button.textContent='PLACING ORDER…';result.textContent='Creating your order securely…';
       try{
         const client=await authClient();const {data:session}=await client.auth.getUser();if(!session.user)throw new Error('Sign in before placing an order.');
         const items=window.ROXRStore?.getCart?.()||[];if(!items.length)throw new Error('Your bag is empty.');
@@ -274,7 +278,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         const values=Object.fromEntries(new FormData(form));
         const isCod=values.payment==='cod';
         const order=await callFunction(client,isCod?'cod-order':'create-order',{...values,items,idempotency_key:form.dataset.idempotencyKey});
-        if(isCod){window.ROXRStore.clearCart();result.innerHTML=successBox(order);form.reset();return}
+        if(isCod){showConfirmation(order,'Cash on delivery');form.reset();return}
         const keyId=order.key_id||razorpayPublicKey;if(!keyId)throw new Error('Payments are not configured yet. Add VITE_RAZORPAY_KEY_ID to .env or RAZORPAY_KEY_ID to the create-order Edge Function.');
         await loadRazorpay();result.textContent='Choose a payment method in the secure Razorpay window…';
         let paid=false;
@@ -290,7 +294,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         if(!paid){result.innerHTML='<div class="notice-box">Payment was not completed. No amount was captured; try again when ready.</div>';return}
         result.textContent='Payment received. Confirming your order…';
         const confirmed=await waitForPayment(client,order.id);
-        if(confirmed){window.ROXRStore.clearCart();result.innerHTML=successBox(confirmed)}
+        if(confirmed){showConfirmation({...order,...confirmed,total_paise:order.total_paise,discount_paise:order.discount_paise,coupon_code:order.coupon_code},'Razorpay');form.reset()}
         else result.innerHTML=`<div class="notice-box">Payment received for ${esc(order.reference)}. Confirmation may take a few minutes; check My Account shortly.</div>`;
       }catch(error){result.innerHTML=`<div class="notice-box">${esc(error.message||'Could not place the order.')}</div>`}
       finally{button.disabled=false;button.textContent='PLACE ORDER ↗'}
