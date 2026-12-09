@@ -5,7 +5,7 @@ Branch: `release`. Live site: `https://roxr-storefront.supportroxer.workers.dev`
 ## Local verification — actually run on `release`
 
 - [x] `npm run lint` — no errors.
-- [x] `npm test` — 25/25 unit tests, 5 files.
+- [x] `npm test` — 31/31 unit tests, 6 files.
 - [x] `npm run build` with `SITE_URL=https://roxr-storefront.supportroxer.workers.dev`.
 - [x] Playwright `npx playwright test --trace=off --workers=1` — 44 passed, 4 skipped (responsive variants); Men/Women hamburger tests run below 1024px and desktop mega-menu tests at 1024px+; viewports 390/820/1280/1920. Every visible home-control sweep passed at those widths. Full suite also run; default 4-worker runs on this machine were slower/flaky under load.
 - [x] Separate production-preview sweep at 320/390/820/1280/1920: no horizontal overflow, no broken rendered images, no failed image responses; all 296 rendered local image references + all rendered `srcset` variants checked; page weights on this checkout ~0.68–1.04 MB per width after scrolling (see Phase 1; not deployed-origin transfer size).

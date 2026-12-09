@@ -32,7 +32,7 @@ npx supabase secrets set \
 
 Required secrets for payment functions: **`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`**. `SUPABASE_ANON_KEY` supports session verification; `SUPABASE_URL` is provided. Optional `SHIPPING_PAISE`, `TAX_RATE_BASIS_POINTS`; shipping/free-shipping in `store_settings.data` takes precedence for `shippingPaise` / `freeShippingThresholdPaise`. `codEnabled`, `codLimitPaise`, `serviceablePins`, `couponCode`, `heroOffer`, `heroVoucher`, `supportEmail`, `supportPhone`, `supportWhatsapp`, `sellerLegalName`, `sellerAddress`, `sellerGst`, `grievanceOfficer`, `categoryChips`, `policies`, `faq`, and `hero*` values are storefront JSON settings, not secrets.
 
-Razorpay webhook URL: `https://<project>.supabase.co/functions/v1/razorpay-webhook`. Subscribe to `payment.captured`, `order.paid`, `payment.failed`, refund events supported by `refund-order`, and verify signature + replay/idempotency + disposable-order tests. Prices, stock, discounts and totals are always recalculated server-side; browser-submitted amounts are never accepted.
+Razorpay webhook URL: `https://<project>.supabase.co/functions/v1/razorpay-webhook`. Subscribe to `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`, and verify signature + replay/idempotency + disposable-order tests. Prices, stock, discounts and totals are always recalculated server-side; browser-submitted amounts are never accepted.
 
 Confirmation email is **not implemented**; a Resend/SMTP key alone is not enough without an email-sending integration.
 

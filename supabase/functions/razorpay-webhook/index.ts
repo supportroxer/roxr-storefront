@@ -55,11 +55,16 @@ Deno.serve(async (request: Request) => {
       }
     }
   } else if (kind === 'payment.failed') {
+    // Replays must not release stock twice or cancel a later capture.
+    const { data: priorFailure } = await db.from('order_events').select('id').eq('order_id', order.id).eq('note', 'Payment failed; stock released.').maybeSingle();
+    if (order.payment_status === 'paid' || order.payment_status === 'refunded' || priorFailure) return json({ received: true });
     const { data: items } = await db.from('order_items').select('product_id,size,quantity').eq('order_id', order.id);
     if (items?.length) await db.rpc('release_stock', { items });
     await db.from('orders').update({ payment_status: 'unpaid' }).eq('id', order.id);
     await db.from('order_events').insert({ order_id: order.id, payment_status: 'unpaid', note: 'Payment failed; stock released.' });
   } else if (kind.startsWith('refund.')) {
+    // Only a processed refund changes payment; failed/created refunds must not.
+    if (kind !== 'refund.processed' || order.payment_status === 'refunded') return json({ received: true });
     await db.from('orders').update({ payment_status: 'refunded', status: 'cancelled' }).eq('id', order.id);
     await db.from('order_events').insert({ order_id: order.id, payment_status: 'refunded', note: `Razorpay event ${kind}.` });
   }

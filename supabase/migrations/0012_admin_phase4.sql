@@ -120,7 +120,8 @@ begin
     into v_orders, v_revenue, v_pending
     from public.orders
    where created_at >= v_from
-     and status not in ('cancelled','refunded');
+     and status not in ('cancelled','refunded')
+     and payment_status <> 'refunded';
 
   select coalesce(jsonb_agg(jsonb_build_object('name', name, 'orders', orders, 'revenue', revenue) order by revenue desc), '[]'::jsonb)
     into v_top
@@ -133,6 +134,7 @@ begin
         left join public.products p on p.id = oi.product_id
        where o.created_at >= v_from
          and o.status not in ('cancelled','refunded')
+         and o.payment_status <> 'refunded'
        group by 1
        order by revenue desc
        limit 5
@@ -147,6 +149,7 @@ begin
                on o.created_at >= gs
               and o.created_at < gs + interval '1 day'
               and o.status not in ('cancelled','refunded')
+              and o.payment_status <> 'refunded'
        group by gs
     ) series;
 
