@@ -6,6 +6,12 @@ function message(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+async function ownerCount(db: ReturnType<typeof serviceClient>) {
+  const { count, error } = await db.from('admin_users').select('user_id', { count: 'exact', head: true }).eq('role', 'owner');
+  if (error) throw error;
+  return count || 0;
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
@@ -33,7 +39,8 @@ Deno.serve(async (request: Request) => {
     if (['invite', 'update-role'].includes(action) && !roles.has(role)) return fail('Choose a valid admin role.');
 
     const audit = async (name: string, target: string, detail: Record<string, unknown> = {}) => {
-      await db.from('admin_audit_log').insert({ actor: callerId, action: name.slice(0, 80), target: target.slice(0, 160), detail });
+      const { error } = await db.from('admin_audit_log').insert({ actor: callerId, action: name.slice(0, 80), target: target.slice(0, 160), detail });
+      if (error) throw error;
     };
 
     if (action === 'invite') {
@@ -56,6 +63,12 @@ Deno.serve(async (request: Request) => {
     if (!userId) return fail('Choose an administrator.');
 
     if (action === 'update-role') {
+      if (userId === callerId && role !== 'owner') return fail('You cannot demote your own account.');
+      const { data: target, error: targetError } = await db.from('admin_users').select('role').eq('user_id', userId).maybeSingle();
+      if (targetError) throw targetError;
+      if (target?.role === 'owner' && role !== 'owner' && await ownerCount(db) <= 1) {
+        return fail('Cannot demote the last owner.');
+      }
       const { error } = await db.from('admin_users').update({ role }).eq('user_id', userId);
       if (error) throw error;
       await audit('admin_user_role', userId, { role });
@@ -64,8 +77,12 @@ Deno.serve(async (request: Request) => {
 
     if (action === 'remove') {
       if (userId === callerId) return fail('You cannot remove your own admin access.');
-      const { data: target } = await db.from('admin_users').select('role').eq('user_id', userId).maybeSingle();
+      const { data: target, error: targetError } = await db.from('admin_users').select('role').eq('user_id', userId).maybeSingle();
+      if (targetError) throw targetError;
       const originalRole = target?.role || 'support';
+      if (originalRole === 'owner' && await ownerCount(db) <= 1) {
+        return fail('Cannot remove the last owner.');
+      }
       const { error: membershipError } = await db.from('admin_users').delete().eq('user_id', userId);
       if (membershipError) throw membershipError;
       const { error: deleteError } = await db.auth.admin.deleteUser(userId);
@@ -80,6 +97,7 @@ Deno.serve(async (request: Request) => {
 
     return fail('Unknown admin user action.');
   } catch (error) {
+    if (message(error, '').includes('LAST_OWNER_PROTECTED')) return fail('Cannot demote or remove the last owner.', 400);
     return fail(message(error, 'Admin user request could not be completed.'), 400);
   }
 });

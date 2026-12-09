@@ -1,80 +1,43 @@
 # ROXR Launch Checklist
 
-Branch: `admin-panel`. Live site: `https://roxr-storefront.supportroxer.workers.dev`; live admin: `/admin`. Cloudflare builds from `admin-panel` against Supabase project `ojupdhosoxjyhtfgothh`. Items marked `UNTESTED` need credentials or business data before launch sign-off.
+Branch: `release`. Live site: `https://roxr-storefront.supportroxer.workers.dev`; live admin: `/admin`. Cloudflare currently builds from `admin-panel`; `release` has a pull request to `main`, but Cloudflare's production branch has not been changed. Supabase project `ojupdhosoxjyhtfgothh`. UNTESTED means it needs live credentials, deployed access, real accounts or business data.
 
-## Local verification — PASSED
+## Local verification — actually run on `release`
 
-- [x] `npm ci` succeeds with 191 packages and 0 vulnerabilities.
-- [x] `npm run lint` passes with no errors or warnings.
-- [x] `npm test` passes 13/13 unit tests (sanitisation, settings, image resolution).
-- [x] Playwright passes 44/44 browser tests at 390, 820, 1280 and 1920px with 4 workers.
-- [x] `npm run build` succeeds; Cloudflare builds with `SITE_URL` set to the live origin.
-- [x] `npm audit` reports 0 high and 0 critical vulnerabilities.
-- [x] Worktree and full git history contain no real secrets, tokens, JWTs or service-role keys; no rotation required.
-- [x] `dist/` contains no secret-like values; stale demo/placeholder files and unused CSS were removed.
-- [x] SEO files are generated from `SITE_URL`: absolute canonical, absolute sitemap URL, robots.txt sitemap entry.
-- [x] Security headers configured in `public/_headers` and served by Cloudflare; CSP simulation produced 0 violations, all fonts and local/cross-origin images loaded, and the Razorpay script loaded.
-- [x] Runtime XSS injection into a product name was rendered as text in the product card, product drawer and cart; no scripts, event handlers or dialogs executed.
-- [x] 320–1536px responsive sweep across Chromium, Firefox and WebKit: 0/48 horizontal overflow, 0/48 undersized controls, 0/48 load failures.
-- [x] Keyboard pass: visible 2px red focus rings, logical header order, focus trapped inside cart/search/account/product drawers, Escape closes and restores focus, closed drawers are `inert`.
-- [x] Lighthouse mobile: Performance 91, Accessibility 100, Best Practices 93, SEO 100.
-- [x] Lighthouse desktop: Performance 97, Accessibility 100, Best Practices 96, SEO 100.
+- [x] `npm run lint` — no errors.
+- [x] `npm test` — 25/25 unit tests, 5 files.
+- [x] `npm run build` with `SITE_URL=https://roxr-storefront.supportroxer.workers.dev`.
+- [x] Playwright `npx playwright test --trace=off --workers=1` — 44 passed, 4 skipped (responsive variants); Men/Women hamburger tests run below 1024px and desktop mega-menu tests at 1024px+; viewports 390/820/1280/1920. Every visible home-control sweep passed at those widths. Full suite also run; default 4-worker runs on this machine were slower/flaky under load.
+- [x] Separate production-preview sweep at 320/390/820/1280/1920: no horizontal overflow, no broken rendered images, no failed image responses; all 296 rendered local image references + all rendered `srcset` variants checked; page weights on this checkout ~0.68–1.04 MB per width after scrolling (see Phase 1; not deployed-origin transfer size).
+- [x] Local Lighthouse mobile run: Performance 95, Accessibility 100, Best Practices 100, SEO 100. An earlier mobile run scored 89; local runs are not deployed-origin verification.
+- [x] Local Lighthouse desktop run: Performance 100, Accessibility 100, Best Practices 100, SEO 100. An earlier run scored 79; local runs are not deployed-origin verification.
+- [x] `npm audit --audit-level=high` — 0 high, 0 critical. `npm audit` currently reports one low `minimatch` advisory.
+- [x] Secret scan of tracked source, generated `dist`, and environment ignore rules: no real secrets or secret-key values found. Browser code uses only `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- [x] Security headers + CSP present in `public/_headers`; CSP allows only Supabase + Razorpay extras. No external Google fonts; self-hosted fonts. Keyboard/accessibility coverage in existing Playwright + automated Lighthouse checks run.
+- [x] Images: shared responsive picture output, local AVIF/WebP/JPEG at 320/480/640/960/1280/1600, blur placeholders, no hotlinks; `product-images` Storage remains optional.
+- [ ] Apply migrations `0001`–`0013`, especially `0012_admin_phase4.sql` + `0013_admin_users_last_owner_guard.sql`.
+- [ ] Re-run Playwright + keyboard/accessibility + Lighthouse against the deployed `release` origin; verify production CSP headers.
+- [ ] Deploy `admin-users`, `create-order`, `cod-order`, `razorpay-webhook`, `cancel-order`, `refund-order`; set secrets.
+- [ ] Open/push PR `release`→`main`, then make `main` the Cloudflare production branch; confirm Cloudflare uses `release`/`main` source correctly and a single source of truth.
+- [ ] Remove replaced `admin-panel` builds/branches after `main` is verified.
 
-## Home control fixes — PASSED
+## Supabase + payments — UNTESTED
 
-- [x] Support bubble sits above `.mobile-bottom-nav` using `bottom: calc(var(--roxr-bottom-nav-height) + 12px + env(safe-area-inset-bottom))`, z-index 95, and is hidden under overlays/open menu; verified at 390/820/1280/1920px.
-- [x] Hamburger Men/Women each expand one submenu with synced `aria-expanded`; duplicate toggle handlers removed; submenu links filter products and close the menu.
-- [x] Header heart opens a Saved items drawer with persisted `roxr-saved` products, add-to-bag, remove and empty state.
-- [x] Cart has quantity `+/-`, line totals, quantity-based subtotal/badges and per-size stock limits without mutating product stock.
-- [x] Bottom nav Home/Shop/Categories handlers wired with active state synced; Account/Cart remained wired.
-- [x] Every visible home control click test passes: 160 controls at 390px, 159 at 820px, 158 at 1280px, 158 at 1920px; each click has a visible effect.
-- [x] ShopCategories and FullLook rail arrows disable at scroll boundaries, removing dead controls at large widths.
-- [x] Missing-env errors name `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` where relevant.
+- [ ] Owner/manager/support real accounts; TOTP, AAL2, role restrictions, 30-minute activity + idle session gates.
+- [ ] Admin Settings, Content, Customers CSV/detail, Newsletter CSV/unsubscribe, Coupons, atomic product+variants, audit log, dashboard cancelled/refunded rule.
+- [ ] Owner invites, role changes, removal; last-owner protection; no cross-user reads/writes; no admin-only writes for customer/anonymous; RLS attack script `supabase/tests/rls_attack_tests.sql`.
+- [ ] Razorpay TEST success, failure, cancellation, replayed + tampered webhooks, amount/quantity/coupon tampering, stock reservation/release, COD on/off + limit, serviceable PIN, refund with stock restore.
+- [ ] Razorpay TEST keys + webhook secret; order confirmation email only if a provider key is supplied (not implemented).
+- [ ] Storage bucket policies, upload/reorder/delete, CSV import; live `product-images` upload (bundled local images already verified).
+- [ ] Serviceable PINs, shipping/free-shipping, COD, shipping/tax, offer, hero, legal, support, GST, grievance, policies + FAQ against real business data.
+- [ ] Real tracking + `order_events` + cancel pending against a real order; verify no fake tracking.
 
-| Area | Result |
-| --- | --- |
-| Lint, unit tests, build, audit, secret scan | PASSED |
-| Browser suites at 390/820/1280/1920px | PASSED — 44/44 |
-| Every home control produces a visible effect | PASSED — 160/159/158/158 |
-| Broken controls fixed | hamburger submenus, support bubble overlap, saved drawer, cart quantity, rail arrows |
-| Failed local checks | none remaining |
-| Open / UNTESTED | Real admin auth/RLS, Edge Functions/payments, business data, product images, reference image |
+## Business/reference — NEEDS FROM ME
 
-## Supabase — LIVE DATA APPLIED, AUTH/RLS UNTESTED
-
-- [x] Supabase URL and publishable key set in Cloudflare build variables and the local gitignored `.env`.
-- [x] Applied migrations `0001`–`0011`, including `product_variants` per-size stock, RLS policies and admin role checks; `seed.sql` loaded 42 products.
-- [x] Confirmed live home page loads real `products` rows with no console errors; Supabase Auth site URL and `/admin` redirect URLs configured.
-- [ ] Verify signup, login, logout, password reset, session persistence and checkout-requires-login.
-- [ ] Verify anonymous and authenticated RLS attempts: cross-user cart/wishlist/order reads and writes must be denied; admin-only writes must be denied to normal users.
-- [ ] Verify coupons, wishlists, newsletter signup, contact messages and live storage reads/writes.
-- [ ] Confirm Storage bucket `product-images` policies and `storage:product-images/<file>` image resolution.
-- [ ] Keep the service-role key server-side only; never put it in client env vars or the bundle.
-
-## Payments — UNTESTED
-
-- [ ] Supply Razorpay TEST key ID, TEST key secret and webhook secret.
-- [ ] Verify payment success, failure, cancellation, webhook signature, idempotent webhook handling and refund flow.
-- [ ] Verify server-side price/stock recalculation rejects tampered client totals, quantities and sizes.
-- [ ] Repeat critical payment checks with LIVE keys only after business sign-off.
-
-## Content and business data — UNTESTED
-
-- [ ] Provide `docs/reference/mobile-home.jpg` for the 390px visual comparison.
-- [ ] Provide real product photography/imagery to replace fallback campaign shots.
-- [ ] Confirm verified WhatsApp number, support email, GST/seller/grievance details, policy and FAQ copy, and shipping/tax rules.
-- [ ] Review final legal/policy pages and footer links on mobile and desktop.
-
-## Hosting and launch — CLOUDFLARE LIVE, SIGN-OFF PENDING
-
-- [x] Cloudflare Workers project `roxr-storefront` builds from `admin-panel`; live origin is `https://roxr-storefront.supportroxer.workers.dev`.
-- [x] `SITE_URL`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set as Cloudflare build variables; canonical/sitemap/robots use the live origin.
-- [x] Production headers/CSP served from `public/_headers`; `/admin` renders the sign-in screen without a redirect loop.
-- [x] Live storefront and admin URLs checked in a browser with no console errors.
-- [ ] Re-run Lighthouse and a full keyboard/accessibility audit against the deployed origin.
-- [x] Pushed `admin-panel` to GitHub; launch sign-off remains blocked by the UNTESTED items above.
-
-## Known non-blocking Lighthouse findings
-
-- Best Practices deductions are `font-size` (mobile) and expected Supabase-missing console errors. Neither affects Accessibility, SEO or the ≥90 target.
-- Performance diagnostics still flag oversized third-party/category JPEGs and DOM size, but measured Lighthouse scores are above 90 on both mobile and desktop.
+- Verified WhatsApp, support email/phone, seller legal name/address/GST, grievance officer, business policies + FAQ.
+- Real product photography if bundled product shots are not acceptable.
+- `docs/reference/mobile-home.jpg` if visual reference comparison is required.
+- Razorpay TEST keys + webhook secret; Supabase owner test accounts + Cloudflare/GitHub access.
+- Confirmation email key/provider if email is required.
+- Confirm dashboard rule (currently cancelled + refunded excluded) and shipping/tax/COD/PIN rules.
+- Optional service-role key **shell only** if bundled images need Storage upload; never in `.env`, Git, `dist`, or browser.

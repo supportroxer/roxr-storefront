@@ -1088,62 +1088,6 @@ $('#inventory-search')?.addEventListener('input', renderInventory);
     }, 'Settings saved.', status);
   });
 
-  $('#admin-invite-form')?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const form = event.currentTarget, status = $('#admin-invite-status');
-    if (!canAccess(role, 'admin-users')) { status.textContent = 'Only owners can manage admin users.'; return; }
-    const userId = String(form.elements.user_id.value || '').trim().toLowerCase();
-    const newRole = form.elements.role.value;
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(userId)) { status.textContent = 'Enter a valid user UUID.'; return; }
-    await withButton(form.querySelector('[type="submit"]'), async () => {
-      const db = await authClient();
-      const { error } = await db.from('admin_users').insert({ user_id: userId, role: newRole });
-      if (error) throw error;
-      await log(db, 'invite_admin_user', userId);
-      const { data, error: loadError } = await db.from('admin_users').select('user_id,role,created_at');
-      if (loadError) throw loadError;
-      adminUsers = data || [];
-      renderAdminUsers();
-      form.reset();
-      status.textContent = 'Admin user added.';
-    }, 'Admin user added.', status);
-  });
-
-  $('#admin-users-list')?.addEventListener('change', async event => {
-    const select = event.target.closest('[data-role-user]');
-    if (!select) return;
-    if (!canAccess(role, 'admin-users')) { notify('Only owners can manage admin users.', true); renderAdminUsers(); return; }
-    const userId = select.dataset.roleUser, newRole = select.value;
-    await withButton(select, async () => {
-      const db = await authClient();
-      const { data: session } = await db.auth.getUser();
-      if (session.user?.id === userId && newRole !== 'owner') throw new Error('You cannot demote your own account.');
-      const { error } = await db.from('admin_users').update({ role: newRole }).eq('user_id', userId);
-      if (error) throw error;
-      await log(db, 'change_admin_role', userId);
-      adminUsers = adminUsers.map(user => user.user_id === userId ? { ...user, role: newRole } : user);
-      renderAdminUsers();
-    }, 'Admin role updated.');
-  });
-
-  $('#admin-users-list')?.addEventListener('click', async event => {
-    const remove = event.target.closest('[data-remove-user]');
-    if (!remove) return;
-    if (!canAccess(role, 'admin-users')) { notify('Only owners can manage admin users.', true); return; }
-    const userId = remove.dataset.removeUser;
-    if (!confirm(`Remove admin access for ${userId}?`)) return;
-    await withButton(remove, async () => {
-      const db = await authClient();
-      const { data: session } = await db.auth.getUser();
-      if (session.user?.id === userId) throw new Error('You cannot remove your own account.');
-      const { error } = await db.from('admin_users').delete().eq('user_id', userId);
-      if (error) throw error;
-      await log(db, 'remove_admin_user', userId);
-      adminUsers = adminUsers.filter(user => user.user_id !== userId);
-      renderAdminUsers();
-    }, 'Admin user removed.');
-  });
-
   $('#content-form')?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!sharedCatalog) { notify('Store data is not connected.', true); return; }

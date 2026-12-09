@@ -31,18 +31,27 @@ Deno.serve(async (request: Request) => {
   if (!razorpayOrderId) return json({ received: true });
 
   const { data: order } = await db.from('orders')
-    .select('id,payment_status,status').eq('razorpay_order_id', razorpayOrderId).maybeSingle();
+    .select('id,payment_status,status,total_paise').eq('razorpay_order_id', razorpayOrderId).maybeSingle();
   if (!order) return json({ received: true });
 
   const kind = String(event.event || '');
   if (kind === 'payment.captured' || kind === 'order.paid') {
     if (order.payment_status !== 'paid') {
-      const { data: updated } = await db.from('orders')
-        .update({ payment_status: 'paid', status: 'confirmed' })
-        .eq('id', order.id).eq('payment_status', 'unpaid').select('id');
-      if (updated?.length) {
-        await db.rpc('fulfil_stock', { p_order: order.id });
-        await db.from('order_events').insert({ order_id: order.id, status: 'confirmed', payment_status: 'paid', note: `Razorpay event ${kind}.` });
+      const mismatch = !payment
+        || payment.status !== 'captured'
+        || !Number.isInteger(Number(payment.amount)) || Number(payment.amount) !== Number(order.total_paise)
+        || String(payment.currency ?? '').toUpperCase() !== 'INR';
+      if (mismatch) {
+        console.warn(JSON.stringify({ msg: 'razorpay_payment_mismatch', event: kind, order_id: order.id, razorpay_order_id: razorpayOrderId, payment_id: payment?.id ?? null, expected_paise: Number(order.total_paise), received_paise: payment?.amount ?? null, currency: payment?.currency ?? null, payment_status: payment?.status ?? null }));
+        await db.from('order_events').insert({ order_id: order.id, payment_status: order.payment_status, note: 'Payment confirmation needs review. Our team will verify this payment shortly.' });
+      } else {
+        const { data: updated } = await db.from('orders')
+          .update({ payment_status: 'paid', status: 'confirmed', razorpay_payment_id: payment.id })
+          .eq('id', order.id).eq('payment_status', 'unpaid').select('id');
+        if (updated?.length) {
+          await db.rpc('fulfil_stock', { p_order: order.id });
+          await db.from('order_events').insert({ order_id: order.id, status: 'confirmed', payment_status: 'paid', note: `Razorpay event ${kind}.` });
+        }
       }
     }
   } else if (kind === 'payment.failed') {
