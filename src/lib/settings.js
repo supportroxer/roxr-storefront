@@ -12,6 +12,13 @@ export const defaultSettings = {
   couponCode: 'ROXR25',
   supportWhatsapp: '',
   supportEmail: '',
+  categoryChips: [
+    { q: 'Round Neck', a: 'CORE TEE' },
+    { q: 'Oversized', a: 'OVERSIZED' },
+    { q: 'French Terry', a: 'FRENCH TERRY' },
+    { q: 'Crop Top', a: 'CROP TOP' },
+    { q: 'Polo', a: 'POLO' },
+  ],
   faq: [
     {
       q: 'How do I choose my size?',
@@ -56,10 +63,25 @@ export const defaultSettings = {
       q: 'Terms',
       a: 'Prices, availability and order acceptance are confirmed at checkout. Orders are subject to stock confirmation.'
     }
-  ]
+  ],
+  // Commerce settings (paise where suffixed Paise). Empty serviceablePins means no PIN restriction.
+  freeShippingThresholdPaise: 0,
+  shippingPaise: 0,
+  codEnabled: true,
+  codLimitPaise: 0,
+  serviceablePins: [],
+  supportPhone: '',
+  sellerLegalName: '',
+  sellerAddress: '',
+  sellerGst: '',
+  grievanceOfficer: '',
 };
 
-export const contentFields = Object.keys(defaultSettings);
+export const commerceFields = [
+  'freeShippingThresholdPaise', 'shippingPaise', 'codEnabled', 'codLimitPaise', 'serviceablePins',
+  'supportPhone', 'sellerLegalName', 'sellerAddress', 'sellerGst', 'grievanceOfficer',
+];
+export const contentFields = Object.keys(defaultSettings).filter(key => !commerceFields.includes(key));
 
 // Admin textareas use "Question | Answer" lines; the browser stores arrays.
 export function parsePairs(value, fallback = []) {

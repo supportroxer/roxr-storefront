@@ -12,7 +12,7 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
   const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
   const PAGE_SIZE = 12;
   let products = [], variants = [], requests = [], orders = [], coupons = [], contacts = [], audit = [];
-  let adminUsers = [], settings = { ...defaultSettings };
+  let adminUsers = [], newsletter = [], newsletterUnavailable = false, settings = { ...defaultSettings };
   let productPage = 1, orderPage = 1, dashboardRange = 'today';
   let sharedCatalog = false, toastTimer, role = 'support', dashboard = null;
 
@@ -70,6 +70,19 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     if (error) notify(`Saved, but the audit entry failed: ${error.message}`, true);
   }
 
+  async function invokeAdminUsers(db, body) {
+    const { data, error } = await db.functions.invoke('admin-users', { body });
+    if (error) {
+      let message = error.message || 'Admin user request failed.';
+      if (error.context && typeof error.context.json === 'function') {
+        try { const details = await error.context.json(); message = details.error || message; } catch { /* keep original */ }
+      }
+      throw new Error(message);
+    }
+    if (data?.error) throw new Error(data.error);
+    return data;
+  }
+
   async function loadCatalog() {
     try {
       const db = await authClient();
@@ -95,6 +108,12 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       contacts = contactRows.data || [];
       audit = auditRows.data || [];
       adminUsers = adminRows.data || [];
+      try {
+        const newsletterRows = await db.from('newsletter_subscribers').select('email,created_at,last_subscribed_at,subscribe_count,source').order('last_subscribed_at', { ascending: false });
+        if (newsletterRows.error) throw newsletterRows.error;
+        newsletter = newsletterRows.data || [];
+        newsletterUnavailable = false;
+      } catch { newsletter = []; newsletterUnavailable = true; }
       if (saved.data?.data) Object.assign(settings, saved.data.data);
       sharedCatalog = true;
       renderContentFields();
@@ -402,6 +421,11 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     renderOrders();
     renderInventory();
     renderSupport();
+    renderCustomers();
+    renderNewsletter();
+    renderAdminUsers();
+    renderSettingsFields();
+    renderContentFields();
     $('#coupons-list').innerHTML = coupons.map(coupon => `<article class="support-card"><div><h3>${escapeHtml(coupon.code)} · ${coupon.active ? 'ACTIVE' : 'INACTIVE'}</h3>
       <p>${coupon.type === 'percent' ? `${Number(coupon.value)}% off` : `${money(coupon.value)} off`} · Minimum ${money(coupon.min_order_paise)} · Used ${Number(coupon.used_count)}${coupon.max_uses ? ` / ${Number(coupon.max_uses)}` : ''}</p>
       <small>${coupon.expires_at ? `Expires ${escapeHtml(dateText(coupon.expires_at))}` : 'No expiry'}</small></div>
@@ -409,7 +433,7 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     const form = $('#content-form');
     for (const key of contentFields) {
       const element = form.elements[key];
-      if (element) element.value = key === 'faq' || key === 'policies' ? formatPairs(settings[key]) : (settings[key] || '');
+      if (element) element.value = key === 'faq' || key === 'policies' || key === 'categoryChips' ? formatPairs(settings[key]) : (settings[key] || '');
     }
     $('#low-stock-threshold').value = lowThreshold();
   }
@@ -457,6 +481,73 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
   });
   $('#admin-menu-close')?.addEventListener('click', closeMenu);
 
+  function customerKey(order) {
+    return String(order.email || '').trim().toLowerCase() || String(order.phone || '').trim() || String(order.customer_name || order.id || '').trim().toLowerCase();
+  }
+
+  function customerList() {
+    const customers = new Map();
+    for (const order of orders) {
+      const email = String(order.email || '').trim().toLowerCase();
+      const phone = String(order.phone || '').trim();
+      const key = customerKey(order);
+      if (!key) continue;
+      const createdAt = String(order.created_at || '');
+      const existing = customers.get(key) || {
+        key, name: order.customer_name || '', email, phone, orders: 0, total_paise: 0,
+        first_order: createdAt, last_order: createdAt, pin: order.delivery_address?.pin || '', city: order.delivery_address?.city || '',
+      };
+      existing.orders += 1;
+      existing.total_paise += Number(order.total_paise || 0);
+      existing.name ||= order.customer_name || '';
+      existing.email ||= email;
+      existing.phone ||= phone;
+      existing.pin ||= order.delivery_address?.pin || '';
+      existing.city ||= order.delivery_address?.city || '';
+      if (!existing.first_order || createdAt < existing.first_order) existing.first_order = createdAt;
+      if (!existing.last_order || createdAt > existing.last_order) existing.last_order = createdAt;
+      customers.set(key, existing);
+    }
+    return [...customers.values()].sort((a, b) => String(b.last_order || '').localeCompare(String(a.last_order || '')));
+  }
+
+  function renderAdminUsers() {
+    const host = $('#admin-users-list');
+    if (!host) return;
+    host.innerHTML = adminUsers.map(user => `<article class="support-card"><div><h3>${escapeHtml(user.user_id)}</h3><p>${escapeHtml(user.role)} · added ${escapeHtml(dateText(user.created_at))}</p></div><div class="form-two"><label>Role<select data-role-user="${escapeHtml(user.user_id)}"><option value="support" ${user.role === 'support' ? 'selected' : ''}>support</option><option value="manager" ${user.role === 'manager' ? 'selected' : ''}>manager</option><option value="owner" ${user.role === 'owner' ? 'selected' : ''}>owner</option></select></label><button data-remove-user="${escapeHtml(user.user_id)}">REMOVE</button></div></article>`).join('') || '<div class="empty-state"><h3>No admin users</h3></div>';
+  }
+
+  function renderCustomers() {
+    const host = $('#customers-list');
+    if (!host) return;
+    const query = ($('#customer-search')?.value || '').trim().toLowerCase();
+    const list = customerList().filter(customer => [customer.name, customer.email, customer.phone, customer.pin, customer.city].some(value => String(value || '').toLowerCase().includes(query)));
+    host.innerHTML = list.map(customer => `<article class="support-card"><div><h3>${escapeHtml(customer.name || customer.email || 'Customer')}</h3><p>${escapeHtml(customer.email)} · ${escapeHtml(customer.phone)}</p><small>${customer.orders} order${customer.orders === 1 ? '' : 's'} · ${money(customer.total_paise)} · last ${escapeHtml(dateText(customer.last_order))}</small></div><button data-customer-detail="${escapeHtml(customer.key)}">DETAIL</button></article>`).join('') || '<div class="empty-state"><h3>No customers found</h3><p>Orders create customer records. Try another search.</p></div>';
+  }
+
+  function renderCustomerDetail(key) {
+    const host = $('#customers-list');
+    if (!host) return;
+    const customer = customerList().find(item => item.key === key);
+    if (!customer) { renderCustomers(); return; }
+    const history = orders.filter(order => customerKey(order) === key)
+      .slice(0, 20)
+      .map(order => `<div class="notice-box"><b>${escapeHtml(order.reference || order.id)}</b> · ${money(order.total_paise)} · ${escapeHtml(order.status)}<br><small>${escapeHtml(dateText(order.created_at))}</small></div>`).join('');
+    host.innerHTML = `<article class="support-card customer-detail"><h3>${escapeHtml(customer.name || 'Customer')}</h3><p>${escapeHtml(customer.email)} · ${escapeHtml(customer.phone)}</p><p>${customer.orders} orders · ${money(customer.total_paise)}</p><small>${escapeHtml(customer.city || '')}${customer.pin ? ` · PIN ${escapeHtml(customer.pin)}` : ''}</small><button data-customer-back>BACK TO CUSTOMERS</button></article>${history}`;
+  }
+
+  function renderNewsletter() {
+    const host = $('#newsletter-list');
+    if (!host) return;
+    if (newsletterUnavailable) {
+      host.innerHTML = '<div class="empty-state"><h3>Newsletter list unavailable</h3><p>Admin read access for subscribers is not configured yet. Subscriptions are still being collected from the storefront.</p></div>';
+      return;
+    }
+    const query = ($('#subscriber-search')?.value || '').trim().toLowerCase();
+    const list = newsletter.filter(row => String(row.email || '').toLowerCase().includes(query) || String(row.source || '').toLowerCase().includes(query));
+    host.innerHTML = list.map(row => `<article class="support-card"><div><h3>${escapeHtml(row.email)}</h3><p>Subscribed ${escapeHtml(dateText(row.created_at))} · last ${escapeHtml(dateText(row.last_subscribed_at))}</p><small>${Number(row.subscribe_count || 1)} subscribe${Number(row.subscribe_count || 1) === 1 ? '' : 's'} · ${escapeHtml(row.source || 'storefront')}</small></div></article>`).join('') || '<div class="empty-state"><h3>No subscribers found</h3></div>';
+  }
+
   function renderContentFields() {
     const host = $('#content-fields');
     if (!host || host.childElementCount) return;
@@ -466,12 +557,30 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       heroCashback: 'Hero cashback line (leave blank to hide)', heroVoucher: 'Hero voucher text',
       couponCode: 'Checkout coupon code', supportWhatsapp: 'Support WhatsApp number (with country code)',
       supportEmail: 'Support email', faq: 'Frequently asked questions', policies: 'Policies',
+      categoryChips: 'Category chips',
     };
     host.innerHTML = contentFields.map(key => {
       const label = labels[key] || key;
-      if (key === 'faq' || key === 'policies') return `<label>${label}<textarea name="${key}" rows="6">${escapeHtml(formatPairs(settings[key]))}</textarea><small>One "Question | Answer" per line.</small></label>`;
+      if (key === 'faq' || key === 'policies' || key === 'categoryChips') return `<label>${label}<textarea name="${key}" rows="6">${escapeHtml(formatPairs(settings[key]))}</textarea><small>${key === 'categoryChips' ? 'One "Label | Filter" per line.' : 'One "Question | Answer" per line.'}</small></label>`;
       return `<label>${label}<input name="${key}" maxlength="160" value="${escapeHtml(settings[key] || '')}"/></label>`;
     }).join('');
+  }
+
+  function renderSettingsFields() {
+    const host = $('#settings-fields');
+    if (!host) return;
+    const moneyValue = key => (Number(settings[key] || 0) / 100).toFixed(2);
+    const pins = Array.isArray(settings.serviceablePins) ? settings.serviceablePins : String(settings.serviceablePins || '').split(/[\s,]+/).filter(Boolean);
+    host.innerHTML = `
+      <div class="form-two"><label>Shipping rate (₹ per order)<input name="shippingPaise" type="number" min="0" step="1" value="${moneyValue('shippingPaise')}"/></label><label>Free-shipping threshold (₹, 0 = off)<input name="freeShippingThresholdPaise" type="number" min="0" step="1" value="${moneyValue('freeShippingThresholdPaise')}"/></label></div>
+      <label class="check-label"><input name="codEnabled" type="checkbox" ${settings.codEnabled === false ? '' : 'checked'}/> Cash on delivery on</label>
+      <label>COD limit (₹ per order, 0 = no limit)<input name="codLimitPaise" type="number" min="0" step="1" value="${moneyValue('codLimitPaise')}"/></label>
+      <label>Serviceable PIN codes (one per line or comma-separated; blank = no PIN restriction)<textarea name="serviceablePins" rows="4">${escapeHtml(pins.join('\n'))}</textarea></label>
+      <div class="form-two"><label>Support phone<input name="supportPhone" maxlength="80" value="${escapeHtml(settings.supportPhone || '')}"/></label><label>Support email<input name="supportEmail" type="email" maxlength="320" value="${escapeHtml(settings.supportEmail || '')}"/></label></div>
+      <div class="form-two"><label>Support WhatsApp number<input name="supportWhatsapp" maxlength="80" value="${escapeHtml(settings.supportWhatsapp || '')}"/></label><label>Seller legal name<input name="sellerLegalName" maxlength="160" value="${escapeHtml(settings.sellerLegalName || '')}"/></label></div>
+      <label>Seller legal address<textarea name="sellerAddress" rows="3" maxlength="500">${escapeHtml(settings.sellerAddress || '')}</textarea></label>
+      <div class="form-two"><label>GST number<input name="sellerGst" maxlength="80" value="${escapeHtml(settings.sellerGst || '')}"/></label><label>Grievance officer<input name="grievanceOfficer" maxlength="160" value="${escapeHtml(settings.grievanceOfficer || '')}"/></label></div>
+    `;
   }
 
   function renderImageList() {
@@ -582,14 +691,35 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       seo_description: product.seoDescription || '', sku: product.sku || '',
       stock: SIZES.reduce((sum, size) => sum + Number(product.sizes?.[size] || 0), 0),
     };
-    const { error } = await db.from('products').upsert(row, { onConflict: 'id' });
-    if (error) throw error;
     const stocks = Object.fromEntries(SIZES.map(size => [size, Math.max(0, Math.floor(Number(product.sizes?.[size] || 0)))]));
-    const { error: variantError } = await db.rpc('set_product_variants', { p_product_id: row.id, p_stocks: stocks });
-    if (variantError) throw new Error(variantError.message || 'Could not save stock.');
-    await log(db, 'save_product', row.id, { name: row.name, price_paise: pricePaise });
+    const { error } = await db.rpc('admin_save_product', { p_product: row, p_stocks: stocks });
+    if (error) throw new Error(error.message || 'Could not save product.');
     await loadCatalog();
   }
+
+  $('#admin-invite-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget, status = $('#admin-invite-status');
+    const email = form.elements.email.value.trim().toLowerCase();
+    const role = form.elements.role.value;
+    await withButton(form.querySelector('[type="submit"]'), async () => {
+      const db = await authClient();
+      await invokeAdminUsers(db, { action: 'invite', email, role });
+      form.reset();
+      status.textContent = `Invite sent to ${email}.`;
+      await loadCatalog();
+    }, `Invite sent to ${email}.`, status);
+  });
+
+  document.querySelectorAll('#admin-users-list').forEach(host => host.addEventListener('change', async event => {
+    const select = event.target.closest('[data-role-user]');
+    if (!select) return;
+    await withButton(select, async () => {
+      const db = await authClient();
+      await invokeAdminUsers(db, { action: 'update-role', user_id: select.dataset.roleUser, role: select.value });
+      await loadCatalog();
+    }, 'Admin role updated.');
+  }));
 
   document.addEventListener('click', async event => {
     const target = event.target;
@@ -671,6 +801,20 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     }
     const orderDetail = target.closest('[data-order-detail]');
     if (orderDetail) { await showOrderDetail(orderDetail.dataset.orderDetail); return; }
+    const customerDetail = target.closest('[data-customer-detail]');
+    if (customerDetail) { renderCustomerDetail(customerDetail.dataset.customerDetail); return; }
+    if (target.closest('[data-customer-back]')) { renderCustomers(); return; }
+    const removeUser = target.closest('[data-remove-user]');
+    if (removeUser) {
+      const userId = removeUser.dataset.removeUser;
+      if (!confirm('Remove this admin user and revoke access?')) return;
+      await withButton(removeUser, async () => {
+        const db = await authClient();
+        await invokeAdminUsers(db, { action: 'remove', user_id: userId });
+        await loadCatalog();
+      }, 'Admin user removed.');
+      return;
+    }
     const couponEdit = target.closest('[data-edit-coupon]');
     if (couponEdit) {
       const coupon = coupons.find(item => item.code === couponEdit.dataset.editCoupon);
@@ -789,7 +933,23 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     }
   });
 
-  $('#inventory-search')?.addEventListener('input', renderInventory);
+  $('#subscriber-search')?.addEventListener('input', renderNewsletter);
+$('#export-subscribers')?.addEventListener('click', () => {
+  const rows = [['Email', 'Created', 'Last subscribed', 'Subscribe count', 'Source']];
+  newsletter.forEach(row => rows.push([row.email, row.created_at, row.last_subscribed_at, row.subscribe_count, row.source]));
+  downloadCsv('roxr-newsletter.csv', rows);
+});
+$('#customer-search')?.addEventListener('input', renderCustomers);
+$('#export-customers')?.addEventListener('click', () => {
+  const rows = [['Name', 'Email', 'Phone', 'Orders', 'Total spent INR', 'First order', 'Last order', 'PIN', 'City']];
+  customerList().forEach(customer => rows.push([
+    customer.name, customer.email, customer.phone, customer.orders, Number(customer.total_paise || 0) / 100,
+    customer.first_order, customer.last_order, customer.pin, customer.city,
+  ]));
+  downloadCsv('roxr-customers.csv', rows);
+});
+
+$('#inventory-search')?.addEventListener('input', renderInventory);
   $('#inventory-filter')?.addEventListener('change', renderInventory);
   $('#low-stock-threshold')?.addEventListener('change', async event => {
     const input = event.currentTarget;
@@ -893,17 +1053,108 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     }, `Coupon ${code} saved.`, status);
   });
 
+  $('#settings-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!sharedCatalog) { notify('Store data is not connected.', true); return; }
+    const form = event.currentTarget, status = $('#settings-status');
+    const rupees = name => Math.round(Number(form.elements[name].value || 0) * 100);
+    const rawPins = String(form.elements.serviceablePins.value || '').split(/[\s,]+/).map(pin => pin.trim()).filter(Boolean);
+    const invalidPin = rawPins.find(pin => !/^[1-9][0-9]{5}$/.test(pin));
+    if (invalidPin) { status.textContent = `Invalid PIN code: ${invalidPin}. Use six digits.`; return; }
+    const numeric = ['shippingPaise', 'freeShippingThresholdPaise', 'codLimitPaise'].map(rupees);
+    if (numeric.some(value => !Number.isFinite(value) || value < 0)) { status.textContent = 'Enter valid non-negative amounts.'; return; }
+    const patch = {
+      shippingPaise: numeric[0],
+      freeShippingThresholdPaise: numeric[1],
+      codLimitPaise: numeric[2],
+      codEnabled: form.elements.codEnabled.checked,
+      serviceablePins: rawPins,
+      supportPhone: form.elements.supportPhone.value.trim(),
+      supportEmail: form.elements.supportEmail.value.trim(),
+      supportWhatsapp: form.elements.supportWhatsapp.value.trim(),
+      sellerLegalName: form.elements.sellerLegalName.value.trim(),
+      sellerAddress: form.elements.sellerAddress.value.trim(),
+      sellerGst: form.elements.sellerGst.value.trim(),
+      grievanceOfficer: form.elements.grievanceOfficer.value.trim(),
+    };
+    if (patch.supportEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(patch.supportEmail)) { status.textContent = 'Enter a valid support email.'; return; }
+    await withButton(form.querySelector('[type="submit"]'), async () => {
+      const db = await authClient();
+      const { error } = await db.from('store_settings').upsert({ id: 'storefront', data: { ...settings, ...patch } });
+      if (error) throw error;
+      await log(db, 'save_settings', 'storefront');
+      Object.assign(settings, patch);
+      status.textContent = 'Settings saved.';
+    }, 'Settings saved.', status);
+  });
+
+  $('#admin-invite-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget, status = $('#admin-invite-status');
+    if (!canAccess(role, 'admin-users')) { status.textContent = 'Only owners can manage admin users.'; return; }
+    const userId = String(form.elements.user_id.value || '').trim().toLowerCase();
+    const newRole = form.elements.role.value;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(userId)) { status.textContent = 'Enter a valid user UUID.'; return; }
+    await withButton(form.querySelector('[type="submit"]'), async () => {
+      const db = await authClient();
+      const { error } = await db.from('admin_users').insert({ user_id: userId, role: newRole });
+      if (error) throw error;
+      await log(db, 'invite_admin_user', userId);
+      const { data, error: loadError } = await db.from('admin_users').select('user_id,role,created_at');
+      if (loadError) throw loadError;
+      adminUsers = data || [];
+      renderAdminUsers();
+      form.reset();
+      status.textContent = 'Admin user added.';
+    }, 'Admin user added.', status);
+  });
+
+  $('#admin-users-list')?.addEventListener('change', async event => {
+    const select = event.target.closest('[data-role-user]');
+    if (!select) return;
+    if (!canAccess(role, 'admin-users')) { notify('Only owners can manage admin users.', true); renderAdminUsers(); return; }
+    const userId = select.dataset.roleUser, newRole = select.value;
+    await withButton(select, async () => {
+      const db = await authClient();
+      const { data: session } = await db.auth.getUser();
+      if (session.user?.id === userId && newRole !== 'owner') throw new Error('You cannot demote your own account.');
+      const { error } = await db.from('admin_users').update({ role: newRole }).eq('user_id', userId);
+      if (error) throw error;
+      await log(db, 'change_admin_role', userId);
+      adminUsers = adminUsers.map(user => user.user_id === userId ? { ...user, role: newRole } : user);
+      renderAdminUsers();
+    }, 'Admin role updated.');
+  });
+
+  $('#admin-users-list')?.addEventListener('click', async event => {
+    const remove = event.target.closest('[data-remove-user]');
+    if (!remove) return;
+    if (!canAccess(role, 'admin-users')) { notify('Only owners can manage admin users.', true); return; }
+    const userId = remove.dataset.removeUser;
+    if (!confirm(`Remove admin access for ${userId}?`)) return;
+    await withButton(remove, async () => {
+      const db = await authClient();
+      const { data: session } = await db.auth.getUser();
+      if (session.user?.id === userId) throw new Error('You cannot remove your own account.');
+      const { error } = await db.from('admin_users').delete().eq('user_id', userId);
+      if (error) throw error;
+      await log(db, 'remove_admin_user', userId);
+      adminUsers = adminUsers.filter(user => user.user_id !== userId);
+      renderAdminUsers();
+    }, 'Admin user removed.');
+  });
+
   $('#content-form')?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!sharedCatalog) { notify('Store data is not connected.', true); return; }
     const form = event.currentTarget, status = $('#content-saved'), data = {};
     for (const key of contentFields) {
       const raw = form.elements[key]?.value || '';
-      data[key] = key === 'faq' || key === 'policies' ? parsePairs(raw, defaultSettings[key]) : String(raw).trim();
+      data[key] = key === 'faq' || key === 'policies' || key === 'categoryChips' ? parsePairs(raw, defaultSettings[key]) : String(raw).trim();
     }
     await withButton(form.querySelector('[type="submit"]'), async () => {
       const db = await authClient();
-      const { error } = await db.from('store_settings').upsert({ id: 'storefront', data });
+      const { error } = await db.from('store_settings').upsert({ id: 'storefront', data: { ...settings, ...data } });
       if (error) throw error;
       await log(db, 'save_content', 'storefront');
       Object.assign(settings, data);

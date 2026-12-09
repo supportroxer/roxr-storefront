@@ -927,6 +927,14 @@ footer .footer-links button {
   font: inherit;
   cursor: pointer;
 }
+.footer-legal {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  color: var(--roxr-muted, currentColor);
+  font-size: var(--roxr-text-xs, 0.75rem);
+  margin-top: 1rem;
+}
 .product-heart {
   width: 44px;
   height: 44px;

@@ -51,7 +51,7 @@
   </section>
 
   <section class="admin-page" id="page-customers">
-    <div class="section-toolbar"><div><p class="eyebrow">CUSTOMERS</p><h2>Customers</h2><p>Search by name, email or phone. Private details stay inside the admin.</p></div></div>
+    <div class="section-toolbar"><div><p class="eyebrow">CUSTOMERS</p><h2>Customers</h2><p>Search by name, email or phone. Private details stay inside the admin.</p></div><button class="secondary-button" id="export-customers" type="button">EXPORT CSV ↓</button></div>
     <div class="filter-bar"><input id="customer-search" type="search" placeholder="Search customers…" aria-label="Search customers"/></div>
     <div id="customers-list" class="support-list"></div>
   </section>
@@ -97,8 +97,8 @@
   </section>
 
   <section class="admin-page" id="page-admin-users">
-    <div class="section-toolbar"><div><p class="eyebrow">ACCESS</p><h2>Admin users</h2><p>Invite admins by auth user ID and set their role.</p></div></div>
-    <form class="panel content-form" id="admin-invite-form"><div class="form-two"><label>Auth user ID<input name="user_id" required placeholder="UUID from Supabase Auth"/></label><label>Role<select name="role"><option>support</option><option>manager</option><option>owner</option></select></label></div><div class="form-actions"><button class="primary-button" type="submit">SAVE ADMIN</button><span id="admin-invite-status" role="status"></span></div></form>
+    <div class="section-toolbar"><div><p class="eyebrow">ACCESS</p><h2>Admin users</h2><p>Invite admins by email and set their role.</p></div></div>
+    <form class="panel content-form" id="admin-invite-form"><div class="form-two"><label>Email<input name="email" type="email" required placeholder="owner@yourstore.com"/></label><label>Role<select name="role"><option value="support">support</option><option value="manager">manager</option><option value="owner">owner</option></select></label></div><div class="form-actions"><button class="primary-button" type="submit">INVITE ADMIN</button><span id="admin-invite-status" role="status"></span></div></form>
     <div id="admin-users-list" class="support-list"></div>
   </section>
 

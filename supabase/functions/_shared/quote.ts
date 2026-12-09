@@ -70,9 +70,16 @@ export async function buildQuote(db: any, rawItems: unknown, couponCode = '') {
     appliedCoupon = requested;
   }
 
-  const shippingInput = Number(Deno.env.get('SHIPPING_PAISE') || 0);
+  const { data: storedSettings, error: settingsError } = await db.from('store_settings').select('data').eq('id', 'storefront').maybeSingle();
+  if (settingsError) throw settingsError;
+  const settings = storedSettings?.data || {};
+  const envShipping = Number(Deno.env.get('SHIPPING_PAISE') || 0);
+  const configuredShipping = Number(settings.shippingPaise ?? envShipping ?? 0);
+  const shippingBase = Number.isFinite(configuredShipping) ? Math.max(0, Math.round(configuredShipping)) : 0;
+  const freeShippingThreshold = Number(settings.freeShippingThresholdPaise || 0);
+  const discountedSubtotal = Math.max(0, subtotalPaise - discountPaise);
+  const shippingPaise = Number.isFinite(freeShippingThreshold) && freeShippingThreshold > 0 && discountedSubtotal >= freeShippingThreshold ? 0 : shippingBase;
   const taxInput = Number(Deno.env.get('TAX_RATE_BASIS_POINTS') || 0);
-  const shippingPaise = Number.isFinite(shippingInput) ? Math.max(0, Math.round(shippingInput)) : 0;
   const taxBasisPoints = Number.isFinite(taxInput) ? Math.max(0, Math.round(taxInput)) : 0;
   const taxPaise = Math.round(subtotalPaise * taxBasisPoints / 10000);
   const totalPaise = subtotalPaise - discountPaise + shippingPaise + taxPaise;

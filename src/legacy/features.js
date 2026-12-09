@@ -72,14 +72,14 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     return null;
   };
   const startPage={
-    track:()=>open('TRACK YOUR ORDER',`<p class="service-lede">Enter your ROXR order number and the phone used at checkout. Sign in to see tracking events.</p><form data-service-form="track">${field('ORDER NUMBER','order','text','e.g. ROXR-A1B2C3D4','pattern="ROXR-[A-Za-z0-9]{8}"')}${field('PHONE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}"')}<button class="button button-dark service-submit">CHECK ORDER STATUS ↗</button></form><div id="service-result" aria-live="polite"></div>`),
-    returns:()=>open('RETURNS & EXCHANGES',`<p class="service-lede">Start a size exchange or return request. Sign in to send your request to ROXR.</p><form data-service-form="returns">${field('ORDER NUMBER','order','text','e.g. ROXR-A1B2C3D4','pattern="ROXR-[A-Za-z0-9]{8}"')}${field('PHONE NUMBER','phone','tel','Phone used for the order','pattern="[6-9][0-9]{9}"')}<label class="service-field">WHAT DO YOU NEED?<select name="reason"><option>Change size</option><option>Return an item</option><option>Damaged or incorrect item</option></select></label><label class="service-field">NOTES<textarea name="notes" rows="3" placeholder="Tell us which item and size you need"></textarea></label><button class="button button-dark service-submit">SEND REQUEST ↗</button></form><p class="service-footnote">${esc(parsePairs(storeSettings().policies,defaultSettings.policies).find(pair=>/return/i.test(pair.q))?.a||'Include the item and size you need so the team can help.')}</p><div id="service-result" aria-live="polite"></div>`),
+    track:()=>open('TRACK YOUR ORDER',`<p class="service-lede">Enter your ROXR order number and the phone used at checkout. Sign in to see tracking events.</p><form data-service-form="track">${field('ORDER NUMBER','order','text','e.g. ROXR-A1B2C3D4','pattern="ROXR-[A-Za-z0-9]{8}"')}${field('PHONE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}"')}<button type="submit" class="button button-dark service-submit">CHECK ORDER STATUS ↗</button></form><div id="service-result" aria-live="polite"></div>`),
+    returns:()=>open('RETURNS & EXCHANGES',`<p class="service-lede">Start a size exchange or return request. Sign in to send your request to ROXR.</p><form data-service-form="returns">${field('ORDER NUMBER','order','text','e.g. ROXR-A1B2C3D4','pattern="ROXR-[A-Za-z0-9]{8}"')}${field('PHONE NUMBER','phone','tel','Phone used for the order','pattern="[6-9][0-9]{9}"')}<label class="service-field">WHAT DO YOU NEED?<select name="reason"><option>Change size</option><option>Return an item</option><option>Damaged or incorrect item</option></select></label><label class="service-field">NOTES<textarea name="notes" rows="3" placeholder="Tell us which item and size you need"></textarea></label><button type="submit" class="button button-dark service-submit">SEND REQUEST ↗</button></form><p class="service-footnote">${esc(parsePairs(storeSettings().policies,defaultSettings.policies).find(pair=>/return/i.test(pair.q))?.a||'Include the item and size you need so the team can help.')}</p><div id="service-result" aria-live="polite"></div>`),
     size:()=>open('FIND YOUR PERFECT FIT',`<p class="service-lede">Use ROXR Fit Studio for an on-device estimate, then compare the garment's actual measurements before ordering.</p><button class="button button-dark" data-open-fit>OPEN SIZE CALCULATOR ↗</button><h3 class="service-subhead">HOW TO MEASURE</h3><div class="measurement-steps"><span>01 · CHEST</span><span>02 · SHOULDER</span><span>03 · LENGTH</span><span>04 · SLEEVE</span></div><div class="notice-box">Use a flexible tape measure, keep it level and record centimetres. Regular and oversized fits can feel different even at the same label size.</div><p>Between sizes? Choose based on the fit you want: relaxed or closer to body. Check the product fit notes before ordering.</p>`),
     faq:()=>open('QUICK ANSWERS',`<p class="service-lede">Answers about orders, sizing, payment and coupons.</p>${pairsHtml(storeSettings().faq,defaultSettings.faq)}`),
     policies:()=>open('POLICIES',`<p class="service-lede">How ROXR handles delivery, returns, refunds, privacy and orders.</p>${pairsHtml(storeSettings().policies,defaultSettings.policies)}`),
     contact:()=>{
       const settings=storeSettings(),wa=whatsappUrl();
-      open('CONTACT ROXR',`<p class="service-lede">Need help with a fit, order or exchange? Send ROXR a message and we will reply to your email.</p><div class="contact-options">${wa?`<button class="service-action" data-contact="whatsapp">WHATSAPP THE TEAM ↗</button>`:''}${settings.supportEmail?`<a class="service-action" href="mailto:${esc(settings.supportEmail)}">EMAIL SUPPORT ↗</a>`:''}</div><form data-service-form="contact">${field('YOUR NAME','name','text','Full name')}${field('EMAIL','email','email','you@example.com')}${field('PHONE (OPTIONAL)','phone','tel','10-digit mobile number','',false)}<label class="service-field">MESSAGE<textarea name="message" rows="4" placeholder="Tell us how we can help" required></textarea></label><button class="button button-dark service-submit">SEND MESSAGE ↗</button></form><div id="service-result" aria-live="polite"></div>`);
+      open('CONTACT ROXR',`<p class="service-lede">Need help with a fit, order or exchange? Send ROXR a message and we will reply to your email.</p><div class="contact-options">${wa?`<button type="button" class="service-action" data-contact="whatsapp">WHATSAPP THE TEAM ↗</button>`:''}${settings.supportEmail?`<a class="service-action" href="mailto:${esc(settings.supportEmail)}">EMAIL SUPPORT ↗</a>`:''}${settings.supportPhone?`<a class="service-action" href="tel:${esc(String(settings.supportPhone).replace(/[^\d+]/g,''))}">CALL SUPPORT · ${esc(settings.supportPhone)}</a>`:''}</div><form data-service-form="contact">${field('YOUR NAME','name','text','Full name')}${field('EMAIL','email','email','you@example.com')}${field('PHONE (OPTIONAL)','phone','tel','10-digit mobile number','',false)}<label class="service-field">MESSAGE<textarea name="message" rows="4" placeholder="Tell us how we can help" required></textarea></label><button type="submit" class="button button-dark service-submit">SEND MESSAGE ↗</button></form><div id="service-result" aria-live="polite"></div>`);
     },
     about:()=>open('ABOUT ROXR',`<div class="about-panel"><p class="eyebrow">WEAR WHO YOU ARE.</p><h3>OWN YOUR CHAOS.</h3><p>ROXR is for people who move differently, think differently and choose their own way. Clothing should bring comfort, confidence and room to express yourself.</p><p>From fabric choices to confident fits, every piece is imagined for everyday movement—without following someone else's rules.</p><strong>BE COMFORTABLE. BE CONFIDENT. BE ROXR.</strong></div>`),
     account:async()=>{
@@ -97,7 +97,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         }
       } catch (error) { open('YOUR ROXR ACCOUNT', `<p class="service-lede">${esc(error.message || 'Account service is unavailable.')}</p>`); }
     },
-    password:()=>open('SET A NEW PASSWORD',`<p class="service-lede">Choose a new password for your ROXR account.</p><form data-password-form><label class="service-field">NEW PASSWORD<input name="password" type="password" autocomplete="new-password" minlength="6" required></label><button class="button button-dark service-submit">SAVE PASSWORD ↗</button></form><p id="password-result" role="status" aria-live="polite"></p>`),
+    password:()=>open('SET A NEW PASSWORD',`<p class="service-lede">Choose a new password for your ROXR account.</p><form data-password-form><label class="service-field">NEW PASSWORD<input name="password" type="password" autocomplete="new-password" minlength="6" required></label><button type="submit" class="button button-dark service-submit">SAVE PASSWORD ↗</button></form><p id="password-result" role="status" aria-live="polite"></p>`),
     checkout:async()=>{
       const items=window.ROXRStore?.getCart?.()||[];
       if(!items.length){open('SECURE CHECKOUT','<p class="service-lede">Your bag is empty. Add a ROXR piece before checking out.</p><button class="service-action" data-feature="shop">BROWSE THE COLLECTION ↗</button>');return}
@@ -106,7 +106,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         const client=await authClient();
         const {data}=await client.auth.getUser();
         if(!data.user){open('SECURE CHECKOUT','<p class="service-lede">Sign in to place your order. Your bag is saved while you sign in.</p><button class="service-action" data-feature="account">SIGN IN ↗</button>');return}
-        open('SECURE CHECKOUT',`<p class="service-lede">${items.length} item${items.length===1?'':'s'} in your bag. The final total, shipping and taxes are calculated securely before payment.</p><form data-service-form="checkout"><h3 class="service-subhead">01 · CONTACT</h3>${field('MOBILE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel"')}${field('EMAIL','email','email','you@example.com','autocomplete="email"')}<h3 class="service-subhead">02 · DELIVERY ADDRESS</h3>${field('FULL NAME','name','text','Name for delivery','autocomplete="name"')}${field('PIN CODE','pin','text','6-digit PIN code','pattern="[1-9][0-9]{5}" maxlength="6" inputmode="numeric" autocomplete="postal-code"')}${field('HOUSE / STREET','address','text','House number and street','autocomplete="street-address"')}${field('AREA, CITY & STATE','city','text','Area, city and state','autocomplete="address-level2"')}<h3 class="service-subhead">03 · PAYMENT</h3><label class="pay-choice"><input type="radio" name="payment" value="razorpay" checked> UPI / card / wallet (Razorpay)</label><label class="pay-choice"><input type="radio" name="payment" value="cod"> Cash on delivery</label>${field('COUPON CODE (OPTIONAL)','coupon','text',storeSettings().couponCode||'ROXR25','',false)}<div class="notice-box">Shipping, coupon discounts, taxes and the final payable total are calculated on the server. The confirmed amount is shown before payment.</div><button type="submit" class="button button-dark service-submit">PLACE ORDER ↗</button></form><p id="service-result" role="status" aria-live="polite"></p>`);
+        open('SECURE CHECKOUT',`<p class="service-lede">${items.length} item${items.length===1?'':'s'} in your bag. The final total, shipping and taxes are calculated securely before payment.</p><form data-service-form="checkout"><h3 class="service-subhead">01 · CONTACT</h3>${field('MOBILE NUMBER','phone','tel','10-digit mobile number','pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel"')}${field('EMAIL','email','email','you@example.com','autocomplete="email"')}<h3 class="service-subhead">02 · DELIVERY ADDRESS</h3>${field('FULL NAME','name','text','Name for delivery','autocomplete="name"')}${field('PIN CODE','pin','text','6-digit PIN code','pattern="[1-9][0-9]{5}" maxlength="6" inputmode="numeric" autocomplete="postal-code"')}${field('HOUSE / STREET','address','text','House number and street','autocomplete="street-address"')}${field('AREA, CITY & STATE','city','text','Area, city and state','autocomplete="address-level2"')}<h3 class="service-subhead">03 · PAYMENT</h3><label class="pay-choice"><input type="radio" name="payment" value="razorpay" checked> UPI / card / wallet (Razorpay)</label>${storeSettings().codEnabled===false?'':'<label class="pay-choice"><input type="radio" name="payment" value="cod"> Cash on delivery</label>'}${field('COUPON CODE (OPTIONAL)','coupon','text',storeSettings().couponCode||'ROXR25','',false)}<div class="notice-box">Shipping, coupon discounts, taxes and the final payable total are calculated on the server. The confirmed amount is shown before payment.</div><button type="submit" class="button button-dark service-submit">PLACE ORDER ↗</button></form><p id="service-result" role="status" aria-live="polite"></p>`);
       }catch(error){open('SECURE CHECKOUT',`<p class="service-lede">${esc(error.message||'Checkout is unavailable.')}</p>`)}
     }
   };
@@ -224,14 +224,14 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     }
     const passwordForm=e.target.closest('[data-password-form]');
     if(passwordForm){
-      e.preventDefault();const result=content.querySelector('#password-result'),button=passwordForm.querySelector('button');button.disabled=true;result.textContent='Saving…';
+      e.preventDefault();const result=content.querySelector('#password-result'),button=passwordForm.querySelector('button[type="submit"],.service-submit'),label=button?button.textContent:'';if(button){button.disabled=true;button.textContent='Saving…'}result.textContent='Saving…';
       try{const client=await authClient();const {error}=await client.auth.updateUser({password:passwordForm.elements.password.value});if(error)throw error;result.textContent='Password updated.';passwordForm.reset();await startPage.account()}
-      catch(error){result.textContent=error.message||'Could not update your password.'}finally{button.disabled=false}
+      catch(error){result.textContent=error.message||'Could not update your password.'}finally{if(button){button.disabled=false;button.textContent=label}}
       return;
     }
-    const form=e.target.closest('[data-service-form]'); if(!form)return;e.preventDefault();const data=Object.fromEntries(new FormData(form));const result=content.querySelector('#service-result');
+    const form=e.target.closest('[data-service-form]'); if(!form)return;e.preventDefault();if(form.dataset.submitting)return;form.dataset.submitting='1';const data=Object.fromEntries(new FormData(form));const result=content.querySelector('#service-result');
     if(form.dataset.serviceForm==='track'){
-      const button=form.querySelector('button');button.disabled=true;result.textContent='Looking up your order…';
+      const button=form.querySelector('button[type="submit"],.service-submit');if(button)button.disabled=true;result.textContent='Looking up your order…';
       try{
         const client=await authClient();const {data:session}=await client.auth.getUser();
         if(!session.user)throw new Error('Sign in to your ROXR account to track an order.');
@@ -244,11 +244,11 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         result.innerHTML=`<div class="notice-box"><b>${esc(order.reference)}</b><br>${esc(order.status)} · Payment ${esc(order.payment_status)} · ₹${(Number(order.total_paise)/100).toLocaleString('en-IN')}</div>${order.awb?`<div class="notice-box">AWB ${esc(order.awb)}${order.tracking_url?` · <a href="${esc(safeUrl(order.tracking_url))}" target="_blank" rel="noopener">TRACK PARCEL ↗</a>`:''}</div>`:''}<h3 class="service-subhead">ORDER UPDATES</h3>${timeline||'<p>No updates yet.</p>'}`;
         form.reset();
       }catch(error){result.innerHTML=`<div class="notice-box">${esc(error.message||'Could not look up this order.')}</div>`}
-      finally{button.disabled=false}
+      finally{if(button)button.disabled=false;delete form.dataset.submitting}
       return;
     }
     if(form.dataset.serviceForm==='returns'||form.dataset.serviceForm==='contact'){
-      const button=form.querySelector('button[type="submit"]'),label=button.textContent;
+      const button=form.querySelector('button[type="submit"],.service-submit');if(!button){result.textContent='This form could not be opened. Please refresh and try again.';delete form.dataset.submitting;return}const label=button.textContent;
       button.disabled=true;button.textContent='SENDING…';result.textContent='Sending your message…';
       try{
         const db=await authClient();const {data:session}=await db.auth.getUser();
@@ -266,12 +266,13 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         }
         form.reset();
       }catch(error){result.textContent=error.message||'Could not send your message. Please try again.'}
-      finally{button.disabled=false;button.textContent=label}
+      finally{if(button){button.disabled=false;button.textContent=label}delete form.dataset.submitting}
       return;
     }
     if(form.dataset.serviceForm==='checkout'){
-      const button=form.querySelector('button[type="submit"],.service-submit');if(!button)throw new Error('Checkout could not be opened. Refresh and try again.');button.disabled=true;button.textContent='PLACING ORDER…';result.textContent='Creating your order securely…';
+      const button=form.querySelector('button[type="submit"],.service-submit');
       try{
+        if(!button)throw new Error('Checkout could not be opened. Refresh and try again.');button.disabled=true;button.textContent='PLACING ORDER…';result.textContent='Creating your order securely…';
         const client=await authClient();const {data:session}=await client.auth.getUser();if(!session.user)throw new Error('Sign in before placing an order.');
         const items=window.ROXRStore?.getCart?.()||[];if(!items.length)throw new Error('Your bag is empty.');
         form.dataset.idempotencyKey ||= globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,char=>{const random=Math.floor(Math.random()*16);return (char==='x'?random:(random&3)|8).toString(16)});
@@ -297,7 +298,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         if(confirmed){showConfirmation({...order,...confirmed,total_paise:order.total_paise,discount_paise:order.discount_paise,coupon_code:order.coupon_code},'Razorpay');form.reset()}
         else result.innerHTML=`<div class="notice-box">Payment received for ${esc(order.reference)}. Confirmation may take a few minutes; check My Account shortly.</div>`;
       }catch(error){result.innerHTML=`<div class="notice-box">${esc(error.message||'Could not place the order.')}</div>`}
-      finally{button.disabled=false;button.textContent='PLACE ORDER ↗'}
+      finally{if(button){button.disabled=false;button.textContent='PLACE ORDER ↗'}delete form.dataset.submitting}
       return;
     }
   });

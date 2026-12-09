@@ -206,12 +206,19 @@ function applyStoreSettings(s={}){
   setPromo('#roxr-hero-offer',settings.heroOffer);
   setPromo('#roxr-hero-cashback',settings.heroCashback);
   setText('#roxr-hero-voucher-text',settings.heroVoucher);
+  setText('#seller-legal-name',settings.sellerLegalName);
+  setText('#seller-legal-address',settings.sellerAddress);
+  setText('#seller-legal-gst',settings.sellerGst?`GST: ${settings.sellerGst}`:'');
+  setText('#seller-grievance-officer',settings.grievanceOfficer?`Grievance officer: ${settings.grievanceOfficer}`:'');
+  const sellerLegal=document.querySelector('#seller-legal');if(sellerLegal)sellerLegal.hidden=!settings.sellerLegalName&&!settings.sellerAddress&&!settings.sellerGst&&!settings.grievanceOfficer;
   setText('#roxr-hero-code',settings.couponCode?String(settings.couponCode).toUpperCase():'');
   const offerPill=document.querySelector('#roxr-hero-code-pill');
   if(offerPill)offerPill.hidden=!settings.heroOffer||!settings.couponCode;
   if(settings.shipping){const el=document.querySelector('#roxr-announce-shipping-text');if(el)el.textContent=settings.shipping}
   if(settings.returns){const el=document.querySelector('#roxr-announce-returns-text');if(el)el.textContent=settings.returns}
   if(settings.cod){const el=document.querySelector('#roxr-announce-cod-text');if(el)el.textContent=settings.cod}
+  // Category chips are settings-driven but rendered by the React chip row.
+  document.dispatchEvent(new CustomEvent('roxr:category-chips'));
 }
 function renderProducts(){
   const isCollection=currentFilter==='Men'||currentFilter==='Women';
