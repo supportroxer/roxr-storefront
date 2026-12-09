@@ -11,8 +11,17 @@ export default function AdminPage() {
       await import('../legacy/admin.js');
       if (active) await import('../legacy/admin-auth.js');
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
-  return <><AdminLogin /><AdminWorkspace /><AdminProductDialog /><AdminToast /></>;
+  return (
+    <>
+      <AdminLogin />
+      <AdminWorkspace />
+      <AdminProductDialog />
+      <AdminToast />
+    </>
+  );
 }

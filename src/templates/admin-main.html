@@ -1,29 +1,123 @@
 <main class="admin-main">
-      <header class="admin-topbar"><div><p class="eyebrow">ROXR · STORE CONTROL</p><h1 id="page-title">Overview</h1></div><div class="top-actions"><span class="preview-pill">LOCAL DEMO · NOT LIVE</span><a class="store-link" href="index.html">View storefront ↗</a><button class="secondary-button logout-button" id="admin-logout" type="button">LOG OUT</button></div></header>
-      <div class="demo-warning"><b>Store status</b><span>Connecting to the shared catalog. Orders, support and homepage content are previews and are not connected.</span></div>
-      <section class="admin-page active" id="page-overview">
-        <div class="welcome-row"><div><p class="eyebrow">YOUR STORE, AT A GLANCE</p><h2>Make it <em>ROXR.</em></h2><p>Manage your catalog, stock and storefront content.</p></div><button class="primary-button" data-goto="products">＋ ADD A PRODUCT</button></div>
-        <div class="stat-grid"><article class="stat-card"><span>LIVE CATALOG ITEMS</span><strong id="stat-products">0</strong><small>Published products</small></article><article class="stat-card"><span>LOW STOCK</span><strong id="stat-low">0</strong><small>Products with 5 or fewer pieces</small></article><article class="stat-card"><span>ORDERS</span><strong>—</strong><small>Connect an ecommerce backend</small></article><article class="stat-card"><span>SUPPORT REQUESTS</span><strong id="stat-support">0</strong><small>Open requests</small></article></div>
-        <div class="overview-grid"><article class="panel"><div class="panel-head"><div><p class="eyebrow">CATALOG</p><h3>Products needing attention</h3></div><button class="text-button" data-goto="products">MANAGE CATALOG ↗</button></div><div id="low-stock-list" class="compact-list"></div></article><article class="panel dark-panel"><p class="eyebrow">NEXT STEPS</p><h3>Connect the real shop.</h3><p>Use Shopify or another commerce backend for secure admin login, shared product and inventory data, order management, payments and customer records.</p><div class="connect-list"><span>01</span> Connect store and inventory <span>02</span> Set up payments and shipping <span>03</span> Add admin accounts</div><small>The current panel is a local UI prototype.</small></article></div>
-      </section>
-      <section class="admin-page" id="page-products">
-        <div class="section-toolbar"><div><p class="eyebrow">PRODUCT CATALOG</p><h2>Products & stock</h2><p>Manage products shown on the storefront.</p></div><div class="toolbar-actions"><button class="secondary-button" id="export-products">EXPORT CSV ↓</button><button class="primary-button" id="add-product">＋ ADD PRODUCT</button></div></div>
-        <div class="filter-bar"><input id="product-search" type="search" placeholder="Search products…"/><select id="stock-filter"><option value="all">All products</option><option value="low">Low stock</option><option value="hidden">Unpublished</option></select></div>
-        <div class="table-panel"><table><thead><tr><th>PRODUCT</th><th>PRICE</th><th>STOCK</th><th>STATUS</th><th></th></tr></thead><tbody id="products-table"></tbody></table><div class="mobile-products" id="mobile-products"></div></div>
-        <p class="page-footnote">Inventory edits in this demo do not reserve stock or process sales. A live checkout needs server-side stock updates.</p>
-      </section>
-      <section class="admin-page" id="page-orders">
-        <div class="section-toolbar"><div><p class="eyebrow">SALES</p><h2>Orders</h2><p>Review orders and update their fulfilment status.</p></div></div>
-        <div id="orders-list" class="support-list"><p>Orders appear after checkout is connected.</p></div>
-      </section>
-      <section class="admin-page" id="page-content">
-        <div class="section-toolbar"><div><p class="eyebrow">BRAND EXPERIENCE</p><h2>Storefront content</h2><p>Edit the main copy shown on the ROXR homepage.</p></div></div>
-        <form class="panel content-form" id="content-form"><label>Hero heading, first line<input name="heroTop" maxlength="50" placeholder="OWN YOUR"/></label><label>Hero heading, second line<input name="heroEm" maxlength="50" placeholder="CHAOS."/></label><label>Hero subtitle<input name="heroSub" maxlength="120" placeholder="Built for those who don’t follow the crowd."/></label><label>Announcement bar<input name="announcement" maxlength="100" placeholder="NEW DROP · FIND YOUR FIT"/></label><label>Promo / collection note<input name="dropNote" maxlength="120" placeholder="Fresh styles. Same attitude."/></label><div class="form-actions"><button class="primary-button" type="submit">SAVE CHANGES</button><span id="content-saved" role="status"></span></div><p class="page-footnote">Product claims, return terms, shipping promises and customer reviews must be verified before publication.</p></form>
-        <article class="panel integration-card"><p class="eyebrow">CUSTOMER CARE</p><h3>Support integrations</h3><p>WhatsApp automation, live order tracking, returns and abandoned-cart recovery need a verified business number, customer opt-in and service provider. They are not activated by saving this page.</p></article>
-      </section>
-      <section class="admin-page" id="page-support">
-        <div class="section-toolbar"><div><p class="eyebrow">CUSTOMER CARE</p><h2>Support requests</h2><p>Review customer requests.</p></div></div>
-        <div class="support-list" id="support-list"></div>
-      </section>
-      <footer class="admin-footer">ROXR STORE ADMIN <span>© 2026 ROXR</span></footer>
-    </main>
+  <header class="admin-topbar">
+    <div class="topbar-title">
+      <button class="admin-menu-toggle" id="admin-menu-toggle" type="button" aria-label="Open admin menu" aria-controls="admin-sidebar" aria-expanded="false">☰</button>
+      <div><p class="eyebrow">ROXR · STORE CONTROL</p><h1 id="page-title">Dashboard</h1></div>
+    </div>
+    <div class="top-actions"><span class="preview-pill" id="admin-role">SUPABASE · LIVE DATA</span><a class="store-link" href="index.html">View storefront ↗</a><button class="secondary-button logout-button" id="admin-logout" type="button">LOG OUT</button></div>
+  </header>
+
+  <section class="admin-page active" id="page-dashboard">
+    <div class="welcome-row"><div><p class="eyebrow">YOUR STORE, AT A GLANCE</p><h2>Make it <em>ROXR.</em></h2><p>Numbers come from database functions, not downloaded row dumps.</p></div><div class="range-switch" role="group" aria-label="Dashboard range"><button class="secondary-button active" data-range="today" type="button">TODAY</button><button class="secondary-button" data-range="7days" type="button">7 DAYS</button><button class="secondary-button" data-range="30days" type="button">30 DAYS</button></div></div>
+    <div class="stat-grid">
+      <article class="stat-card"><span>ORDERS</span><strong id="stat-range-orders">0</strong><small id="stat-range-orders-label">Today</small></article>
+      <article class="stat-card"><span>REVENUE</span><strong id="stat-range-revenue">₹0</strong><small>Paid and captured</small></article>
+      <article class="stat-card"><span>AVERAGE ORDER</span><strong id="stat-range-aov">₹0</strong><small>Revenue per order</small></article>
+      <article class="stat-card"><span>PENDING ORDERS</span><strong id="stat-range-pending">0</strong><small>Needs fulfilment</small></article>
+      <article class="stat-card"><span>LOW STOCK</span><strong id="stat-low">0</strong><small>At or below threshold</small></article>
+      <article class="stat-card"><span>OPEN SUPPORT</span><strong id="stat-support">0</strong><small>Requests and messages</small></article>
+    </div>
+    <div class="overview-grid">
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">TRENDS</p><h3>Orders over time</h3></div></div><div id="dashboard-chart" class="chart"></div></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">CATALOG</p><h3>Top products</h3></div><button class="text-button" data-goto="products">MANAGE CATALOG ↗</button></div><div id="top-products" class="compact-list"></div></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">CATALOG</p><h3>Products needing attention</h3></div><button class="text-button" data-goto="inventory">OPEN INVENTORY ↗</button></div><div id="low-stock-list" class="compact-list"></div></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">STORAGE</p><h3>Recent activity</h3></div><button class="text-button" data-goto="audit">FULL LOG ↗</button></div><div id="audit-recent" class="compact-list"></div></article>
+    </div>
+    <div class="legacy-stats" hidden><span id="stat-products">0</span><span id="stat-orders">0</span><span id="stat-revenue">₹0</span><span id="stat-contacts">0</span></div>
+  </section>
+
+  <section class="admin-page" id="page-products">
+    <div class="section-toolbar"><div><p class="eyebrow">PRODUCT CATALOG</p><h2>Products</h2><p>Create, edit, duplicate and bulk-manage the storefront catalog.</p></div><div class="toolbar-actions"><button class="secondary-button" id="import-products" type="button">IMPORT CSV ↑</button><input id="import-products-file" type="file" accept=".csv,text/csv" hidden/><button class="secondary-button" id="export-products" type="button">EXPORT CSV ↓</button><button class="primary-button" id="add-product" type="button">＋ ADD PRODUCT</button></div></div>
+    <div class="filter-bar"><input id="product-search" type="search" placeholder="Search products…" aria-label="Search products"/><input id="product-category" type="search" placeholder="Category" aria-label="Filter by category"/><select id="product-gender" aria-label="Filter by gender"><option value="all">All genders</option><option>Men</option><option>Women</option><option>Unisex</option></select><select id="product-published" aria-label="Filter by published state"><option value="all">All statuses</option><option value="published">Published</option><option value="hidden">Unpublished</option><option value="archived">Archived</option></select><select id="product-sort" aria-label="Sort products"><option value="updated">Recently updated</option><option value="name">Name A–Z</option><option value="price-low">Price low to high</option><option value="price-high">Price high to low</option></select><button class="secondary-button" id="product-reset" type="button">RESET</button></div>
+    <div class="bulk-bar" id="product-bulk-bar" hidden><span id="product-selected">0 selected</span><button class="secondary-button" data-bulk="publish" type="button">PUBLISH</button><button class="secondary-button" data-bulk="unpublish" type="button">UNPUBLISH</button><button class="secondary-button" data-bulk="archive" type="button">ARCHIVE</button><label>Price change %<input id="bulk-price-percent" type="number" step="0.01" value="0"/></label><button class="secondary-button" data-bulk="price" type="button">APPLY PRICE</button></div>
+    <div class="table-panel"><table><thead><tr><th aria-label="Select"></th><th>PRODUCT</th><th>PRICE</th><th>STOCK</th><th>STATUS</th><th></th></tr></thead><tbody id="products-table"></tbody></table><div class="mobile-products" id="mobile-products"></div></div>
+    <div class="pagination"><button class="secondary-button" id="product-prev" type="button">← PREV</button><span id="product-page-label" role="status">Page 1 of 1</span><button class="secondary-button" id="product-next" type="button">NEXT →</button></div>
+    <p class="page-footnote">Stock is reserved when an order is placed and deducted after payment is captured. Use Inventory for per-size edits.</p>
+  </section>
+
+  <section class="admin-page" id="page-inventory">
+    <div class="section-toolbar"><div><p class="eyebrow">STOCK CONTROL</p><h2>Inventory</h2><p>Inline edits save one size at a time and roll back on failure.</p></div><label class="inline-field">Low-stock threshold<input id="low-stock-threshold" type="number" min="0" step="1" value="5"/></label></div>
+    <div class="filter-bar"><input id="inventory-search" type="search" placeholder="Search product or SKU…" aria-label="Search inventory"/><select id="inventory-filter" aria-label="Filter inventory"><option value="all">All sizes</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
+    <div class="table-panel"><table><thead><tr><th>PRODUCT</th><th>SIZE</th><th>AVAILABLE</th><th>RESERVED</th><th>STATE</th></tr></thead><tbody id="inventory-table"></tbody></table></div>
+    <h3 class="subhead">Out of stock</h3><div id="out-of-stock-list" class="compact-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-orders">
+    <div class="section-toolbar"><div><p class="eyebrow">SALES</p><h2>Orders</h2><p>Review orders, update fulfilment and issue refunds.</p></div><button class="secondary-button" id="export-orders" type="button">EXPORT CSV ↓</button></div>
+    <div class="filter-bar"><input id="order-search" type="search" placeholder="Order ID, phone, email or name…" aria-label="Search orders"/><select id="order-status-filter" aria-label="Filter by order status"><option value="all">All statuses</option><option>pending</option><option>confirmed</option><option>packed</option><option>shipped</option><option>delivered</option><option>cancelled</option><option>returned</option><option>refunded</option></select><select id="order-payment-filter" aria-label="Filter by payment status"><option value="all">All payments</option><option>paid</option><option>pending</option><option>failed</option><option>refunded</option></select><input id="order-from" type="date" aria-label="From date"/><input id="order-to" type="date" aria-label="To date"/><button class="secondary-button" id="order-reset" type="button">RESET</button></div>
+    <div class="orders-layout"><div id="orders-list" class="support-list"><p>Loading orders…</p></div><aside id="order-detail" class="panel" hidden><p class="page-footnote">Choose an order to see its detail.</p></aside></div>
+    <div class="pagination"><button class="secondary-button" id="order-prev" type="button">← PREV</button><span id="order-page-label" role="status">Page 1 of 1</span><button class="secondary-button" id="order-next" type="button">NEXT →</button></div>
+    <div id="print-area" hidden></div>
+  </section>
+
+  <section class="admin-page" id="page-customers">
+    <div class="section-toolbar"><div><p class="eyebrow">CUSTOMERS</p><h2>Customers</h2><p>Search by name, email or phone. Private details stay inside the admin.</p></div><button class="secondary-button" id="export-customers" type="button">EXPORT CSV ↓</button></div>
+    <div class="filter-bar"><input id="customer-search" type="search" placeholder="Search customers…" aria-label="Search customers"/></div>
+    <div id="customers-list" class="support-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-coupons">
+    <div class="section-toolbar"><div><p class="eyebrow">PROMOTIONS</p><h2>Coupons</h2><p>Discounts are validated again when an order is created.</p></div></div>
+    <form class="panel content-form" id="coupon-form">
+      <div class="form-two"><label>Code<input name="code" required maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" placeholder="ROXR25"/></label><label>Type<select name="type"><option value="percent">Percent off</option><option value="flat">Flat ₹ off</option></select></label></div>
+      <div class="form-two"><label>Value (percent or rupees)<input name="value" type="number" min="0" step="1" required/></label><label>Minimum order (₹)<input name="minimum" type="number" min="0" step="1" value="0"/></label></div>
+      <div class="form-two"><label>Maximum uses (blank for unlimited)<input name="maxUses" type="number" min="1" step="1"/></label><label>Expires at (optional)<input name="expiresAt" type="datetime-local"/></label></div>
+      <label class="check-label"><input name="active" type="checkbox" checked/> Active</label>
+      <div class="form-actions"><button class="primary-button" type="submit">SAVE COUPON</button><span id="coupon-status" role="status"></span></div>
+    </form>
+    <div id="coupons-list" class="support-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-content">
+    <div class="section-toolbar"><div><p class="eyebrow">BRAND EXPERIENCE</p><h2>Content</h2><p>Edit the copy and customer care details shown across the store.</p></div></div>
+    <form class="panel content-form" id="content-form"><div id="content-fields"></div><div class="form-actions"><button class="primary-button" type="submit">SAVE CHANGES</button><span id="content-saved" role="status"></span></div></form>
+  </section>
+
+  <section class="admin-page" id="page-settings">
+    <div class="section-toolbar"><div><p class="eyebrow">STORE RULES</p><h2>Settings</h2><p>Shipping, COD, serviceable PIN codes and legal details.</p></div></div>
+    <form class="panel content-form" id="settings-form"><div id="settings-fields"></div><div class="form-actions"><button class="primary-button" type="submit">SAVE SETTINGS</button><span id="settings-status" role="status"></span></div></form>
+  </section>
+
+  <section class="admin-page" id="page-support">
+    <div class="section-toolbar"><div><p class="eyebrow">CUSTOMER CARE</p><h2>Support inbox</h2><p>Returns, exchanges and messages with status, notes and assignee.</p></div></div>
+    <div class="filter-bar"><select id="support-status-filter" aria-label="Filter support requests"><option value="all">All statuses</option><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
+    <div class="support-list" id="support-list"></div>
+    <h3 class="subhead">Contact messages</h3><div class="support-list" id="contact-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-inbox">
+    <div class="section-toolbar"><div><p class="eyebrow">MESSAGES</p><h2>Message inbox</h2><p>Storefront contact messages, with phone and reply links.</p></div></div>
+    <div class="support-list" id="inbox-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-newsletter">
+    <div class="section-toolbar"><div><p class="eyebrow">SUBSCRIBERS</p><h2>Newsletter</h2><p>Search, export and unsubscribe customers.</p></div><button class="secondary-button" id="export-subscribers" type="button">EXPORT CSV ↓</button></div>
+    <div class="filter-bar"><input id="subscriber-search" type="search" placeholder="Search subscribers…" aria-label="Search subscribers"/></div>
+    <div id="newsletter-list" class="support-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-admin-users">
+    <div class="section-toolbar"><div><p class="eyebrow">ACCESS</p><h2>Admin users</h2><p>Invite admins by email and set their role.</p></div></div>
+    <form class="panel content-form" id="admin-invite-form"><div class="form-two"><label>Email<input name="email" type="email" required placeholder="owner@yourstore.com"/></label><label>Role<select name="role"><option value="support">support</option><option value="manager">manager</option><option value="owner">owner</option></select></label></div><div class="form-actions"><button class="primary-button" type="submit">INVITE ADMIN</button><span id="admin-invite-status" role="status"></span></div></form>
+    <div id="admin-users-list" class="support-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-audit">
+    <div class="section-toolbar"><div><p class="eyebrow">ACCOUNTABILITY</p><h2>Audit log</h2><p>Administrative changes and their timestamps. Read-only.</p></div></div>
+    <div class="filter-bar"><input id="audit-search" type="search" placeholder="Search action or target…" aria-label="Search audit log"/></div>
+    <div class="support-list" id="audit-list"></div>
+  </section>
+
+  <section class="admin-page" id="page-security">
+    <div class="section-toolbar"><div><p class="eyebrow">ACCESS CONTROL</p><h2>Security</h2><p>Authenticator app is required. Idle sessions close after 30 minutes.</p></div></div>
+    <div class="panel content-form">
+      <p id="mfa-status" role="status" aria-live="polite">Checking authenticator status…</p>
+      <div id="mfa-enroll" hidden><p>Scan this QR code with an authenticator app, then enter the 6-digit code.</p><div id="mfa-qr"></div><p>Secret: <code id="mfa-secret"></code></p></div>
+      <form id="mfa-verify-form" hidden><label>Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"/></label><div class="form-actions"><button class="primary-button" type="submit">VERIFY &amp; ENABLE</button><span id="mfa-result" role="status"></span></div></form>
+      <div class="form-actions"><button class="secondary-button" id="mfa-enroll-button" type="button">SET UP AUTHENTICATOR</button><button class="secondary-button" id="mfa-unenroll-button" type="button" hidden>REMOVE AUTHENTICATOR</button></div>
+      <p class="page-footnote">Codes are generated by your authenticator app. ROXR cannot recover a lost device; keep the enrollment secret in a secure place.</p>
+    </div>
+  </section>
+
+  <footer class="admin-footer">ROXR STORE ADMIN <span>© 2026 ROXR</span></footer>
+</main>

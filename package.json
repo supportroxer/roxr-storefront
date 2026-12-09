@@ -5,17 +5,33 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/generate-seo.mjs && node scripts/optimize-images.mjs",
+    "images": "node scripts/optimize-images.mjs",
     "build": "vite build --configLoader runner",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write README.md DEPLOYMENT.md src/lib src/pages src/router.jsx src/store.jsx src/App.jsx src/main.jsx scripts eslint.config.js vite.config.js playwright.config.js",
+    "format:check": "prettier --check README.md DEPLOYMENT.md src/lib src/pages src/router.jsx src/store.jsx src/App.jsx src/main.jsx scripts eslint.config.js vite.config.js playwright.config.js",
+    "test": "vitest run tests/unit --configLoader runner",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.1.11",
     "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.11",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,21 +1,24 @@
-import { useRef, useState } from 'react';
-import menHero from '../assets/categories/mens-streetwear-hero-ai.jpg';
-import womenHero from '../assets/categories/women-hero-ai.jpg';
-import menGraphic from '../assets/categories/men-graphic-tee.jpg';
-import menHoodieBlack from '../assets/categories/men-black-hoodie.jpg';
-import menStreetFit from '../assets/categories/men-street-fit.jpg';
-import menCoreTee from '../assets/categories/men-core-tee.jpg';
-import menUrbanTee from '../assets/categories/men-urban-tee.jpg';
-import menHoodieGreen from '../assets/categories/men-green-hoodie.jpg';
-import menPolo from '../assets/categories/men-polo.jpg';
-import menHoodie from '../assets/categories/men-hoodie.jpg';
-import womenYellowTie from '../assets/categories/women-yellow-tie.jpg';
-import womenRuffle from '../assets/categories/women-ruffle-blouse.jpg';
-import womenCheckVest from '../assets/categories/women-check-vest.jpg';
-import womenPolka from '../assets/categories/women-polka-halter.jpg';
-import womenClassicTee from '../assets/categories/women-classic-tee.jpg';
-import womenCropTop from '../assets/categories/women-crop-top.jpg';
-import womenOversized from '../assets/categories/women-oversized-tee.jpg';
+import { useEffect, useRef, useState } from 'react';
+import Picture from './Picture.jsx';
+
+// Keys resolve through the shared image helper to local AVIF/WebP/JPEG assets.
+const menHero = 'categories/mens-streetwear-hero-ai';
+const womenHero = 'categories/women-hero-ai';
+const menGraphic = 'categories/men-graphic-tee';
+const menHoodieBlack = 'categories/men-black-hoodie';
+const menStreetFit = 'categories/men-street-fit';
+const menCoreTee = 'categories/men-core-tee';
+const menUrbanTee = 'categories/men-urban-tee';
+const menHoodieGreen = 'categories/men-green-hoodie';
+const menPolo = 'categories/men-polo';
+const menHoodie = 'categories/men-hoodie';
+const womenYellowTie = 'categories/women-yellow-tie';
+const womenRuffle = 'categories/women-ruffle-blouse';
+const womenCheckVest = 'categories/women-check-vest';
+const womenPolka = 'categories/women-polka-halter';
+const womenClassicTee = 'categories/women-classic-tee';
+const womenCropTop = 'categories/women-crop-top';
+const womenOversized = 'categories/women-oversized-tee';
 
 const womenProducts = [
   { title: 'Tie-neck blouse', image: womenYellowTie, alt: 'Pastel yellow blouse with a tie neckline', note: 'A polished everyday layer', price: '₹1,299' },
@@ -39,29 +42,48 @@ const menProducts = [
   { title: 'ROXR green hoodie', image: menHoodie, alt: 'Green ROXR hoodie styled on a model', note: 'Heavyweight · Made to move', price: '₹1,699' },
 ];
 
+function useRailEdges(ref, dependency) {
+  const [edges, setEdges] = useState({ left: true, right: false });
+  useEffect(() => {
+    const rail = ref.current;
+    if (!rail) return undefined;
+    const update = () =>
+      setEdges({ left: rail.scrollLeft <= 1, right: rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1 });
+    update();
+    rail.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      rail.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [ref, dependency]);
+  return edges;
+}
+
 function Collection({ gender, eyebrow, title, image, alt, headline, action, products, className = '' }) {
   const railRef = useRef(null);
+  const edges = useRailEdges(railRef, products.length);
   const scrollRail = (direction) => railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth * 0.82, behavior: 'smooth' });
   return <div className={`shop-category-collection ${className}`}>
     <div className="shop-category-title">
       <div><p className="eyebrow">{eyebrow}</p><h3>{title}</h3></div>
       <span>{products.length} featured pieces</span>
     </div>
-    <a className={`category-hero category-hero-${gender.toLowerCase()}`} href="#best" data-collection-category="All" data-gender={gender} aria-label={action}>
-      <img src={image} alt={alt} loading="lazy" />
+    <a className={`category-hero category-hero-${gender.toLowerCase()}`} href="#best" data-collection-category="All" data-gender={gender}>
+      <Picture name={image} alt={alt} sizes="(max-width: 767px) 100vw, 50vw" width={1280} />
       <span className="category-hero-shade" aria-hidden="true"></span>
       <span className="category-hero-copy"><small>{eyebrow}</small><strong>{headline}</strong><span>{action} <b aria-hidden="true">↗</b></span></span>
     </a>
     <div className="horizontal-rail-wrap">
       <div className="category-tile-grid" ref={railRef} role="region" aria-label={`${title} featured products`} tabIndex={0}>
-        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} key={product.title} aria-label={`${index + 1} of ${products.length}: ${product.title}`}>
-          <span className="category-tile-image"><img src={product.image} alt={product.alt} loading="lazy" /></span>
+        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} key={product.title}>
+          <span className="category-tile-image"><Picture name={product.image} alt={product.alt} sizes="(max-width: 767px) 45vw, 220px" width={480} /></span>
           <span className="category-tile-copy"><strong>{product.title}</strong><small>{product.note}</small><b>{product.price}</b></span>
         </a>)}
       </div>
       <div className="horizontal-rail-controls" aria-label={`${title} carousel controls`}>
-        <button type="button" onClick={() => scrollRail(-1)} aria-label={`Scroll ${title} products left`}>‹</button>
-        <button type="button" onClick={() => scrollRail(1)} aria-label={`Scroll ${title} products right`}>›</button>
+        <button type="button" onClick={() => scrollRail(-1)} disabled={edges.left} aria-label={`Scroll ${title} products left`}>‹</button>
+        <button type="button" onClick={() => scrollRail(1)} disabled={edges.right} aria-label={`Scroll ${title} products right`}>›</button>
       </div>
     </div>
   </div>;
@@ -78,6 +100,7 @@ export default function ShopCategories() {
     { title: 'Polos', image: menPolo, gender: 'Men', category: 'Polo' },
   ];
   const quickRailRef = useRef(null);
+  const quickEdges = useRailEdges(quickRailRef, showAll);
   const scrollQuickRail = (direction) => quickRailRef.current?.scrollBy({ left: direction * quickRailRef.current.clientWidth * 0.82, behavior: 'smooth' });
   return <section className="shop-categories" id="shop-categories" aria-label="Shop ROXR collections">
     <div className="shop-categories-heading">
@@ -89,13 +112,13 @@ export default function ShopCategories() {
       <div className="horizontal-rail-wrap quick-category-rail-wrap">
         <div className="quick-category-grid" ref={quickRailRef} role="region" aria-label="Browse clothing categories" tabIndex={0}>
           {quickCategories.slice(0, showAll ? quickCategories.length : 3).map((category, index) => <a className="quick-category" href="#best" data-collection-category={category.category} data-gender={category.gender} key={category.title} aria-label={`${index + 1} of ${showAll ? quickCategories.length : 3}: ${category.title}`}>
-            <span className="quick-category-image"><img src={category.image} alt={`${category.title} collection`} loading="lazy" /></span>
+            <span className="quick-category-image"><Picture name={category.image} alt={`${category.title} collection`} sizes="(max-width: 767px) 30vw, 180px" width={480} /></span>
             <span>{category.title}</span>
           </a>)}
         </div>
         <div className="horizontal-rail-controls" aria-label="Category carousel controls">
-          <button type="button" onClick={() => scrollQuickRail(-1)} aria-label="Scroll categories left">‹</button>
-          <button type="button" onClick={() => scrollQuickRail(1)} aria-label="Scroll categories right">›</button>
+          <button type="button" onClick={() => scrollQuickRail(-1)} disabled={quickEdges.left} aria-label="Scroll categories left">‹</button>
+          <button type="button" onClick={() => scrollQuickRail(1)} disabled={quickEdges.right} aria-label="Scroll categories right">›</button>
         </div>
       </div>
       <button className="show-categories-button" type="button" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>

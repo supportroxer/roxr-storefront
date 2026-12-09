@@ -10,8 +10,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         storefront: resolve(process.cwd(), 'index.html'),
-        admin: resolve(process.cwd(), 'admin.html'),
-      },
-    },
-  },
+        admin: resolve(process.cwd(), 'admin.html')
+      }
+    }
+  }
 });

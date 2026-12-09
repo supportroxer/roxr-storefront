@@ -209,15 +209,15 @@
 .products-section.is-gender-filter .section-heading h2 em { -webkit-text-stroke-color: #f8f7f2; }
 .products-section.is-gender-filter .eyebrow { color: #a8a8a0; }
 .collection-feature { min-height: clamp(240px, 31vw, 390px); position: relative; display: flex; align-items: center; overflow: hidden; padding: 42px clamp(24px, 6vw, 90px); background-color: #151515; background-size: cover; background-position: center 44%; }
-.collection-feature[data-gender="Men"] { background-image: linear-gradient(90deg,#050606e8 0%,#0506069c 43%,#05060617 100%),url('https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1900&q=88'); }
-.collection-feature[data-gender="Women"] { background-image: linear-gradient(90deg,#050606e8 0%,#0506069c 43%,#05060617 100%),url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1900&q=88'); }
+.collection-feature[data-gender="Men"] { background-image: linear-gradient(90deg,#050606e8 0%,#0506069c 43%,#05060617 100%),url('/images/roxr-hero-streetwear-1600.webp'); }
+.collection-feature[data-gender="Women"] { background-image: linear-gradient(90deg,#050606e8 0%,#0506069c 43%,#05060617 100%),url('/images/categories/women-hero-ai-1280.webp'); }
 .collection-feature-copy { max-width: 650px; position: relative; z-index: 1; }
 .collection-feature-copy .eyebrow { color: #deded7; }
 .collection-feature-copy h2 { max-width: 11ch; margin: 0; font: 700 clamp(36px,6vw,76px)/.94 var(--display); letter-spacing: -.065em; }
 .collection-feature-copy p:last-child { margin: 15px 0 0; color: #deded7; font-size: clamp(12px,1.3vw,16px); }
 .collection-feature-index { position: absolute; right: 5.4%; bottom: 20px; color: #ffffffb8; font-size: 9px; letter-spacing: .17em; }
 .collection-ticker { min-height: 31px; padding: 7px 5.4%; display: flex; justify-content: space-between; align-items: center; gap: 14px; background: var(--lime); color: #10100f; font-size: 9px; font-weight: 800; letter-spacing: .07em; }
-.collection-tools { display: grid; grid-template-columns: auto minmax(190px,320px) auto; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid #ffffff24; }
+.collection-tools { display: grid; grid-template-columns: auto minmax(190px,320px) auto auto; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid #ffffff24; }
 .smart-filters { position: relative; }
 .smart-filters summary { list-style: none; cursor: pointer; color: #f7f6f0; font-size: 10px; font-weight: 700; letter-spacing: .07em; white-space: nowrap; }
 .smart-filters summary::-webkit-details-marker { display: none; }
@@ -229,6 +229,9 @@
 .collection-search span { font-size: 23px; line-height: 1; }
 .collection-search input { width: 100%; border: 0; outline: 0; background: transparent; color: #fff; font-size: 11px; }
 .collection-search input::placeholder { color: #a6a69f; }
+.collection-sort { display: flex; align-items: center; gap: 7px; color: #bfbfb8; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
+.collection-sort select { border: 1px solid #ffffff3c; border-radius: 20px; background: transparent; color: #f7f6f0; padding: 9px 10px; font-size: 10px; outline: 0; }
+.collection-sort option { color: #161615; }
 .collection-count { color: #aaa9a2; font-size: 10px; white-space: nowrap; }
 .products-section.is-gender-filter .product-carousel { position: relative; }
 .products-section.is-gender-filter .product-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; overflow: visible; padding: 2px 0 8px; }
@@ -258,8 +261,9 @@
   .collection-feature-copy h2 { font-size: clamp(34px,10vw,52px); }
   .collection-feature-index { right: 16px; bottom: 12px; font-size: 8px; }
   .collection-ticker { min-height: 30px; margin: 0 -14px; padding: 7px 14px; font-size: 7px; }
-  .collection-tools { grid-template-columns: auto 1fr; gap: 10px; padding: 13px 0; }
+  .collection-tools { grid-template-columns: 1fr auto; gap: 10px; padding: 13px 0; }
   .collection-count { display: none; }
+  .collection-sort { white-space: nowrap; }
   .smart-filter-options { position: static; grid-column: 1 / -1; display: flex; flex-wrap: wrap; min-width: 0; margin-top: 10px; padding: 0; background: transparent; border: 0; box-shadow: none; }
   .smart-filter { padding: 8px 10px; border: 1px solid #ffffff45; border-radius: 18px; background: transparent; color: #fff; font-size: 9px; }
   .smart-filter:hover,.smart-filter.active { background: var(--lime); border-color: var(--lime); color: #111; }
@@ -289,7 +293,7 @@
 .products-section.is-gender-filter .collection-feature-copy h2 { max-width: 15ch; font-size: clamp(34px, 4.3vw, 54px); line-height: .98; letter-spacing: -.045em; }
 .products-section.is-gender-filter .collection-feature-copy p:last-child { margin-top: 8px; }
 .products-section.is-gender-filter .collection-feature-index { bottom: 14px; }
-.products-section.is-gender-filter .collection-tools { grid-template-columns: minmax(0,1fr) minmax(170px,230px) auto; gap: 16px; padding: 12px 0; }
+.products-section.is-gender-filter .collection-tools { grid-template-columns: minmax(0,1fr) minmax(170px,230px) auto auto; gap: 16px; padding: 12px 0; }
 .products-section.is-gender-filter .smart-filters { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .products-section.is-gender-filter .smart-filter-label { color: #d6d6ce; font-size: 9px; font-weight: 700; white-space: nowrap; }
 .products-section.is-gender-filter .smart-filter-options { position: static; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
@@ -306,6 +310,8 @@ html,body { overflow-x: clip; }
   .products-section.is-gender-filter .smart-filters { display: grid; gap: 8px; }
   .products-section.is-gender-filter .smart-filter-options { overflow-x: auto; padding-bottom: 3px; }
   .products-section.is-gender-filter .collection-search { width: 100%; }
+  .collection-sort { justify-content: space-between; }
+  .collection-sort select { flex: 1; }
 }
 .social-strip { align-items: stretch; }
 .social-images { height: auto; min-width: 0; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; overflow: visible; }
@@ -320,7 +326,7 @@ html,body { overflow-x: clip; }
 
 /* Keep garments crisp and fully visible on every screen size. */
 .hero-image {
-  background-image: url('../assets/roxr-hero-streetwear.png');
+  background-image: url('/images/roxr-hero-streetwear-1600.webp');
   background-position: center 38%;
   transform: none;
   filter: none;
@@ -500,8 +506,8 @@ html, body, #root, main, .products-section, .section-wrap, .full-look,
 .mega-note small{flex-basis:100%;padding:0 0 8px;color:#777;font-size:10px;font-weight:400}
 .mega-feature{min-height:218px;display:flex;flex-direction:column;justify-content:end;align-items:flex-start;gap:8px;padding:24px;background:#171715 center 42%/cover;color:#fff;position:relative;isolation:isolate}
 .mega-feature:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000c,#0001 90%)}
-.men-feature{background-image:url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88')}
-.women-feature{background-image:url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=88')}
+.men-feature{background-image:url('/images/categories/men-street-fit-1280.webp')}
+.women-feature{background-image:url('/images/categories/women-hero-ai-1280.webp')}
 .mega-feature>span,.mega-feature>small{font-size:8px;font-weight:700;letter-spacing:.15em}
 .mega-feature>b{font:700 clamp(23px,3vw,38px)/.92 var(--display);letter-spacing:-.06em}
 .mega-feature>small{color:var(--lime)}
