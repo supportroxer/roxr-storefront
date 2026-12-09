@@ -1,4 +1,4 @@
-import { corsHeaders, errorMessage, fail, json, requireUser, serviceClient, validateCheckout } from '../_shared/server.ts';
+import { assertPinServiceable, corsHeaders, errorMessage, fail, json, requireUser, serviceClient, validateCheckout } from '../_shared/server.ts';
 import { buildQuote, releaseCoupon } from '../_shared/quote.ts';
 
 Deno.serve(async (request: Request) => {
@@ -13,6 +13,7 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const input = validateCheckout(body);
     db = serviceClient();
+    await assertPinServiceable(db, input.pin);
 
     const existing = await db.from('orders')
       .select('id,reference,total_paise,discount_paise,coupon_code,payment_provider,razorpay_order_id,payment_status,status')

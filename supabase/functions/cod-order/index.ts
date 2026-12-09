@@ -1,4 +1,4 @@
-import { corsHeaders, errorMessage, fail, json, requireUser, serviceClient, validateCheckout } from '../_shared/server.ts';
+import { assertCodOrder, assertPinServiceable, corsHeaders, errorMessage, fail, json, requireUser, serviceClient, validateCheckout } from '../_shared/server.ts';
 import { buildQuote, releaseCoupon } from '../_shared/quote.ts';
 
 Deno.serve(async (request: Request) => {
@@ -13,6 +13,7 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const input = validateCheckout(body);
     db = serviceClient();
+    await assertPinServiceable(db, input.pin);
 
     const existing = await db.from('orders')
       .select('id,reference,total_paise,discount_paise,coupon_code,payment_provider,payment_status,status')
@@ -23,6 +24,7 @@ Deno.serve(async (request: Request) => {
     if (input.payment !== 'cod') return fail('Choose a payment method.', 400);
     const quote = await buildQuote(db, body.items, input.coupon);
     couponCode = quote.couponCode;
+    await assertCodOrder(db, quote.totalPaise);
     reserveItems = quote.reserveItems;
 
     const { data: order, error: orderError } = await db.from('orders').insert({

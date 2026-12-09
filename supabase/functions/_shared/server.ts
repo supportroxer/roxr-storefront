@@ -37,9 +37,33 @@ export async function requireUser(request: Request) {
   return data.user;
 }
 
+export async function storeSettings(db: any) {
+  const { data, error } = await db.from('store_settings').select('data').eq('id', 'storefront').maybeSingle();
+  if (error) throw error;
+  return data?.data || {};
+}
+
+export async function assertPinServiceable(db: any, pin: string) {
+  const settings = await storeSettings(db);
+  const raw = settings.serviceablePins ?? settings.serviceablePINs ?? settings.serviceablePinCodes ?? '';
+  const pins = (Array.isArray(raw) ? raw : String(raw).split(/[\s,]+/))
+    .map((value: unknown) => String(value || '').trim())
+    .filter(Boolean);
+  if (pins.length > 0 && !pins.includes(pin)) throw new Error('We cannot deliver to this PIN code yet.');
+}
+
+export async function assertCodOrder(db: any, totalPaise: number) {
+  const settings = await storeSettings(db);
+  if (settings.codEnabled === false) throw new Error('Cash on delivery is not available. Choose another payment method.');
+  const limit = Number(settings.codLimitPaise ?? settings.codLimit ?? 0);
+  if (Number.isFinite(limit) && limit > 0 && totalPaise > limit) {
+    throw new Error('Cash on delivery is not available for orders above the configured limit.');
+  }
+}
+
 export const errorMessage = (error: unknown, status = 400) => {
   const message = error instanceof Error ? error.message : 'Request could not be completed.';
-  const known = /^(Sign in|Your session|Enter|Enter a|Invalid|This|That|Order|Address|Payment|Items|Product|Sizes)/i.test(message);
+  const known = /^(Sign in|Your session|Enter|Enter a|Invalid|This|That|Order|Address|Payment|Items|Product|Sizes|We|Cash|COD)/i.test(message);
   return fail(known ? message : 'Request could not be completed.', status);
 };
 
