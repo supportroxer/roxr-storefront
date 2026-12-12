@@ -273,7 +273,7 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       return `<article class="support-card"><div><h3>Order ${escapeHtml(order.reference || order.id)}</h3>
         <p>${escapeHtml(order.customer_name)} · ${escapeHtml(order.email)} · ${escapeHtml(order.phone)}</p>
         <p>${money(order.total_paise)} · Payment: ${escapeHtml(order.payment_status)} · Status: ${escapeHtml(order.status)} · ${escapeHtml(dateText(order.created_at))}</p>
-        <p>${escapeHtml(JSON.stringify(order.delivery_address))}</p></div><div class="form-actions">${statusControl}</div></article>`;
+        <p>${escapeHtml([order.delivery_address?.address, order.delivery_address?.city, order.delivery_address?.pin].filter(Boolean).join(', ') || order.delivery_address?.name || '')}</p></div><div class="form-actions">${statusControl}</div></article>`;
     }).join('') || '<div class="empty-state"><h3>No orders match</h3><p>Adjust the filters or wait for the first order.</p></div>';
   }
 
@@ -294,7 +294,7 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       const refundable = order.payment_provider === 'razorpay' && order.payment_status === 'paid';
       host.innerHTML = `<div class="panel-head"><div><p class="eyebrow">ORDER DETAIL</p><h3>${escapeHtml(order.reference || order.id)}</h3></div><button class="text-button" id="order-detail-close">CLOSE ×</button></div>
         <p><b>${escapeHtml(order.customer_name)}</b> · ${escapeHtml(order.email)} · ${escapeHtml(order.phone)}</p>
-        <p>${escapeHtml(JSON.stringify(order.delivery_address))}</p>
+        <p>${escapeHtml([order.delivery_address?.address, order.delivery_address?.city, order.delivery_address?.pin].filter(Boolean).join(', ') || order.delivery_address?.name || '')}</p>
         <h4>Items</h4>${items.map(item => `<p>${escapeHtml(item.name)} · ${escapeHtml(item.size)} · ${escapeHtml(item.colour || '')} · ${item.quantity} × ${money(item.unit_price_paise)}</p>`).join('') || '<p class="page-footnote">No item snapshots recorded.</p>'}
         <p><b>Payment:</b> ${escapeHtml(order.payment_status)} · ${escapeHtml(order.payment_provider)} · ${money(order.total_paise)}</p>
         ${canEdit ? `<form id="tracking-form" class="content-form"><h4>Tracking</h4><label>Courier<input name="courier" value="${escapeHtml(order.courier || '')}"/></label><label>Tracking number<input name="awb" value="${escapeHtml(order.awb || '')}"/></label><label>Tracking URL<input name="url" value="${escapeHtml(order.tracking_url || '')}"/></label><div class="form-actions"><button class="primary-button" type="submit">SAVE TRACKING</button><span id="tracking-status" role="status"></span></div></form>` : ''}
@@ -876,8 +876,8 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     event.preventDefault();
     const form = event.currentTarget;
     const refs = form.elements.images.value.split(/[\n,]+/).map(value => value.trim()).filter(Boolean);
-    if (!refs.length || refs.some(ref => !/^(https?:\/\/\S+|storage:product-images\/[A-Za-z0-9._-]+|photo-[a-zA-Z0-9-]+)$/.test(ref))) {
-      notify('Add at least one HTTPS URL or uploaded image reference.', true); return;
+    if (!refs.length || refs.some(ref => !/^(https?:\/\/\S+|storage:product-images\/[A-Za-z0-9._-]+|photo-[a-zA-Z0-9-]+|(?:categories|campaign|products)\/[a-z0-9][a-z0-9-]*)$/.test(ref))) {
+      notify('Add at least one HTTPS URL, uploaded image, or bundled image reference.', true); return;
     }
     const price = Number(form.elements.price.value), compareAt = Number(form.elements.compareAt.value || 0);
     if (!Number.isFinite(price) || price < 0 || !Number.isFinite(compareAt) || compareAt < 0) { notify('Enter valid prices.', true); return; }

@@ -56,7 +56,7 @@ describe('admin-users Edge Function contract', () => {
   it('g. non-owner / non-AAL2 callers are rejected server-side', () => {
     expect(edgeFn).toContain("caller?.role !== 'owner'");
     expect(edgeFn).toContain('Only owners can manage admin users.');
-    expect(edgeFn).toContain("aal?.currentLevel !== 'aal2'");
+    expect(edgeFn).toContain("claims.aal !== 'aal2'");
     expect(edgeFn).toContain("client.rpc('admin_has_role', { p_roles: ['owner'] })");
     expect(edgeFn).toContain("!roles.has(role)");
   });

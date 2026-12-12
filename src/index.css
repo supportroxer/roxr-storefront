@@ -1534,3 +1534,29 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* UI fixes: drawer stacking above app chrome, hero dots, order confirmation, PDP qty, bottom-nav badges */
+.drawer { z-index: 130; }
+.overlay, #overlay { z-index: 129; }
+.toast { z-index: 131; }
+body:has(.drawer.open) .roxr-bottom-nav,
+body:has(.drawer.open) .support-bubble { display: none; }
+.roxr-hero-dot.active { background: none; }
+.roxr-bottom-nav-item { position: relative; }
+.product-card:focus-visible { outline: 2px solid var(--roxr-red, #d92323); outline-offset: 2px; }
+.detail-qty-row { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; flex-wrap: wrap; }
+.detail-qty { display: inline-flex; align-items: center; gap: 0.5rem; }
+.detail-qty button { width: 44px; height: 44px; border: 1px solid rgba(17, 17, 17, 0.35); background: transparent; font-size: 1.1rem; cursor: pointer; }
+.detail-qty [data-qty-value] { min-width: 2ch; text-align: center; font-weight: 600; }
+.order-confirmation { max-width: 720px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+.order-confirmation h1 { font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.05; margin: 0.5rem 0 1rem; }
+.order-confirmation-summary { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid rgba(17, 17, 17, 0.18); background: #fff; }
+.order-confirmation-summary ul { list-style: none; margin: 0 0 1rem; padding: 0; }
+.order-confirmation-summary li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; }
+.cart-footer { display: flex; flex-direction: column; gap: 10px; padding-bottom: 18px; }
+.cart-footer .checkout-button { margin-top: 0; }
+.cart-footer .checkout-note { margin-top: 0; }
+.oc-topbar { display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin: 0 auto; padding: 1.1rem 1.25rem 0; }
+.oc-wordmark { font-weight: 800; font-size: 1.35rem; color: inherit; text-decoration: none; letter-spacing: 0.02em; }
+.oc-footer { max-width: 720px; margin: 0 auto; padding: 0 1.25rem 2.5rem; color: #6f6e68; font-size: 0.85rem; }
+.detail-qty-row .detail-swatch-name { font-weight: 600; }

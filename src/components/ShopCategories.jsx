@@ -64,6 +64,12 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
   const railRef = useRef(null);
   const edges = useRailEdges(railRef, products.length);
   const scrollRail = (direction) => railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth * 0.82, behavior: 'smooth' });
+  const openTile = (event, product) => {
+    const match = (window.ROXRStore?.getProducts?.() || []).find(p => String(p.name || '').toLowerCase() === product.title.toLowerCase());
+    if (!match || typeof window.ROXRStore?.openProduct !== 'function') return;
+    event.preventDefault();
+    window.ROXRStore.openProduct(match.id);
+  };
   return <div className={`shop-category-collection ${className}`}>
     <div className="shop-category-title">
       <div><p className="eyebrow">{eyebrow}</p><h3>{title}</h3></div>
@@ -76,7 +82,7 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
     </a>
     <div className="horizontal-rail-wrap">
       <div className="category-tile-grid" ref={railRef} role="region" aria-label={`${title} featured products`} tabIndex={0}>
-        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} key={product.title}>
+        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} onClick={(e) => openTile(e, product)} key={product.title}>
           <span className="category-tile-image"><Picture name={product.image} alt={product.alt} sizes="(max-width: 767px) 45vw, 220px" width={480} /></span>
           <span className="category-tile-copy"><strong>{product.title}</strong><small>{product.note}</small><b>{product.price}</b></span>
         </a>)}

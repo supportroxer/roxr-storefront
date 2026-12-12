@@ -25,9 +25,12 @@ Deno.serve(async (request: Request) => {
     if (callerError) throw callerError;
     if (caller?.role !== 'owner') return fail('Only owners can manage admin users.', 403);
 
-    const { data: aal, error: aalError } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aalError) throw aalError;
-    if (aal?.currentLevel !== 'aal2') return fail('Two-factor verification is required.', 403);
+    // getAuthenticatorAssuranceLevel() needs a persisted session, which a
+    // header-only client does not have (it always reports aal1). The bearer
+    // token was already validated by getUser above, so read its aal claim.
+    const payloadBase64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(payloadBase64.padEnd(Math.ceil(payloadBase64.length / 4) * 4, '=')));
+    if (claims.aal !== 'aal2') return fail('Two-factor verification is required.', 403);
 
     const { data: active, error: activeError } = await client.rpc('admin_has_role', { p_roles: ['owner'] });
     if (activeError) throw activeError;

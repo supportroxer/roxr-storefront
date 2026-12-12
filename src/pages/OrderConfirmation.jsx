@@ -10,11 +10,15 @@ export default function OrderConfirmation() {
 
   if (!order.reference) {
     return (
-      <main className="order-confirmation" id="order-confirmation">
-        <h1>ORDER CONFIRMATION</h1>
-        <p>We could not find a recent order in this browser. Check My Account for your order history.</p>
-        <a className="button button-dark" href="/">CONTINUE SHOPPING</a>
-      </main>
+      <>
+        <header className="oc-topbar"><a className="oc-wordmark" href="/">ROXR</a><a href="/">Continue shopping</a></header>
+        <main className="order-confirmation" id="order-confirmation">
+          <h1>ORDER CONFIRMATION</h1>
+          <p>We could not find a recent order in this browser. Check My Account for your order history.</p>
+          <a className="button button-dark" href="/">CONTINUE SHOPPING</a>
+        </main>
+        <footer className="oc-footer">© 2026 ROXR Studio · All rights reserved</footer>
+      </>
     );
   }
 
@@ -23,7 +27,9 @@ export default function OrderConfirmation() {
   const cod = order.payment_method === 'Cash on delivery';
 
   return (
-    <main className="order-confirmation" id="order-confirmation">
+    <>
+      <header className="oc-topbar"><a className="oc-wordmark" href="/">ROXR</a><a href="/">Continue shopping</a></header>
+      <main className="order-confirmation" id="order-confirmation">
       <p className="eyebrow">ORDER CONFIRMATION</p>
       <h1>{paid || cod ? 'YOUR ORDER IS CONFIRMED.' : 'ORDER RECEIVED.'}</h1>
       <p className="service-lede">Order <b>{order.reference}</b>. {cod ? 'Cash on delivery' : paid ? 'Payment received' : 'Payment status will update here and in My Account.'}</p>
@@ -49,6 +55,8 @@ export default function OrderConfirmation() {
       <div className="form-actions">
         <a className="button button-dark" href="/">CONTINUE SHOPPING</a>
       </div>
-    </main>
+      </main>
+      <footer className="oc-footer">© 2026 ROXR Studio · All rights reserved</footer>
+    </>
   );
 }
