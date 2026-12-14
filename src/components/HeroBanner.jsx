@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import markup from '../templates/hero-banner.html?raw';
 import HtmlFragment from './HtmlFragment.jsx';
-import { artPictureHtml, pictureHtml } from '../lib/picture.js';
+import { pictureHtml } from '../lib/picture.js';
 
 const HERO_SLIDES = [
   'campaign:hero',
@@ -11,10 +11,12 @@ const HERO_SLIDES = [
 
 const slideMarkup = (slide, eager) =>
   slide === HERO_SLIDES[0]
-    ? artPictureHtml('campaign:hero-mobile', 'campaign/hero-desktop', {
+    ? pictureHtml('campaign/hero-desktop', {
         eager,
         className: 'roxr-hero-image',
         alt: 'ROXR streetwear campaign',
+        sizes: '100vw',
+        width: 1600,
       })
     : pictureHtml(slide, { eager, className: 'roxr-hero-image', sizes: '100vw', width: 1280, alt: 'ROXR streetwear campaign' });
 

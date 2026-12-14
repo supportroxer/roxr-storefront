@@ -145,6 +145,19 @@ import { authClient } from '../lib/auth.js';
     }
   }
 
+  document.addEventListener('click', e => {
+    const toggle = e.target.closest?.('[data-password-toggle]');
+    if (!toggle) return;
+    const input = toggle.closest('.pw-wrap')?.querySelector('input');
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'HIDE' : 'SHOW';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    input.focus();
+  });
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const button = form.querySelector('[type="submit"]');

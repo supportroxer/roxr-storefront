@@ -34,6 +34,18 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=resolvePictureMarkup(html); overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); drawer.inert=false; document.body.style.overflow='hidden'; window.ROXRStore?.focusDrawer?.(drawer);
   };
   const field=(label,name,type='text',placeholder='',attrs='',required=true)=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" ${attrs} ${required?'required':''}></label>`;
+  const pwField=(label,name,auto='current-password',extra='',placeholder='Your password')=>`<label class="service-field">${label}<span class="pw-wrap"><input name="${name}" type="password" autocomplete="${auto}" placeholder="${placeholder}" required ${extra}><button type="button" class="pw-toggle" data-password-toggle aria-pressed="false" aria-label="Show password">SHOW</button></span></label>`;
+  const AUTH_LEDES={signin:'Welcome back. Sign in to track orders, manage exchanges and check out faster.',signup:'Create your ROXR account to track orders, exchange sizes and save your bag.',reset:'Enter your account email and we will send you a link to set a new password.'};
+  const showAuthPanel=mode=>{
+    const panels=content.querySelectorAll('[data-auth-panel]'); if(!panels.length)return;
+    const currentEmail=content.querySelector('[data-auth-panel]:not([hidden]) [name="email"]')?.value||'';
+    panels.forEach(panel=>{panel.hidden=panel.dataset.authPanel!==mode});
+    content.querySelectorAll('[data-auth-tab]').forEach(tab=>{const on=tab.dataset.authTab===mode||(mode==='reset'&&tab.dataset.authTab==='signin');tab.classList.toggle('active',on);tab.setAttribute('aria-selected',String(on))});
+    const lede=content.querySelector('[data-auth-lede]'); if(lede)lede.textContent=AUTH_LEDES[mode]||AUTH_LEDES.signin;
+    const target=content.querySelector(`[data-auth-panel="${mode}"] [name="email"]`); if(target&&!target.value&&currentEmail)target.value=currentEmail;
+    const result=content.querySelector('#account-result'); if(result){result.textContent='';result.className='auth-result'}
+    content.querySelector(`[data-auth-panel="${mode}"] input`)?.focus({preventScroll:true});
+  };
   const razorpayPublicKey=import.meta.env.VITE_RAZORPAY_KEY_ID||'';
   let razorpayScript;
   const loadRazorpay=()=>{
@@ -91,13 +103,15 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         if (data.user) {
           const orders=await client.from('orders').select('id,reference,status,payment_status,total_paise,created_at').order('created_at',{ascending:false});
           const history=orders.error?'<p>Order history is unavailable.</p>':orders.data.length?orders.data.map(o=>`<div class="notice-box">Order ${esc(o.reference||o.id)}<br>₹${(Number(o.total_paise)/100).toLocaleString('en-IN')} · ${esc(o.status)} · Payment ${esc(o.payment_status)}<br><button class="service-action" data-track-order="${esc(o.reference||'')}">TRACK ORDER ↗</button>${o.payment_status!=='paid'&&['pending','confirmed'].includes(o.status)?`<button class="service-action" data-cancel-order="${esc(o.reference||'')}">CANCEL ORDER</button>`:''}</div>`).join(''):'<p>No orders yet.</p>';
-          open('YOUR ROXR ACCOUNT', `<p class="service-lede">Signed in as ${esc(data.user.email)}</p><button class="service-action" data-account-logout>LOG OUT</button><h3 class="service-subhead">YOUR ORDERS</h3>${history}`);
+          const membership=await client.from('admin_users').select('role').eq('user_id',data.user.id).maybeSingle();
+          const adminRole=membership.error?null:membership.data?.role;
+          open('YOUR ROXR ACCOUNT', `<p class="service-lede">Signed in as ${esc(data.user.email)}</p>${adminRole?`<a class="button button-dark service-submit" href="/admin">OPEN ADMIN PANEL ↗</a>`:''}<button class="service-action" data-account-logout>LOG OUT</button><h3 class="service-subhead">YOUR ORDERS</h3>${history}`);
         } else {
-          open('YOUR ROXR ACCOUNT', `<p class="service-lede">Sign in or create a customer account.</p><form data-account-form><label class="service-field">EMAIL<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label><label class="service-field">PASSWORD<input name="password" type="password" autocomplete="current-password" placeholder="Your password"></label><button type="submit" name="action" value="signin" class="button button-dark service-submit">SIGN IN</button><button type="submit" name="action" value="signup" class="service-action">CREATE ACCOUNT</button><button type="submit" name="action" value="reset" class="text-link">FORGOT PASSWORD?</button></form><p id="account-result" role="status" aria-live="polite"></p>`);
+          open('YOUR ROXR ACCOUNT', `<div class="auth-brand"><p class="eyebrow">ROXR® · MEMBERS</p><p class="auth-tagline" data-auth-lede>${AUTH_LEDES.signin}</p></div><div class="auth-tabs" role="tablist" aria-label="Account access"><button type="button" role="tab" data-auth-tab="signin" aria-selected="true" class="auth-tab active">SIGN IN</button><button type="button" role="tab" data-auth-tab="signup" aria-selected="false" class="auth-tab">SIGN UP</button></div><form data-auth-form="signin" data-auth-panel="signin">${field('EMAIL','email','email','you@example.com','autocomplete="email"')}${pwField('PASSWORD','password')}<div class="auth-row"><button type="button" class="text-link" data-auth-goto="reset">FORGOT PASSWORD?</button></div><button type="submit" class="button button-dark service-submit">SIGN IN ↗</button><p class="auth-switch">New to ROXR? <button type="button" class="text-link" data-auth-goto="signup">Create an account</button></p></form><form data-auth-form="signup" data-auth-panel="signup" hidden>${field('FULL NAME','name','text','Your full name','autocomplete="name"')}${field('EMAIL','email','email','you@example.com','autocomplete="email"')}${pwField('PASSWORD','password','new-password','data-strength-input','Create a password')}<p class="pw-strength" data-strength data-level="weak" hidden><span class="pw-strength-bar"><i></i></span><small data-strength-label>Weak</small></p>${pwField('CONFIRM PASSWORD','confirm','new-password','data-confirm-input','Confirm your password')}<button type="submit" class="button button-dark service-submit">CREATE ACCOUNT ↗</button><p class="auth-switch">Already have an account? <button type="button" class="text-link" data-auth-goto="signin">Sign in</button></p></form><form data-auth-form="reset" data-auth-panel="reset" hidden>${field('EMAIL','email','email','you@example.com','autocomplete="email"')}<button type="submit" class="button button-dark service-submit">SEND RESET LINK ↗</button><p class="auth-switch"><button type="button" class="text-link" data-auth-goto="signin">← Back to sign in</button></p></form><p id="account-result" class="auth-result" role="status" aria-live="polite"></p>`);
         }
       } catch (error) { open('YOUR ROXR ACCOUNT', `<p class="service-lede">${esc(error.message || 'Account service is unavailable.')}</p>`); }
     },
-    password:()=>open('SET A NEW PASSWORD',`<p class="service-lede">Choose a new password for your ROXR account.</p><form data-password-form><label class="service-field">NEW PASSWORD<input name="password" type="password" autocomplete="new-password" minlength="6" required></label><button type="submit" class="button button-dark service-submit">SAVE PASSWORD ↗</button></form><p id="password-result" role="status" aria-live="polite"></p>`),
+    password:()=>open('SET A NEW PASSWORD',`<p class="service-lede">Choose a new password for your ROXR account.</p><form data-password-form>${pwField('NEW PASSWORD','password','new-password','minlength="6"','Your new password')}<button type="submit" class="button button-dark service-submit">SAVE PASSWORD ↗</button></form><p id="password-result" class="auth-result" role="status" aria-live="polite"></p>`),
     checkout:async()=>{
       const items=window.ROXRStore?.getCart?.()||[];
       if(!items.length){open('SECURE CHECKOUT','<p class="service-lede">Your bag is empty. Add a ROXR piece before checking out.</p><button class="service-action" data-feature="shop">BROWSE THE COLLECTION ↗</button>');return}
@@ -203,6 +217,9 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     if(e.target.closest('[data-feature="shop"]')){e.preventDefault();overlay.click();document.querySelector('#best')?.scrollIntoView({behavior:'smooth'});return}
     const trackOrder=e.target.closest('[data-track-order]');if(trackOrder&&trackOrder.dataset.trackOrder){e.preventDefault();startPage.track();const field=content.querySelector('[name="order"]');if(field)field.value=trackOrder.dataset.trackOrder;return}
     const cancel=e.target.closest('[data-cancel-order]');if(cancel){e.preventDefault();const reference=cancel.dataset.cancelOrder;if(!reference)return;if(!confirm(`Cancel order ${reference}?`))return;cancel.disabled=true;try{const client=await authClient();await callFunction(client,'cancel-order',{reference});await startPage.account();note('Order cancelled. Reserved stock has been released.')}catch(error){note(error.message);cancel.disabled=false}return}
+    const authTab=e.target.closest('[data-auth-tab]'); if(authTab){e.preventDefault();showAuthPanel(authTab.dataset.authTab);return}
+    const authGoto=e.target.closest('[data-auth-goto]'); if(authGoto){e.preventDefault();showAuthPanel(authGoto.dataset.authGoto);return}
+    const pwToggle=e.target.closest('[data-password-toggle]'); if(pwToggle){const input=pwToggle.closest('.pw-wrap')?.querySelector('input');if(input){const show=input.type==='password';input.type=show?'text':'password';pwToggle.textContent=show?'HIDE':'SHOW';pwToggle.setAttribute('aria-pressed',String(show));pwToggle.setAttribute('aria-label',show?'Hide password':'Show password');input.focus()}return}
     const link=e.target.closest('[data-feature]'); if(link){e.preventDefault();const page=link.dataset.feature;(startPage[page]||startPage.faq)();return}
     if(e.target.closest('.support-bubble')){open('HOW CAN WE HELP?',`<p class="service-lede">Choose how you would like to reach ROXR.</p><div class="support-menu"><button data-feature="track">📦 TRACK MY ORDER</button><button data-feature="returns">🔄 SIZE EXCHANGE OR RETURN</button><button data-feature="size">📏 HELP ME FIND MY SIZE</button><button data-feature="faq">💸 COD, PAYMENTS & FAQ</button>${whatsappUrl()?'<button data-contact="whatsapp">TALK TO THE ROXR TEAM ↗</button>':''}<button data-feature="contact">✉️ SEND A MESSAGE</button></div>`);return}
     if(e.target.closest('[data-open-fit], .fit-open')){e.preventDefault();startPage.size();return}
@@ -210,31 +227,60 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     if(e.target.closest('[data-contact="whatsapp"]')){const url=whatsappUrl();if(url)window.open(url,'_blank','noopener,noreferrer');}
   });
   document.addEventListener('roxr:checkout',()=>startPage.checkout());
+  document.addEventListener('input',e=>{
+    if(!e.target.closest?.('[data-strength-input]'))return;
+    const meter=content.querySelector('[data-strength]'); if(!meter)return;
+    const value=e.target.value; let score=0;
+    if(value.length>=6)score++; if(value.length>=10)score++; if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++; if(/\d/.test(value))score++; if(/[^A-Za-z0-9]/.test(value))score++;
+    meter.hidden=!value; meter.dataset.level=score<=1?'weak':score===2?'fair':score===3?'good':'strong';
+    meter.querySelector('[data-strength-label]').textContent=value.length<6?'Use at least 6 characters.':`Password strength: ${meter.dataset.level[0].toUpperCase()+meter.dataset.level.slice(1)}`;
+  });
   content.addEventListener('submit',async e=>{
-    const accountForm=e.target.closest('[data-account-form]');
+    const accountForm=e.target.closest('[data-auth-form]');
     if(accountForm) {
-      e.preventDefault(); const result=content.querySelector('#account-result'); const values=new FormData(accountForm);
-      const action=e.submitter?.value || 'signin'; const buttons=accountForm.querySelectorAll('button'); buttons.forEach(b=>b.disabled=true);
+      e.preventDefault(); if(accountForm.dataset.submitting)return; accountForm.dataset.submitting='1';
+      const mode=accountForm.dataset.authForm; const result=content.querySelector('#account-result');
+      const button=accountForm.querySelector('button[type="submit"]'); const label=button?.textContent||'';
+      const say=(message,isError)=>{result.textContent=message;result.className=`auth-result ${isError?'is-error':'is-success'}`};
+      if(button){button.disabled=true;button.textContent={signin:'SIGNING IN…',signup:'CREATING ACCOUNT…',reset:'SENDING…'}[mode]||'WORKING…'}
       try {
-        const client=await authClient(); const email=String(values.get('email')||'').trim().toLowerCase();
+        const client=await authClient(); const values=new FormData(accountForm);
+        const email=String(values.get('email')||'').trim().toLowerCase();
         if(!email) throw new Error('Enter your email address.');
-        if(action==='reset'){
+        if(mode==='reset'){
           const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
-          if(error) throw error; result.textContent='Check your email for a password reset link.'; return;
+          if(error) throw error; say('Check your email for a password reset link.',false); return;
         }
         const password=String(values.get('password')||''); if(!password) throw new Error('Enter your password.');
-        const credentials={email,password};
-        const {data,error}=action==='signup' ? await client.auth.signUp({ ...credentials, options:{emailRedirectTo:location.origin+'/'} }) : await client.auth.signInWithPassword(credentials);
+        if(mode==='signup'){
+          const name=String(values.get('name')||'').trim(); if(!name) throw new Error('Enter your full name.');
+          if(password.length<6) throw new Error('Use a password of at least 6 characters.');
+          if(password!==String(values.get('confirm')||'')) throw new Error('Passwords do not match.');
+          const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/',data:{full_name:name}}});
+          if(error) throw error;
+          accountForm.elements.password.value=''; accountForm.elements.confirm.value='';
+          if(data.session){await startPage.account();return}
+          showAuthPanel('signin'); say('Account created. Check your email to confirm your account, then sign in.',false); return;
+        }
+        const {error}=await client.auth.signInWithPassword({email,password});
         if(error) throw error; accountForm.elements.password.value='';
-        if(data.session) await startPage.account(); else result.textContent='Check your email to confirm your account, then sign in.';
-      } catch(error) { result.textContent=error.message || 'Unable to continue.'; } finally { buttons.forEach(b=>b.disabled=false); }
+        await startPage.account();
+      } catch(error) {
+        let message=error.message||'Unable to continue.';
+        if(/invalid login credentials/i.test(message))message='Email or password is incorrect. Please try again.';
+        else if(/already registered/i.test(message))message='An account with this email already exists. Try signing in instead.';
+        else if(/email not confirmed/i.test(message))message='Please confirm your email first — check your inbox for the confirmation link.';
+        else if(/rate limit/i.test(message))message='Too many attempts. Please wait a moment and try again.';
+        else if(/password should be/i.test(message))message='Use a password of at least 6 characters.';
+        say(message,true);
+      } finally { if(button){button.disabled=false;button.textContent=label} delete accountForm.dataset.submitting; }
       return;
     }
     const passwordForm=e.target.closest('[data-password-form]');
     if(passwordForm){
-      e.preventDefault();const result=content.querySelector('#password-result'),button=passwordForm.querySelector('button[type="submit"],.service-submit'),label=button?button.textContent:'';if(button){button.disabled=true;button.textContent='Saving…'}result.textContent='Saving…';
-      try{const client=await authClient();const {error}=await client.auth.updateUser({password:passwordForm.elements.password.value});if(error)throw error;result.textContent='Password updated.';passwordForm.reset();await startPage.account()}
-      catch(error){result.textContent=error.message||'Could not update your password.'}finally{if(button){button.disabled=false;button.textContent=label}}
+      e.preventDefault();const result=content.querySelector('#password-result'),button=passwordForm.querySelector('button[type="submit"],.service-submit'),label=button?button.textContent:'';if(button){button.disabled=true;button.textContent='Saving…'}result.textContent='Saving…';result.className='auth-result';
+      try{const client=await authClient();const {error}=await client.auth.updateUser({password:passwordForm.elements.password.value});if(error)throw error;result.textContent='Password updated.';result.classList.add('is-success');passwordForm.reset();await startPage.account()}
+      catch(error){result.textContent=error.message||'Could not update your password.';result.classList.add('is-error')}finally{if(button){button.disabled=false;button.textContent=label}}
       return;
     }
     const form=e.target.closest('[data-service-form]'); if(!form)return;e.preventDefault();if(form.dataset.submitting)return;form.dataset.submitting='1';const data=Object.fromEntries(new FormData(form));const result=content.querySelector('#service-result');

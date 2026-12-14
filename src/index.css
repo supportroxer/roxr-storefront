@@ -1093,6 +1093,10 @@ footer .footer-links button {
   height: 100%;
 }
 .category-hero > .roxr-picture { z-index: -2; }
+/* React Picture wraps picture in span.roxr-picture-host, so the direct-child
+   rule above never matches; size the host (and its picture) to the hero. */
+.category-hero > .roxr-picture-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+.category-hero .roxr-picture { position: absolute; inset: 0; width: 100%; height: 100%; }
 .category-tile-image,
 .quick-category-image,
 .roxr-category-chip { position: relative; }
@@ -1560,3 +1564,12 @@ body:has(.drawer.open) .support-bubble { display: none; }
 .oc-wordmark { font-weight: 800; font-size: 1.35rem; color: inherit; text-decoration: none; letter-spacing: 0.02em; }
 .oc-footer { max-width: 720px; margin: 0 auto; padding: 0 1.25rem 2.5rem; color: #6f6e68; font-size: 0.85rem; }
 .detail-qty-row .detail-swatch-name { font-weight: 600; }
+/* Small-screen fixes: announcement keeps two items without ellipsis clipping;
+   hero subjects sit right of centre, so portrait crops favour the right. */
+@media (max-width: 560px) {
+  .roxr-announcement [data-offer="returns"],
+  .roxr-announcement [data-offer="returns"] + .divider { display: none; }
+}
+@media (max-width: 760px) {
+  .roxr-hero-image { object-position: 70% 20%; }
+}
