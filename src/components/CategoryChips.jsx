@@ -84,7 +84,7 @@ export default function CategoryChips() {
               aria-pressed={activeFilter === label ? 'true' : 'false'}
               onClick={handleChipClick}
             >
-              <Picture name={CHIP_IMAGES[label] || 'categories/men-core-tee'} alt="" sizes="(max-width: 768px) 88px, 120px" width={88} eager={index < 4} />
+              <Picture name={CHIP_IMAGES[label] || 'categories/men-core-tee'} alt="" sizes="(max-width: 768px) 88px, 120px" width={88} eager />
               <span className="roxr-category-chip-label" id={`roxr-chip-${index + 1}-label`}>{label}</span>
             </button>
           );

@@ -97,7 +97,7 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
       <span>{products.length} featured pieces</span>
     </div>
     <a className={`category-hero category-hero-${gender.toLowerCase()}`} href="#best" data-collection-category="All" data-gender={gender}>
-      <Picture name={image} alt={alt} sizes="(max-width: 767px) 100vw, 50vw" width={1280} />
+      <Picture name={image} alt={alt} sizes="100vw" width={1280} />
       <span className="category-hero-shade" aria-hidden="true"></span>
       <span className="category-hero-copy"><strong>{headline}</strong><span>{action} <b aria-hidden="true">↗</b></span></span>
     </a>
@@ -109,7 +109,7 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
           const saved = pid ? !!window.ROXRStore?.isSaved?.(pid) : false;
           const colors = Array.isArray(match?.colors) ? match.colors.filter(c => /^#[0-9a-f]{6}$/i.test(String(c))) : [];
           return <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} onClick={(e) => openTile(e, product)} key={product.title}>
-            <span className="category-tile-image"><Picture name={product.image} alt={product.alt} sizes="(max-width: 767px) 45vw, 220px" width={480} eager={index < 4} /></span>
+            <span className="category-tile-image"><Picture name={product.image} alt={product.alt} sizes="(max-width: 767px) 45vw, 300px" width={640} eager /></span>
             {pid && <button type="button" className={`category-tile-heart${saved ? ' saved' : ''}`} aria-label={saved ? `Remove ${product.title} from saved items` : `Save ${product.title}`} aria-pressed={saved} onClick={async (e) => { e.preventDefault(); e.stopPropagation(); await window.ROXRStore?.toggleWishlist?.(pid, e.currentTarget); setTick(t => t + 1); }}>{saved ? '♥' : '♡'}</button>}
             <span className="category-tile-copy"><strong>{product.title}</strong><b>{product.price}</b><small>{product.note}</small>{colors.length > 0 && <span className="category-tile-swatches" aria-hidden="true">{colors.map(c => <i key={c} style={{ background: c }} />)}</span>}</span>
           </a>;
@@ -146,7 +146,7 @@ export default function ShopCategories() {
           {...(category.pos ? { style: { '--cat-pos': category.pos } } : {})}
           onClick={(e) => handleMergedClick(e, category)}
         >
-          <span className="merged-cat-image"><Picture name={category.image} alt={`${category.title} collection`} sizes="(max-width: 767px) 62vw, 180px" width={480} eager={index < 4} /></span>
+          <span className="merged-cat-image"><Picture name={category.image} alt={`${category.title} collection`} sizes="(max-width: 767px) 62vw, 200px" width={480} eager /></span>
           <span className="merged-cat-label">{category.title}</span>
         </a>
       ))}
