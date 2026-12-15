@@ -1,5 +1,8 @@
-import { resolvePictureMarkup } from '../lib/picture.js';
+import { useEffect, useRef } from 'react';
+import { resolvePictureMarkup, revealLoadedImages } from '../lib/picture.js';
 
 export default function HtmlFragment({ markup, className = 'contents' }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: resolvePictureMarkup(markup) }} />;
+  const ref = useRef(null);
+  useEffect(() => { revealLoadedImages(ref.current || document); }, []);
+  return <div ref={ref} className={className} dangerouslySetInnerHTML={{ __html: resolvePictureMarkup(markup) }} />;
 }

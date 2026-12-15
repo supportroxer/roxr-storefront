@@ -71,6 +71,7 @@ export const defaultSettings = {
   codLimitPaise: 0,
   serviceablePins: [],
   supportPhone: '',
+  instagramUrl: '',
   sellerLegalName: '',
   sellerAddress: '',
   sellerGst: '',

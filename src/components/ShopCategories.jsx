@@ -28,7 +28,7 @@ const womenProducts = [
   { title: 'Classic tee', image: womenClassicTee, alt: 'Classic white women’s tee', note: 'The everyday essential', price: '₹699' },
   { title: 'Relaxed crop tee', image: womenCropTop, alt: 'Relaxed fit crop tee', note: 'An easy weekend fit', price: '₹799' },
   { title: 'Oversized tee', image: womenOversized, alt: 'Oversized women’s streetwear tee', note: 'Room to move, built to last', price: '₹899' },
-  { title: 'Golden hour top', image: womenHero, alt: 'Model in a gold evening top', note: 'A little extra for going out', price: '₹1,499' },
+  { title: 'Golden hour top', image: 'categories/best-seller-ruffle-blouse', alt: 'Model in a gold evening top', note: 'A little extra for going out', price: '₹1,499' },
 ];
 
 const menProducts = [
@@ -40,6 +40,20 @@ const menProducts = [
   { title: 'Forest fleece hoodie', image: menHoodieGreen, alt: 'Forest green fleece hoodie', note: 'Brushed fleece · Relaxed fit', price: '₹1,599' },
   { title: 'Essential polo', image: menPolo, alt: 'Black essential polo shirt', note: 'Structured collar · Soft cotton', price: '₹999' },
   { title: 'ROXR green hoodie', image: menHoodie, alt: 'Green ROXR hoodie styled on a model', note: 'Heavyweight · Made to move', price: '₹1,699' },
+];
+
+// The one merged category row: distinct photo per card. Every card applies a
+// real filter through the same setFilter path the chips/filter buttons use.
+const mergedCategories = [
+  { title: 'Round Neck', image: 'products/roxr-black-tee-front', filter: 'CORE TEE' },
+  { title: 'Oversized', image: menUrbanTee, filter: 'OVERSIZED', pos: '68% 20%' },
+  { title: 'French Terry', image: menHoodie, filter: 'French terry' },
+  { title: 'Polo', image: menPolo, filter: 'Polo' },
+  { title: 'Crop Top', image: womenOversized, filter: 'Crop' },
+  { title: 'Women', image: 'categories/womens-tops-hero', filter: 'Women', pos: '72% 20%' },
+  { title: 'Hoodies', image: menHoodieGreen, filter: 'Hoodie', pos: '78% 20%' },
+  { title: 'Sweatshirts', image: menHoodieBlack, filter: 'Hoodie' },
+  { title: 'Jackets', image: menStreetFit, filter: 'Men', pos: '38% 20%' },
 ];
 
 function useRailEdges(ref, dependency) {
@@ -63,9 +77,16 @@ function useRailEdges(ref, dependency) {
 function Collection({ gender, eyebrow, title, image, alt, headline, action, products, className = '' }) {
   const railRef = useRef(null);
   const edges = useRailEdges(railRef, products.length);
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const refresh = () => setTick(t => t + 1);
+    document.addEventListener('roxr:products-loaded', refresh);
+    return () => document.removeEventListener('roxr:products-loaded', refresh);
+  }, []);
+  const findMatch = (name) => (window.ROXRStore?.getProducts?.() || []).find(p => String(p.name || '').toLowerCase() === name.toLowerCase());
   const scrollRail = (direction) => railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth * 0.82, behavior: 'smooth' });
   const openTile = (event, product) => {
-    const match = (window.ROXRStore?.getProducts?.() || []).find(p => String(p.name || '').toLowerCase() === product.title.toLowerCase());
+    const match = findMatch(product.title);
     if (!match || typeof window.ROXRStore?.openProduct !== 'function') return;
     event.preventDefault();
     window.ROXRStore.openProduct(match.id);
@@ -78,14 +99,21 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
     <a className={`category-hero category-hero-${gender.toLowerCase()}`} href="#best" data-collection-category="All" data-gender={gender}>
       <Picture name={image} alt={alt} sizes="(max-width: 767px) 100vw, 50vw" width={1280} />
       <span className="category-hero-shade" aria-hidden="true"></span>
-      <span className="category-hero-copy"><small>{eyebrow}</small><strong>{headline}</strong><span>{action} <b aria-hidden="true">↗</b></span></span>
+      <span className="category-hero-copy"><strong>{headline}</strong><span>{action} <b aria-hidden="true">↗</b></span></span>
     </a>
     <div className="horizontal-rail-wrap">
-      <div className="category-tile-grid" ref={railRef} role="region" aria-label={`${title} featured products`} tabIndex={0}>
-        {products.map((product, index) => <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} onClick={(e) => openTile(e, product)} key={product.title}>
-          <span className="category-tile-image"><Picture name={product.image} alt={product.alt} sizes="(max-width: 767px) 45vw, 220px" width={480} /></span>
-          <span className="category-tile-copy"><strong>{product.title}</strong><small>{product.note}</small><b>{product.price}</b></span>
-        </a>)}
+      <div className="category-tile-grid roxr-rail" ref={railRef} role="region" aria-label={`${title} featured products`} tabIndex={0}>
+        {products.map((product, index) => {
+          const match = findMatch(product.title);
+          const pid = match?.id;
+          const saved = pid ? !!window.ROXRStore?.isSaved?.(pid) : false;
+          const colors = Array.isArray(match?.colors) ? match.colors.filter(c => /^#[0-9a-f]{6}$/i.test(String(c))) : [];
+          return <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} onClick={(e) => openTile(e, product)} key={product.title}>
+            <span className="category-tile-image"><Picture name={product.image} alt={product.alt} sizes="(max-width: 767px) 45vw, 220px" width={480} eager={index < 4} /></span>
+            {pid && <button type="button" className={`category-tile-heart${saved ? ' saved' : ''}`} aria-label={saved ? `Remove ${product.title} from saved items` : `Save ${product.title}`} aria-pressed={saved} onClick={async (e) => { e.preventDefault(); e.stopPropagation(); await window.ROXRStore?.toggleWishlist?.(pid, e.currentTarget); setTick(t => t + 1); }}>{saved ? '♥' : '♡'}</button>}
+            <span className="category-tile-copy"><strong>{product.title}</strong><b>{product.price}</b><small>{product.note}</small>{colors.length > 0 && <span className="category-tile-swatches" aria-hidden="true">{colors.map(c => <i key={c} style={{ background: c }} />)}</span>}</span>
+          </a>;
+        })}
       </div>
       <div className="horizontal-rail-controls" aria-label={`${title} carousel controls`}>
         <button type="button" onClick={() => scrollRail(-1)} disabled={edges.left} aria-label={`Scroll ${title} products left`}>‹</button>
@@ -96,45 +124,32 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
 }
 
 export default function ShopCategories() {
-  const [showAll, setShowAll] = useState(false);
-  const quickCategories = [
-    { title: 'Hoodies', image: menHoodieBlack, gender: 'Men', category: 'Hoodie' },
-    { title: 'Sweatshirts', image: menHoodieGreen, gender: 'Men', category: 'Hoodie' },
-    { title: 'Jackets', image: menStreetFit, gender: 'Men', category: 'All' },
-    { title: 'T-shirts', image: menGraphic, gender: 'Men', category: 'Tee' },
-    { title: 'Women’s tops', image: womenCheckVest, gender: 'Women', category: 'Tee' },
-    { title: 'Polos', image: menPolo, gender: 'Men', category: 'Polo' },
-  ];
-  const quickRailRef = useRef(null);
-  const quickEdges = useRailEdges(quickRailRef, showAll);
-  const scrollQuickRail = (direction) => quickRailRef.current?.scrollBy({ left: direction * quickRailRef.current.clientWidth * 0.82, behavior: 'smooth' });
-  return <section className="shop-categories" id="shop-categories" aria-label="Shop ROXR collections">
+  const handleMergedClick = (event, category) => {
+    event.preventDefault();
+    if (typeof window.ROXRStore?.setFilter === 'function') { window.ROXRStore.setFilter(category.filter); return; }
+    document.querySelector(`.filter[data-filter="${category.filter}"]`)?.click();
+  };
+  return <section className="shop-categories section-wrap" id="shop-categories" aria-label="Shop ROXR collections">
     <div className="shop-categories-heading">
-      <p className="eyebrow">SHOP BY COLLECTION</p>
+      <p className="eyebrow">SHOP BY CATEGORY</p>
       <h2>FIND YOUR <em>FIT.</em></h2>
       <p>Explore the latest ROXR styles for every day.</p>
     </div>
-    <div className="quick-category-block" aria-label="Browse categories">
-      <div className="horizontal-rail-wrap quick-category-rail-wrap">
-        <div className="quick-category-grid" ref={quickRailRef} role="region" aria-label="Browse clothing categories" tabIndex={0}>
-          {quickCategories.slice(0, showAll ? quickCategories.length : 3).map((category, index) => <a className="quick-category" href="#best" data-collection-category={category.category} data-gender={category.gender} key={category.title} aria-label={`${index + 1} of ${showAll ? quickCategories.length : 3}: ${category.title}`}>
-            <span className="quick-category-image"><Picture name={category.image} alt={`${category.title} collection`} sizes="(max-width: 767px) 30vw, 180px" width={480} /></span>
-            <span>{category.title}</span>
-          </a>)}
-        </div>
-        <div className="horizontal-rail-controls" aria-label="Category carousel controls">
-          <button type="button" onClick={() => scrollQuickRail(-1)} disabled={quickEdges.left} aria-label="Scroll categories left">‹</button>
-          <button type="button" onClick={() => scrollQuickRail(1)} disabled={quickEdges.right} aria-label="Scroll categories right">›</button>
-        </div>
-      </div>
-      <button className="show-categories-button" type="button" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
-        {showAll ? 'Show fewer categories' : 'Show all categories'} <span aria-hidden="true">{showAll ? '⌃' : '⌄'}</span>
-      </button>
-    </div>
-    <div className="trust-badges" aria-label="Shopping benefits">
-      <div><span aria-hidden="true">₹</span><b>Cash on delivery</b></div>
-      <div><span aria-hidden="true">▣</span><b>Free shipping</b></div>
-      <div><span aria-hidden="true">↻</span><b>Easy returns</b></div>
+    <div className="merged-cat-grid roxr-rail" role="region" aria-label="Browse clothing categories" tabIndex={0}>
+      {mergedCategories.map((category, index) => (
+        <a
+          className="merged-cat-card"
+          href="#best"
+          key={category.title}
+          aria-label={`${index + 1} of ${mergedCategories.length}: ${category.title}`}
+          data-filter={category.filter}
+          {...(category.pos ? { style: { '--cat-pos': category.pos } } : {})}
+          onClick={(e) => handleMergedClick(e, category)}
+        >
+          <span className="merged-cat-image"><Picture name={category.image} alt={`${category.title} collection`} sizes="(max-width: 767px) 62vw, 180px" width={480} eager={index < 4} /></span>
+          <span className="merged-cat-label">{category.title}</span>
+        </a>
+      ))}
     </div>
     <Collection gender="Women" eyebrow="NEW SEASON · WOMEN" title="Women’s tops" image={womenHero} alt="Model wearing a gold top in a warm boutique" headline={<>TOPS THAT<br />FEEL LIKE YOU.</>} action="Explore women’s tops" products={womenProducts} />
     <Collection gender="Men" eyebrow="ROXR · STREET DIVISION" title="Men’s streetwear" image={menHero} alt="Men’s streetwear look in a bright modern loft" headline={<>MADE FOR<br />THE EVERYDAY.</>} action="Shop men’s streetwear" products={menProducts} className="shop-category-collection-men" />

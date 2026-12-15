@@ -6,7 +6,6 @@ import CategoryChips from '../components/CategoryChips.jsx';
 import TrustStrip from '../components/TrustStrip.jsx';
 import RecentlyViewed from '../components/RecentlyViewed.jsx';
 
-const ShopByStyle = lazy(() => import('../components/ShopByStyle.jsx'));
 const ShopCategories = lazy(() => import('../components/ShopCategories.jsx'));
 const NewDrop = lazy(() => import('../components/NewDrop.jsx'));
 const BestSellers = lazy(() => import('../components/BestSellers.jsx'));
@@ -33,7 +32,6 @@ const MobileBottomNav = lazy(() => import('../components/MobileBottomNav.jsx'));
 const BelowFold = () => (
   <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
     <>
-      <ShopByStyle />
       <ShopCategories />
       <NewDrop />
       <BestSellers />

@@ -137,8 +137,24 @@ export function resolvePictureMarkup(markup) {
   );
 }
 
+// Reveal pass: images that complete before the load listener attaches (or are
+// inserted by lazy React chunks / route changes) would otherwise stay blurred.
+export function revealLoadedImages(root = document) {
+  for (const image of root.querySelectorAll?.('img[data-neutral-image]:not(.is-loaded)') || []) {
+    if (image.complete && image.naturalWidth > 0) image.classList.add('is-loaded');
+  }
+}
+
 if (typeof document !== 'undefined' && !window.__roxrPictureListeners) {
   window.__roxrPictureListeners = true;
+  revealLoadedImages();
+  let revealQueued = false;
+  const queueReveal = () => {
+    if (revealQueued) return;
+    revealQueued = true;
+    requestAnimationFrame(() => { revealQueued = false; revealLoadedImages(); });
+  };
+  new MutationObserver(queueReveal).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('load', event => {
     const image = event.target;
     if (image instanceof HTMLImageElement && image.hasAttribute('data-neutral-image')) image.classList.add('is-loaded');
