@@ -1573,3 +1573,17 @@ body:has(.drawer.open) .support-bubble { display: none; }
 @media (max-width: 760px) {
   .roxr-hero-image { object-position: 70% 20%; }
 }
+/* Redesign polish: fit the header at 320px, visible focus, reduced motion. */
+@media (max-width: 480px) {
+  .roxr-tagline { display: none; }
+  .roxr-site-header { padding: 0 0.375rem; }
+  .roxr-header-center { gap: 0.25rem; }
+  .roxr-wordmark { font-size: 19px; }
+  .roxr-header-actions { gap: 0.125rem; }
+}
+:focus-visible { outline: 2px solid var(--roxr-red, #e10600); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .style-card img, .category-hero:hover > img, .category-hero:hover > .roxr-picture img,
+  .category-tile:hover .category-tile-image img, .quick-category:hover .quick-category-image img { transform: none !important; }
+  .roxr-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
