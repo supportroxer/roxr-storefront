@@ -1712,6 +1712,42 @@ footer#footer { display: block; padding-inline: clamp(16px, 4vw, 48px); padding-
 .feature-drawer.product-mode { background: #fff; }
 .feature-drawer.product-mode .drawer-head { background: #fff; }
 .detail-option-head > span { color: #55534c; white-space: nowrap; }
+/* Mobile homepage rebuild: white header, editorial promo hero, 16px system. */
+.roxr-announcement { min-height: 40px; }
+@media (max-width: 1023px) {
+  .roxr-site-header { background: #fff; color: #111; border-bottom: 1px solid #e8e8e8; }
+  .roxr-wordmark { color: #111; }
+  .roxr-tagline { color: #111; }
+  .roxr-icon-button { color: #111; }
+  .roxr-hamburger { color: #111; }
+  .roxr-hero-banner { aspect-ratio: 1.55; height: auto; min-height: 0; max-height: none; background: #f3f3f3; }
+  .roxr-hero-shade { background: linear-gradient(90deg, rgba(255,255,255,.82) 0%, rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 70%); }
+  .roxr-hero-overlay { flex-direction: row; align-items: stretch; justify-content: space-between; gap: 12px; padding: 16px; pointer-events: none; }
+  .roxr-hero-copy a, .roxr-hero-promo button { pointer-events: auto; }
+  .roxr-hero-copy { display: flex; flex-direction: column; justify-content: flex-end; max-width: 52%; color: #111; padding-bottom: 26px; }
+  .roxr-hero-headline { color: #111; font-size: clamp(26px, 8vw, 40px); }
+  .roxr-hero-sub { color: #33322d; font-size: 12px; }
+  .roxr-hero-promo { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 6px; text-align: right; color: #111; padding-bottom: 8px; }
+  .roxr-hero-offer { color: #111; font-size: 13px; margin: 0; }
+  .roxr-hero-offer b { color: var(--roxr-red); font-size: clamp(22px, 7vw, 34px); display: block; line-height: 1; }
+  .roxr-hero-cashback { color: #111; font-size: 12px; margin: 0; }
+  .roxr-hero-cashback b { color: var(--roxr-red); }
+  .roxr-hero-voucher { display: flex; align-items: center; gap: 8px; background: var(--roxr-red); color: #fff; border: 0; border-radius: 12px; padding: 10px 14px; cursor: pointer; min-height: 44px; }
+  .roxr-hero-voucher[hidden] { display: none; }
+  .roxr-hero-voucher svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.6; }
+  .roxr-hero-voucher-amount { font: 800 20px var(--display); line-height: 1; }
+  .roxr-hero-voucher-label { font-size: 10px; font-weight: 700; letter-spacing: .18em; }
+  .roxr-hero-code-pill { background: #111; border-color: #111; color: #fff; }
+  .roxr-hero-code-pill code { color: var(--roxr-red); }
+  .roxr-hero-dots { left: 16px; bottom: 14px; }
+  .roxr-category-chips { padding: 16px 16px 8px; }
+  .roxr-category-chip { width: 104px; border-radius: 16px; background: #f3f3f3; padding: 10px 8px 12px; }
+  .roxr-category-chip img { height: 104px; object-fit: contain; }
+  .roxr-trust-strip { margin: 16px; border-radius: 16px; }
+  .roxr-recently-viewed { margin: 8px 16px 24px; }
+  .roxr-recent-card { border-radius: 16px; }
+  .roxr-bottom-nav { height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+}
 /* Header grid: logo left, nav centred, utility icons right (desktop);
    menu left, logo centred, search+bag right (mobile/tablet). */
 @media (max-width: 1023px) {
@@ -1731,4 +1767,39 @@ footer#footer { display: block; padding-inline: clamp(16px, 4vw, 48px); padding-
   .roxr-site-header .main-nav { margin-inline: auto; order: 2; }
   .roxr-header-actions { flex: 0 0 auto; order: 3; }
   .main-nav-utility { display: none; }
+}
+/* Voucher ticket (also used on desktop hero). */
+.roxr-hero-voucher { display: inline-flex; align-items: center; gap: 8px; background: var(--roxr-red); color: #fff; border: 0; border-radius: 12px; padding: 10px 14px; cursor: pointer; min-height: 44px; }
+.roxr-hero-voucher[hidden] { display: none; }
+.roxr-hero-voucher svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.6; }
+.roxr-hero-voucher-amount { font: 800 20px var(--display); line-height: 1; }
+.roxr-hero-voucher-label { font-size: 10px; font-weight: 700; letter-spacing: .18em; }
+/* Mobile hero must win over later tall-banner rules (equal specificity, later wins). */
+@media (max-width: 1023px) { section.roxr-hero-banner { aspect-ratio: 1.55; height: auto; min-height: 0; max-height: none; } }
+@media (max-width: 480px) {
+  .roxr-hero-overlay { padding: 10px 12px; gap: 8px; }
+  .roxr-hero-copy { max-width: 48%; }
+  .roxr-hero-eyebrow { display: none; }
+  .roxr-hero-headline { font-size: clamp(20px, 6.5vw, 28px); margin-bottom: 4px; }
+  .roxr-hero-sub { font-size: 11px; line-height: 1.35; }
+  .roxr-hero-cta .button { min-height: 44px; padding: 0 14px; font-size: 11px; }
+  .roxr-hero-offer { font-size: 11px; }
+  .roxr-hero-offer b { font-size: clamp(16px, 5.5vw, 24px); }
+  .roxr-hero-cashback { font-size: 11px; }
+  .roxr-hero-voucher { padding: 8px 10px; gap: 6px; }
+  .roxr-hero-voucher-amount { font-size: 16px; }
+  .roxr-hero-code-pill { min-height: 44px; padding: 0 12px; font-size: 12px; }
+  .roxr-hero-dots { left: 12px; bottom: 8px; z-index: 11; }
+}
+@media (max-width: 360px) {
+  .roxr-hero-copy { max-width: 44%; }
+  .roxr-hero-headline { font-size: 19px; }
+  .roxr-hero-sub { display: none; }
+  .roxr-hero-promo { gap: 4px; }
+  .roxr-hero-voucher { padding: 6px 8px; }
+  .roxr-hero-voucher svg { display: none; }
+  .roxr-hero-voucher-amount { font-size: 14px; }
+  .roxr-hero-voucher-label { font-size: 9px; }
+  .roxr-hero-code-pill { font-size: 11px; padding: 0 10px; }
+  .roxr-hero-code-pill svg { display: none; }
 }

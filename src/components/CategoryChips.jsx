@@ -11,9 +11,9 @@ const DEFAULT_CHIPS = [
 
 const CHIP_IMAGES = {
   'Round Neck': 'categories/men-core-tee',
-  'Oversized': 'categories/mens-streetwear-hero',
-  'French Terry': 'categories/men-black-hoodie',
-  'Crop Top': 'categories/women-crop-top',
+  'Oversized': 'categories/men-graphic-tee',
+  'French Terry': 'categories/men-hoodie',
+  'Crop Top': 'categories/women-oversized-tee',
   'Polo': 'categories/men-polo',
 };
 
@@ -84,7 +84,7 @@ export default function CategoryChips() {
               aria-pressed={activeFilter === label ? 'true' : 'false'}
               onClick={handleChipClick}
             >
-              <Picture name={CHIP_IMAGES[label] || 'categories/men-core-tee'} alt="" sizes="(max-width: 768px) 88px, 120px" width={88} eager />
+              <Picture name={CHIP_IMAGES[label] || 'categories/men-core-tee'} alt="" sizes="(max-width: 768px) 104px, 120px" width={264} eager />
               <span className="roxr-category-chip-label" id={`roxr-chip-${index + 1}-label`}>{label}</span>
             </button>
           );

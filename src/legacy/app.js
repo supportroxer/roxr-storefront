@@ -202,7 +202,7 @@ function applyStoreSettings(s={}){
   const setPromo=(selector,value)=>{const el=document.querySelector(selector);if(el){el.textContent=value||'';el.hidden=!value}};
   setText('.hero-sub, .roxr-hero-sub, #roxr-hero-offer-text',settings.heroSub);
   setPromo('#roxr-hero-offer',settings.heroOffer);
-  setPromo('#roxr-hero-cashback',settings.heroCashback);
+  {const cashbackEl=document.querySelector('#roxr-hero-cashback');if(cashbackEl){cashbackEl.hidden=!settings.heroCashback;cashbackEl.innerHTML=settings.heroCashback?settings.heroCashback.replace(/(\d+%)/,'<b>$1</b>'):'';}}
   setText('#roxr-hero-voucher-text',settings.heroVoucher);
   setText('#seller-legal-name',settings.sellerLegalName);
   setText('#seller-legal-address',settings.sellerAddress);
@@ -210,6 +210,8 @@ function applyStoreSettings(s={}){
   setText('#seller-grievance-officer',settings.grievanceOfficer?`Grievance officer: ${settings.grievanceOfficer}`:'');
   const sellerLegal=document.querySelector('#seller-legal');if(sellerLegal)sellerLegal.hidden=!settings.sellerLegalName&&!settings.sellerAddress&&!settings.sellerGst&&!settings.grievanceOfficer;
   const instagramUrl=String(settings.instagramUrl||'').trim();document.querySelectorAll('[data-social-link]').forEach(link=>{if(instagramUrl){link.setAttribute('href',instagramUrl);link.setAttribute('target','_blank');link.setAttribute('rel','noopener')}else{link.removeAttribute('href');link.removeAttribute('target')}});document.querySelectorAll('[data-social-icon]').forEach(el=>{el.hidden=!instagramUrl});document.dispatchEvent(new CustomEvent('roxr:social-links'));
+  setText('#roxr-hero-voucher-amount',settings.heroVoucherAmount||'');
+  {const voucherAmount=String(settings.heroVoucherAmount||'').trim();const voucherEl=document.querySelector('#roxr-hero-voucher');if(voucherEl)voucherEl.hidden=!voucherAmount;}
   setText('#roxr-hero-code',settings.couponCode?String(settings.couponCode).toUpperCase():'');
   const offerPill=document.querySelector('#roxr-hero-code-pill');
   if(offerPill)offerPill.hidden=!settings.heroOffer||!settings.couponCode;

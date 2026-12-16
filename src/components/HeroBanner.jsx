@@ -45,6 +45,17 @@ export default function HeroBanner() {
       setActiveIndex([...dots.children].indexOf(dot));
       startAutoplay();
     };
+    const voucher = document.querySelector('#roxr-hero-voucher');
+    const onVoucher = async () => {
+      const amount = document.querySelector('#roxr-hero-voucher-amount')?.textContent?.trim() || '';
+      const label = document.querySelector('#roxr-hero-voucher-label');
+      if (!amount || !label) return;
+      label.textContent = 'COPIED';
+      try { await navigator.clipboard.writeText(amount); }
+      catch { /* clipboard unavailable (insecure/headless) — label still confirms the tap */ }
+      window.setTimeout(() => { label.textContent = 'VOUCHER'; }, 1600);
+    };
+    voucher?.addEventListener('click', onVoucher);
     const pill = document.querySelector('#roxr-hero-code-pill');
     const onCopy = async () => {
       const code = document.querySelector('#roxr-hero-code')?.textContent?.trim() || '';
@@ -69,6 +80,17 @@ export default function HeroBanner() {
     media?.addEventListener('pointerleave', resume);
     media?.addEventListener('touchstart', pause, { passive: true });
     media?.addEventListener('touchend', resume, { passive: true });
+    let touchStartX = null;
+    const onTouchStart = (e) => { touchStartX = e.changedTouches?.[0]?.clientX ?? null; };
+    const onTouchEnd = (e) => {
+      if (touchStartX === null) return;
+      const dx = (e.changedTouches?.[0]?.clientX ?? touchStartX) - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) < 45) return;
+      setActiveIndex((current) => (current + (dx < 0 ? 1 : -1) + HERO_SLIDES.length) % HERO_SLIDES.length);
+    };
+    media?.addEventListener('touchstart', onTouchStart, { passive: true });
+    media?.addEventListener('touchend', onTouchEnd, { passive: true });
     media?.addEventListener('focusin', pause);
     media?.addEventListener('focusout', resume);
     document.addEventListener('visibilitychange', onVisibility);
@@ -80,6 +102,9 @@ export default function HeroBanner() {
       media?.removeEventListener('pointerleave', resume);
       media?.removeEventListener('touchstart', pause);
       media?.removeEventListener('touchend', resume);
+      media?.removeEventListener('touchstart', onTouchStart);
+      media?.removeEventListener('touchend', onTouchEnd);
+      voucher?.removeEventListener('click', onVoucher);
       media?.removeEventListener('focusin', pause);
       media?.removeEventListener('focusout', resume);
       document.removeEventListener('visibilitychange', onVisibility);

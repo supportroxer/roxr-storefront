@@ -9,6 +9,7 @@ export const defaultSettings = {
   heroOffer: 'FLAT 25% OFF',
   heroCashback: '',
   heroVoucher: 'FLAT 25% OFF',
+  heroVoucherAmount: '₹500',
   couponCode: 'ROXR25',
   supportWhatsapp: '',
   supportEmail: '',

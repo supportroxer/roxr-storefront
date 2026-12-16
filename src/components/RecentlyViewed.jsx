@@ -17,9 +17,26 @@ const readRecent = () => {
   }
 };
 
+const featuredFallback = () => {
+  const all = window.ROXRStore?.getProducts?.() || [];
+  return all.filter(p => p.published !== false)
+    .sort((a, b) => {
+      const ab = String(a.badge || '').toUpperCase().includes('BESTSELLER') ? 0 : 1;
+      const bb = String(b.badge || '').toUpperCase().includes('BESTSELLER') ? 0 : 1;
+      if (ab !== bb) return ab - bb;
+      return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+    })
+    .slice(0, 4)
+    .map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, image: (Array.isArray(p.images) && p.images[0]) || p.image || '' }));
+};
+
 export default function RecentlyViewed() {
   useEffect(() => {
-    renderCards(readRecent());
+    const render = () => {
+      const recent = readRecent();
+      renderCards(recent.length ? recent : featuredFallback());
+    };
+    render();
 
     const handler = (event) => {
       const detail = event.detail || {};
@@ -43,7 +60,11 @@ export default function RecentlyViewed() {
     };
 
     document.addEventListener('roxr:product-viewed', handler);
-    return () => document.removeEventListener('roxr:product-viewed', handler);
+    document.addEventListener('roxr:products-loaded', render);
+    return () => {
+      document.removeEventListener('roxr:product-viewed', handler);
+      document.removeEventListener('roxr:products-loaded', render);
+    };
   }, []);
 
   return <HtmlFragment markup={markup} className="roxr-recently-viewed-wrapper" />;
@@ -73,7 +94,7 @@ function renderCards(list) {
         } catch (error) {
           console.warn('Could not update recently-viewed items:', error);
         }
-        renderCards(next);
+        renderCards(next.length ? next : featuredFallback());
       }
     });
   });

@@ -251,6 +251,7 @@ test('every visible home button and link produces an observable effect', async (
       railScroll: [...document.querySelectorAll('.category-tile-grid,.quick-category-grid')].reduce((sum, el) => sum + Math.round(el.scrollLeft), 0),
       quickCategories: document.querySelectorAll('.quick-category').length,
       note: document.querySelector('#newsletter-note')?.textContent || '',
+      voucherLabel: document.querySelector('#roxr-hero-voucher-label')?.textContent || '',
       heroCounter: document.querySelector('.hero-index span:first-child')?.textContent || '',
       heroDot: [...document.querySelectorAll('.roxr-hero-dot')].findIndex((el) => el.classList.contains('active')),
       external: (window.__e2eOpens || []).length
