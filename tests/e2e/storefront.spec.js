@@ -105,7 +105,7 @@ test('desktop keeps horizontal nav and hover mega menus in one row; hamburger is
   const box = await nav.boundingBox();
   expect(box.height).toBeLessThan(72);
   // Men, Women and Shop all share one horizontal row.
-  const offsets = await page.locator('#roxr-main-nav > *').evaluateAll(els => els.filter(el => !el.hidden).map(el => Math.round(el.getBoundingClientRect().top)));
+  const offsets = await page.locator('#roxr-main-nav > *').evaluateAll(els => els.filter(el => !el.hidden && el.offsetParent !== null).map(el => Math.round(el.getBoundingClientRect().top)));
   expect(Math.max(...offsets) - Math.min(...offsets)).toBeLessThan(12);
 });
 
@@ -145,7 +145,13 @@ test('saved drawer persists in localStorage and can add to bag or remove', async
 
   await page.reload();
   await expect(page.locator('#roxr-saved-badge')).toHaveText('1');
-  await page.locator('#roxr-heart-open').click();
+  if ((page.viewportSize()?.width || 0) < 640) {
+    // Phone header shows only search+bag; saved items lives in the menu.
+    await page.locator('#roxr-hamburger').click();
+    await page.locator('.main-nav-utility.heart-open').click();
+  } else {
+    await page.locator('#roxr-heart-open').click();
+  }
   await expect(page.locator('#saved-drawer')).toHaveClass(/open/);
   await expect(page.locator('.saved-row')).toHaveCount(1);
   await expect(page.locator('.saved-row strong')).toHaveText(name.trim());
@@ -282,7 +288,7 @@ test('every visible home button and link produces an observable effect', async (
       );
     }
     if (meta.label.toLowerCase().includes('scroll')) await page.waitForTimeout(500);
-    if (['categories', 'shop', 'shop all', 'home'].includes(meta.label.toLowerCase())) await page.waitForTimeout(500);
+    if (['categories', 'shop', 'shop all', 'collections', 'new arrivals', 'bestsellers', 'home'].includes(meta.label.toLowerCase())) await page.waitForTimeout(500);
     const after = await snapshot();
     const changed = Object.keys(before).filter((key) => before[key] !== after[key]);
     const stillActive =

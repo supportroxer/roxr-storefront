@@ -151,7 +151,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
         </section>
         <section class="detail-buy">
           <p class="eyebrow">ROXR · ${esc(stored.tag||'DROP 01')}</p><h2>${esc(name)}</h2>
-          <div class="detail-price-row"><strong>₹${price.toLocaleString('en-IN')}</strong><span>Inclusive of taxes</span></div>
+          <div class="detail-price-row"><strong>₹${price.toLocaleString('en-IN')}</strong>${Number(stored.compareAtPaise)>price*100?`<s>₹${Number(stored.compareAtPaise/100).toLocaleString('en-IN')}</s><b class="detail-discount">-${Math.round((1-(price*100)/Number(stored.compareAtPaise))*100)}%</b>`:''}<span>Inclusive of taxes</span></div>
           <p class="detail-fit-copy">${esc(fit)}</p><div class="detail-promo"><span>ROXR EVERYDAY</span><b>Made to move. Built to wear.</b></div>
           <div class="detail-option-head"><b>COLOUR</b><span data-colour-label>${esc(colorName(colours[0]))}</span></div>
           <div class="detail-colours" role="radiogroup" aria-label="Choose colour">${colours.map((c,i)=>`<button type="button" class="detail-colour ${i===0?'selected':''}" style="--swatch:${c}" data-detail-colour="${c}" role="radio" aria-checked="${i===0}" aria-label="Colour ${esc(colorName(c))}"><span></span></button>`).join('')}</div>

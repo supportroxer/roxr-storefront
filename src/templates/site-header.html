@@ -12,15 +12,15 @@
   </div>
 
   <div class="roxr-header-actions">
-    <button class="roxr-icon-button" data-feature="account" aria-label="Account" id="roxr-account-open">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-    </button>
     <button class="roxr-icon-button search-open" aria-label="Search products" id="roxr-search-open">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m21 21-4.3-4.3"/></svg>
     </button>
     <button class="roxr-icon-button heart-open" aria-label="Open saved items" id="roxr-heart-open">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>
       <span class="roxr-badge" id="roxr-saved-badge" hidden>0</span>
+    </button>
+    <button class="roxr-icon-button" data-feature="account" aria-label="Account" id="roxr-account-open">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
     </button>
     <button class="roxr-icon-button cart-open" aria-label="Open shopping bag" id="roxr-cart-open">
       <svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4l1-13z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
@@ -49,6 +49,10 @@
         <a href="#best" data-collection-category="Hoodie" data-gender="Women">Hoodies</a>
       </div>
     </div>
-    <a class="main-nav-all" href="#best" data-filter="All">Shop all</a>
+    <a class="main-nav-all" href="#best" data-filter="All">Collections</a>
+    <a class="main-nav-all" href="#new-arrivals">New Arrivals</a>
+    <a class="main-nav-all" href="#best" data-filter="All">Bestsellers</a>
+    <button type="button" class="main-nav-all main-nav-utility heart-open">Saved items</button>
+    <button type="button" class="main-nav-all main-nav-utility" data-feature="account">Account</button>
   </nav>
 </header>

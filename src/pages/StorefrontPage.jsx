@@ -9,6 +9,7 @@ import RecentlyViewed from '../components/RecentlyViewed.jsx';
 const ShopCategories = lazy(() => import('../components/ShopCategories.jsx'));
 const NewDrop = lazy(() => import('../components/NewDrop.jsx'));
 const BestSellers = lazy(() => import('../components/BestSellers.jsx'));
+const NewArrivals = lazy(() => import('../components/NewArrivals.jsx'));
 const FullLook = lazy(() => import('../components/FullLook.jsx'));
 const FitPromo = lazy(() => import('../components/FitPromo.jsx'));
 const Story = lazy(() => import('../components/Story.jsx'));
@@ -33,8 +34,9 @@ const BelowFold = () => (
   <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
     <>
       <ShopCategories />
-      <NewDrop />
       <BestSellers />
+      <NewDrop />
+      <NewArrivals />
     </>
   </Suspense>
 );
