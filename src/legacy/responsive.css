@@ -167,7 +167,7 @@
   .products-heading { gap: 12px; }
   .filters { gap: 5px; }
   .filter { min-height: 40px; padding: 9px 12px; font-size: 12px; }
-  .product-grid { scrollbar-width: none; scroll-behavior: smooth; touch-action: pan-x; }
+  .product-grid { scrollbar-width: none; scroll-behavior: smooth; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
   .product-grid::-webkit-scrollbar { display: none; }
   .product-card { flex: 0 0 calc((100% - 9px)/2); }
   .product-image-step { display: none !important; }
@@ -413,7 +413,7 @@ html,body { overflow-x: clip; }
   .full-look .section-heading h2 { font-size: clamp(26px,7.5vw,32px); }
   .full-look .section-subtitle { max-width: 28ch; font-size: 11px; }
   .full-look-controls { display: none; }
-  .full-look-rail { grid-auto-columns: minmax(76vw,1fr); gap: 10px; padding-right: 18px; padding-bottom: 5px; touch-action: pan-x; }
+  .full-look-rail { grid-auto-columns: minmax(76vw,1fr); gap: 10px; padding-right: 18px; padding-bottom: 5px; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
   .look-card { height: clamp(330px,106vw,450px); }
   .look-card img { object-position: center 22%; }
   .look-card-copy { left: 15px; bottom: 16px; }
@@ -462,7 +462,7 @@ html, body, #root, main, .products-section, .section-wrap, .full-look,
 .newsletter input { color: var(--ink); }
 .newsletter input::placeholder { color: #77766f; }
 .social-strip { background: #fff; }
-.product-photo { touch-action: pan-y; }
+.product-photo { touch-action: pan-x pan-y; }
 /* Keep hero copy readable as the campaign photography changes. */
 .hero-copy { color: #fff; text-shadow: 0 2px 14px #0008; }
 .hero-copy .eyebrow.light { color: #f4f4f1; }

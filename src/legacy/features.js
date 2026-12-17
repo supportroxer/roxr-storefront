@@ -17,7 +17,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     try { return decodeURIComponent(match[1]); } catch { return match[1]; }
   };
   const clearProductHash = () => {
-    if ((location.hash || '').startsWith('#/product/')) history.replaceState(null, '', location.pathname + location.search);
+    if ((location.hash || '').startsWith('#/product/')) history.pushState(null, '', location.pathname + location.search);
   };
   const drawer = document.querySelector('#feature-drawer');
   const content = document.querySelector('#feature-content');
@@ -193,7 +193,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     const alreadyOpen=drawer.classList.contains('open')&&content.querySelector(`[data-product-detail="${CSS.escape(String(product.id))}"]`);
     if(!alreadyOpen)productDetails(card,product);
     const hash=`#/product/${encodeURIComponent(slugOf(product))}`;
-    if((location.hash||'')!==hash)history.replaceState(null,'',location.pathname+location.search+hash);
+    if((location.hash||'')!==hash)history.pushState(null,'',location.pathname+location.search+hash);
     const images=Array.isArray(product.images)&&product.images.length?product.images:(product.image?[product.image]:[]);
     document.dispatchEvent(new CustomEvent('roxr:product-viewed',{detail:{id:product.id,productId:product.id,name:product.name,price:Number(product.price)||0,image:imageUrl(images[0]||'',500),slug:slugOf(product)}}));
     content.scrollTop=0;
@@ -201,11 +201,15 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
   };
   if(window.ROXRStore)window.ROXRStore.openProduct=openProduct;
   const openProductFromHash=()=>{const token=productToken();if(token)openProduct(token)};
-  window.addEventListener('hashchange',()=>{
+  const syncProductFromUrl=()=>{
     const token=productToken();
     if(token){openProduct(token);return}
-    if(drawer.classList.contains('open')&&content.querySelector('[data-product-detail]'))document.querySelector('#overlay')?.click();
-  });
+    if(drawer.classList.contains('open')&&content.querySelector('[data-product-detail]')){
+      window.dispatchEvent(new CustomEvent('roxr:close-drawers'));
+    }
+  };
+  window.addEventListener('hashchange',syncProductFromUrl);
+  window.addEventListener('popstate',syncProductFromUrl);
   document.addEventListener('roxr:products-loaded',openProductFromHash);
   openProductFromHash();
   // Only boot the auth client on page load for a recovery link; account actions load it lazily.

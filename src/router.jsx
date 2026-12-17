@@ -7,6 +7,11 @@ const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation.jsx'));
 
 export default function Router() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const productMatch = /^\/product\/([^/]+)$/.exec(path);
+  if (productMatch) {
+    window.location.replace(`/#/product/${productMatch[1]}${window.location.search}`);
+    return <div className="roxr-skeleton" aria-hidden="true" />;
+  }
   if (path === '/admin' || path.endsWith('/admin.html')) {
     return <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}><AdminPage /></Suspense>;
   }

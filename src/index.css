@@ -866,9 +866,10 @@ body {
   }
 }
 
-/* Ensure no horizontal scroll */
+/* Ensure no horizontal scroll. `clip` (not `hidden`): hidden creates a
+   scroll container on html/body that breaks document scrolling on mobile. */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
 }
 
@@ -1515,6 +1516,8 @@ footer .footer-links button {
 
 /* ===== Below-fold rendering cost ===== */
 .shop-categories,
+/* Sections size to their real content. Previously content-visibility with a
+   600px intrinsic size clipped #best (581px content in a 317px box). */
 .best-sellers,
 .products-section,
 .full-look,
@@ -1531,8 +1534,7 @@ footer .footer-links button {
 .final-cta,
 .social-strip,
 footer {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 600px;
+  content-visibility: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {
