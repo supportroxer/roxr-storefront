@@ -143,11 +143,11 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
     const srcOf=p=>imageUrl(Array.isArray(p.images)&&p.images.length?p.images[0]:p.image||'',500);
     const sizeStock=s=>stored.sizes&&Object.prototype.hasOwnProperty.call(stored.sizes,s)?Number(stored.sizes[s]):Number(stored.stock)>0?Number(stored.stock):0;
     const availableSizes=['S','M','L','XL','XXL'].filter(s=>sizeStock(s)>0);
-    const gallery=photos.map((src,i)=>`<button type="button" class="detail-thumb ${i===0?'active':''}" data-gallery-pick="${i}" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img src="${esc(src)}" alt="${esc(name)} view ${i+1}" loading="lazy"></button>`).join('');
+    const gallery=photos.map((src,i)=>`<button type="button" class="detail-thumb ${i===0?'active':''}" data-gallery-pick="${i}" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img data-img-context="pdp-thumb" data-product-id="${esc(id)}" src="${esc(src)}" alt="${esc(name)} view ${i+1}" loading="lazy"></button>`).join('');
     const details=`<div class="product-page" data-product-detail="${esc(id)}" data-size-chart-category="${esc(stored.sizeChartCategory||'')}">
       <div class="product-detail-layout">
         <section class="detail-gallery" aria-label="Product images">
-          <div class="detail-main-photo"><img data-gallery-main src="${esc(photos[0])}" alt="${esc(name)}"/><span class="detail-drop-tag">ROXR · DROP 01</span>${photos.length>1?`<button type="button" class="detail-gallery-arrow prev" data-gallery-step="-1" aria-label="Previous photo">‹</button><button type="button" class="detail-gallery-arrow next" data-gallery-step="1" aria-label="Next photo">›</button>`:''}</div>
+          <div class="detail-main-photo"><img data-gallery-main data-img-context="pdp-main" data-product-id="${esc(id)}" src="${esc(photos[0])}" alt="${esc(name)}"/><span class="detail-drop-tag">ROXR · DROP 01</span>${photos.length>1?`<button type="button" class="detail-gallery-arrow prev" data-gallery-step="-1" aria-label="Previous photo">‹</button><button type="button" class="detail-gallery-arrow next" data-gallery-step="1" aria-label="Next photo">›</button>`:''}</div>
           ${photos.length>1?`<div class="detail-thumbs">${gallery}</div><p class="detail-gallery-hint">${photos.length} PRODUCT VIEWS · SWIPE TO EXPLORE</p>`:''}
         </section>
         <section class="detail-buy">
@@ -165,7 +165,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
           <div class="detail-accordions"><details open><summary>PRODUCT DETAILS</summary><p>${esc(fit)}. Designed for everyday movement. Check the garment label for confirmed fabric and wash-care details.</p></details><details><summary>DELIVERY & RETURNS</summary><p>Delivery estimates depend on your PIN code. Contact ROXR support for help with an order or size exchange.</p></details><details><summary>CARE</summary><p>Follow the care instructions on the product label to keep your ROXR piece looking its best.</p></details></div>
         </section>
       </div>
-      ${related.length?`<section class="detail-related"><div class="detail-related-heading"><div><p class="eyebrow">MORE TO EXPLORE</p><h3>YOU MAY ALSO LIKE.</h3></div><span>ROXR FAVOURITES</span></div><div class="detail-related-rail">${related.map(p=>`<button class="detail-related-card" type="button" data-related-product="${esc(p.id)}"><img src="${esc(srcOf(p))}" alt="${esc(p.name)}" loading="lazy"><span><b>${esc(p.name)}</b><strong>₹${Number(p.price||0).toLocaleString('en-IN')}</strong></span><small>${esc(p.fit||p.tag||'ROXR')}</small></button>`).join('')}</div></section>`:''}
+      ${related.length?`<section class="detail-related"><div class="detail-related-heading"><div><p class="eyebrow">MORE TO EXPLORE</p><h3>YOU MAY ALSO LIKE.</h3></div><span>ROXR FAVOURITES</span></div><div class="detail-related-rail">${related.map(p=>`<button class="detail-related-card" type="button" data-related-product="${esc(p.id)}"><img data-img-context="pdp-related" data-product-id="${esc(p.id)}" src="${esc(srcOf(p))}" alt="${esc(p.name)}" loading="lazy"><span><b>${esc(p.name)}</b><strong>₹${Number(p.price||0).toLocaleString('en-IN')}</strong></span><small>${esc(p.fit||p.tag||'ROXR')}</small></button>`).join('')}</div></section>`:''}
     </div>`;
     open(`product:${name.toUpperCase()}`,details);
     let selectedSize='';let selectedColour=colours[0]||'';let activeImage=0;let detailQty=1;

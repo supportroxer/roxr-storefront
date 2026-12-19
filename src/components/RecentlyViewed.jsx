@@ -81,7 +81,7 @@ function renderCards(list) {
     const image = escapeHtml(imageUrl(product.image, 264));
     const price = Number(product.price) || 0;
     return `<button class="roxr-recent-card" type="button" data-product-id="${id}" aria-label="View ${name}">
-      ${pictureHtml(image, { alt: name, sizes: '(max-width: 767px) 132px, 170px', width: 480 })}
+      ${pictureHtml(image, { alt: name, sizes: '(max-width: 767px) 132px, 170px', width: 480, context: 'recently-viewed', productId: product.id })}
       <div class="roxr-recent-price-strip"><span class="roxr-recent-price">₹${price.toLocaleString('en-IN')}</span></div>
     </button>`;
   }).join('');

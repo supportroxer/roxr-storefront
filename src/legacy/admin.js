@@ -597,6 +597,8 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       const image = document.createElement('img');
       image.src = imageUrl(ref);
       image.alt = '';
+      image.dataset.neutralImage = '';
+      image.dataset.imgContext = 'admin-preview';
       const label = document.createElement('span');
       label.textContent = index === 0 ? 'COVER' : String(index + 1);
       const cover = document.createElement('button');
