@@ -1770,6 +1770,21 @@ footer#footer { display: block; padding-inline: clamp(16px, 4vw, 48px); padding-
   .roxr-header-actions { flex: 0 0 auto; order: 3; }
   .main-nav-utility { display: none; }
 }
+/* Smart Size Finder */
+.size-head-actions { display: inline-flex; gap: 14px; align-items: center; }
+.size-guide-panel, .size-finder-panel { background: #f7f6f3; border: 1px solid #e8e8e8; padding: 16px; margin: 12px 0; }
+.size-guide-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.size-guide-head button { min-height: 44px; min-width: 44px; border: 1px solid #111; background: #fff; font: 700 12px var(--display); cursor: pointer; }
+.size-guide-head button[aria-pressed="true"] { background: #111; color: #fff; }
+.size-table-wrap { overflow-x: auto; }
+.size-table { border-collapse: collapse; width: 100%; min-width: 420px; font-size: 12px; }
+.size-table th, .size-table td { border: 1px solid #e8e8e8; padding: 8px; text-align: center; white-space: nowrap; }
+.size-table thead th { background: #111; color: #fff; }
+.finder-methods, .finder-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.finder-result-size { font: 800 56px var(--display); line-height: 1; margin: 8px 0; }
+.finder-note { color: #55534c; font-size: 12px; line-height: 1.55; }
+.finder-error, .finder-warning { color: #b62c24; font-size: 12px; line-height: 1.5; }
+.size-finder-panel .service-field input, .size-finder-panel .service-field select { min-height: 44px; }
 /* Fit promo photo: always inside its clipped container. */
 .fit-promo-image { overflow: hidden; }
 .fit-promo-image img { width: 100%; height: 100%; object-fit: cover; }

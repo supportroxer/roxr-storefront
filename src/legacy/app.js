@@ -101,13 +101,13 @@ const settings = { ...defaultSettings };
 const productImages=p=>Array.isArray(p.images)&&p.images.length?p.images.filter(Boolean):p.image?[p.image]:[];
 const ALL_SIZES=['S','M','L','XL','XXL'];
 const sizeStock=(p,size)=>p?.sizes&&Object.prototype.hasOwnProperty.call(p.sizes,size)?Number(p.sizes[size]):Number(p?.stock)>0?Number(p.stock):0;
-const fromProductRow=(row,variants=[])=>({id:row.id,name:row.name,price:Number(row.price_paise)/100,compareAtPaise:Number(row.compare_at_paise)||0,tag:row.tag||'',gender:row.gender||'Unisex',fit:row.fit||'',colors:row.colors||[],images:row.images||[],image:(row.images||[])[0]||'',badge:row.badge||'',description:row.description||'',slug:row.slug||'',stock:Number(row.stock)||0,published:row.published,updated_at:row.updated_at||'',sizes:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Number(v.stock)]))});
+const fromProductRow=(row,variants=[])=>({id:row.id,name:row.name,price:Number(row.price_paise)/100,compareAtPaise:Number(row.compare_at_paise)||0,tag:row.tag||'',gender:row.gender||'Unisex',fit:row.fit||'',colors:row.colors||[],images:row.images||[],image:(row.images||[])[0]||'',badge:row.badge||'',description:row.description||'',slug:row.slug||'',stock:Number(row.stock)||0,published:row.published,updated_at:row.updated_at||'',sizes:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Number(v.stock)])),sizeChartCategory:row.size_chart_category||''});
 const sortProducts=list=>{const sorted=[...list];if(currentSort==='price-asc')sorted.sort((a,b)=>Number(a.price)-Number(b.price));else if(currentSort==='price-desc')sorted.sort((a,b)=>Number(b.price)-Number(a.price));else if(currentSort==='name-asc')sorted.sort((a,b)=>String(a.name).localeCompare(String(b.name)));else sorted.sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));return sorted};
 async function refreshRemoteProducts(){
   if(!backendConfigured)return;
   try{
     const params=new URLSearchParams({
-      select:'id,name,price_paise,compare_at_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at',
+      select:'id,name,price_paise,compare_at_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at,size_chart_category',
       published:'eq.true',
       order:'updated_at.desc',
       limit:'200'
@@ -408,18 +408,18 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
 (()=>{const strip=document.querySelector('.roxr-announcement');if(!strip)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>strip.classList.toggle('is-marquee',innerWidth<768&&!reduce.matches&&strip.scrollWidth>strip.clientWidth+4);sync();addEventListener('resize',sync,{passive:true});reduce.addEventListener?.('change',sync);new MutationObserver(sync).observe(strip,{childList:true,subtree:true,characterData:true});let last=0;const tick=now=>{if(!document.hidden&&strip.classList.contains('is-marquee')){if(last&&now-last<250)strip.scrollLeft+=((now-last)/1000)*22;if(strip.scrollLeft>=strip.scrollWidth-strip.clientWidth-2)strip.scrollLeft=0}last=now;requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 // Stale-while-revalidate: paint the last good catalogue immediately, then refresh in the background.
 let cachedCatalogue=null;
-try{cachedCatalogue=JSON.parse(localStorage.getItem('roxr-product-cache-v1')||'null')}catch(error){console.warn('Ignoring unreadable product cache:',error)}
+try{cachedCatalogue=JSON.parse(localStorage.getItem('roxr-product-cache-v2')||'null')}catch(error){console.warn('Ignoring unreadable product cache:',error)}
 if(cachedCatalogue?.rows?.length){variantCache=cachedCatalogue.variants||[];products=cachedCatalogue.rows.map(row=>fromProductRow(row,variantCache));hydrateCart();renderProducts();renderCart();renderSaved()}
 if(backendConfigured&&!products.length)grid.innerHTML='<div class="collection-empty">Loading collection…</div>';
 function loadStorefrontData(){if(!backendConfigured)return;(async()=>{
   // Wishlist sync waits for a real auth action (see the roxr:auth-ready listener).
   const savedSettings=await restRows('store_settings?select=data&id=eq.storefront');
   if(savedSettings[0]) applyStoreSettings(savedSettings[0].data);
-  const data=await restRows('products?select=id,name,price_paise,compare_at_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at&published=eq.true&order=updated_at.desc');
+  const data=await restRows('products?select=id,name,price_paise,compare_at_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at,size_chart_category&published=eq.true&order=updated_at.desc');
   const variantRows=await restRows('product_variants?select=product_id,size,stock');
   variantCache=variantRows||[];
   products=data.length?data.map(row=>fromProductRow(row,variantCache)):starterProducts;
-  if(data.length)try{localStorage.setItem('roxr-product-cache-v1',JSON.stringify({rows:data,variants:variantRows||[],savedAt:Date.now()}))}catch(error){console.warn('Could not cache the catalogue:',error)}
+  if(data.length)try{localStorage.setItem('roxr-product-cache-v2',JSON.stringify({rows:data,variants:variantRows||[],savedAt:Date.now()}))}catch(error){console.warn('Could not cache the catalogue:',error)}
   hydrateCart(); renderProducts(); renderCart(); renderSaved();
   document.dispatchEvent(new CustomEvent('roxr:products-loaded'));
 })().catch(error=>{

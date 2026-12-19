@@ -2,6 +2,7 @@ import { escapeHtml as esc, safeColor, safeImageUrl as safeUrl } from '../lib/sa
 import { imageUrl } from '../lib/images.js';
 import { resolvePictureMarkup } from '../lib/picture.js';
 import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
+import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, recommendSize } from '../lib/size-finder.js';
 
 (() => {
   const authClient = () => import('../lib/auth.js').then(module => module.authClient()).then(client => {
@@ -143,7 +144,7 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     const sizeStock=s=>stored.sizes&&Object.prototype.hasOwnProperty.call(stored.sizes,s)?Number(stored.sizes[s]):Number(stored.stock)>0?Number(stored.stock):0;
     const availableSizes=['S','M','L','XL','XXL'].filter(s=>sizeStock(s)>0);
     const gallery=photos.map((src,i)=>`<button type="button" class="detail-thumb ${i===0?'active':''}" data-gallery-pick="${i}" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img src="${esc(src)}" alt="${esc(name)} view ${i+1}" loading="lazy"></button>`).join('');
-    const details=`<div class="product-page" data-product-detail="${esc(id)}">
+    const details=`<div class="product-page" data-product-detail="${esc(id)}" data-size-chart-category="${esc(stored.sizeChartCategory||'')}">
       <div class="product-detail-layout">
         <section class="detail-gallery" aria-label="Product images">
           <div class="detail-main-photo"><img data-gallery-main src="${esc(photos[0])}" alt="${esc(name)}"/><span class="detail-drop-tag">ROXR · DROP 01</span>${photos.length>1?`<button type="button" class="detail-gallery-arrow prev" data-gallery-step="-1" aria-label="Previous photo">‹</button><button type="button" class="detail-gallery-arrow next" data-gallery-step="1" aria-label="Next photo">›</button>`:''}</div>
@@ -155,11 +156,12 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
           <p class="detail-fit-copy">${esc(fit)}</p><div class="detail-promo"><span>ROXR EVERYDAY</span><b>Made to move. Built to wear.</b></div>
           <div class="detail-option-head"><b>COLOUR</b><span data-colour-label>${esc(colorName(colours[0]))}</span></div>
           <div class="detail-colours" role="radiogroup" aria-label="Choose colour">${colours.map((c,i)=>`<button type="button" class="detail-colour ${i===0?'selected':''}" style="--swatch:${c}" data-detail-colour="${c}" role="radio" aria-checked="${i===0}" aria-label="Colour ${esc(colorName(c))}"><span></span></button>`).join('')}</div>
-          <div class="detail-option-head size-title"><b>SELECT SIZE</b><button type="button" class="text-link" data-size-guide>SIZE GUIDE ↗</button></div>
+          <div class="detail-option-head size-title"><b>SELECT SIZE</b><span class="size-head-actions"><button type="button" class="text-link" data-size-finder>FIND MY SIZE ↗</button><button type="button" class="text-link" data-size-guide>SIZE GUIDE ↗</button></span></div>
           <div class="size-choices" role="group" aria-label="Select a size">${['S','M','L','XL','XXL'].map(s=>`<button type="button" data-detail-size="${s}" aria-pressed="false" ${sizeStock(s)<=0?'disabled aria-label="'+s+' sold out"':''}>${s}</button>`).join('')}</div>
-          <div class="size-guide-panel" data-size-guide-panel hidden><b>SIZE GUIDE</b><p>For the best fit, compare your measurements with the garment label. Choose your usual size for a regular fit, or size up for a roomier feel.</p><button type="button" data-open-fit>GET A SIZE ESTIMATE ↗</button></div>
+          <div class="size-guide-panel" data-size-guide-panel hidden></div>
+          <div class="size-finder-panel" data-size-finder-panel hidden></div>
           <div class="detail-qty-row"><span>QUANTITY</span><div class="detail-qty"><button type="button" data-qty-minus aria-label="Decrease quantity">−</button><span data-qty-value aria-live="polite">1</span><button type="button" data-qty-plus aria-label="Increase quantity">+</button></div><button type="button" class="text-link" data-detail-wishlist aria-pressed="false">♡ SAVE</button></div><button class="button button-dark detail-add" data-detail-add="${esc(id)}" ${availableSizes.length?'':'disabled'}>${availableSizes.length?'ADD TO BAG <span>↗</span>':'SOLD OUT'}</button>
-          <button class="text-link detail-fit" data-open-fit>NOT SURE ABOUT YOUR SIZE? FIND YOUR SIZE ↗</button>
+          <button class="text-link detail-fit" data-size-finder>NOT SURE ABOUT YOUR SIZE? FIND MY SIZE ↗</button>
           <div class="detail-accordions"><details open><summary>PRODUCT DETAILS</summary><p>${esc(fit)}. Designed for everyday movement. Check the garment label for confirmed fabric and wash-care details.</p></details><details><summary>DELIVERY & RETURNS</summary><p>Delivery estimates depend on your PIN code. Contact ROXR support for help with an order or size exchange.</p></details><details><summary>CARE</summary><p>Follow the care instructions on the product label to keep your ROXR piece looking its best.</p></details></div>
         </section>
       </div>
@@ -172,9 +174,65 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     content.querySelectorAll('[data-gallery-step]').forEach(b=>b.addEventListener('click',()=>showImage(activeImage+Number(b.dataset.galleryStep))));
     const mainPhoto=content.querySelector('.detail-main-photo');let touchStart=0;mainPhoto?.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});mainPhoto?.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>45)showImage(activeImage+(delta<0?1:-1))},{passive:true});
     if(photos.length>1)productGalleryTimer=setInterval(()=>{if(!drawer.classList.contains('open')||!content.querySelector(`[data-product-detail="${CSS.escape(String(id))}"]`)){clearInterval(productGalleryTimer);return}if(document.hidden)return;showImage(activeImage+1)},3000);
-    content.querySelectorAll('[data-detail-size]').forEach(b=>b.addEventListener('click',()=>{selectedSize=b.dataset.detailSize;content.querySelectorAll('[data-detail-size]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))})}));
+    content.querySelectorAll('[data-detail-size]').forEach(b=>b.addEventListener('click',()=>selectSize(b.dataset.detailSize)));
     content.querySelectorAll('[data-detail-colour]').forEach(b=>b.addEventListener('click',()=>{selectedColour=b.dataset.detailColour;content.querySelectorAll('[data-detail-colour]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-checked',String(x===b))});const label=content.querySelector('[data-colour-label]');if(label)label.textContent=colorName(selectedColour)}));
-    content.querySelector('[data-size-guide]')?.addEventListener('click',()=>{const panel=content.querySelector('[data-size-guide-panel]');panel.hidden=!panel.hidden});
+    const selectSize=(size,{scroll=false}={})=>{if(!size||sizeStock(size)<=0)return false;selectedSize=size;content.querySelectorAll('[data-detail-size]').forEach(x=>{const on=x.dataset.detailSize===size;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});if(scroll)content.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return true};
+    const chartCategory=stored.sizeChartCategory||'';
+    const chart=getSizeChart(chartCategory);
+    const guidePanel=content.querySelector('[data-size-guide-panel]');
+    const finderPanel=content.querySelector('[data-size-finder-panel]');
+    let guideUnit='in';
+    const renderGuide=()=>{
+      if(!guidePanel)return;
+      if(!chart){guidePanel.innerHTML=`<b>SIZE GUIDE</b><p>A verified ROXR size chart is not assigned to this product yet. Please check the garment label or contact ROXR support.</p>`;return}
+      const rows=chartRowsForDisplay(chart,guideUnit);
+      guidePanel.innerHTML=`<div class="size-guide-head"><b>${esc(chart.title)}</b><span role="group" aria-label="Measurement units"><button type="button" data-guide-unit="in" aria-pressed="${guideUnit==='in'}">IN</button><button type="button" data-guide-unit="cm" aria-pressed="${guideUnit==='cm'}">CM</button></span></div><p>${chart.basis==='body'?'Chest is a body measurement on this chart. Shoulder and length are garment measurements.':'Measurements are finished garment measurements.'}</p><div class="size-table-wrap"><table class="size-table"><thead><tr><th scope="col">MEASUREMENT</th>${SIZE_ORDER.map(s=>`<th scope="col">${s}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr><th scope="row">${esc(row.label)}${row.basis==='body'?' (body)':''}</th>${row.values.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="size-measure-help"><b>How to measure:</b> Chest — around the fullest part, under the arms. Shoulder — seam to seam across the back. Length — shoulder point to hem. For garment comparison, lay the item flat and measure pit to pit ×2 for chest.</p>`;
+      guidePanel.querySelectorAll('[data-guide-unit]').forEach(b=>b.addEventListener('click',()=>{guideUnit=b.dataset.guideUnit;renderGuide()}));
+    };
+    const renderFinder=(step='method',result=null)=>{
+      if(!finderPanel)return;
+      if(!chart){finderPanel.innerHTML=`<b>FIND MY SIZE</b><p>A verified ROXR size chart is not assigned to this product yet, so Smart Size Finder is unavailable for this item. Please check the garment label or contact ROXR support.</p><button type="button" class="text-link" data-finder-close>CLOSE</button><button type="button" class="text-link" data-finder-guide>VIEW SIZE GUIDE</button>`;return}
+      const audience=stored.gender==='Women'?'Women':stored.gender==='Men'?'Men':chart.audience;
+      if(step==='method'){
+        finderPanel.innerHTML=`<b>FIND MY SIZE</b><p>How would you like to find your size?</p><div class="finder-methods"><button type="button" class="button button-dark" data-finder-method="body">ENTER MY BODY MEASUREMENTS</button><button type="button" class="button button-outline-dark" data-finder-method="garment">COMPARE WITH A T-SHIRT I OWN</button></div><p class="finder-note">For garment comparison, lay a similar garment flat and measure chest pit-to-pit ×2, shoulder seam-to-seam, and length.</p><button type="button" class="text-link" data-finder-close>CLOSE</button>`;
+      }else if(step==='measurements'){
+        const method=finderPanel.dataset.method||'body';
+        const isBodyChart=chart.basis==='body';
+        const garmentMode=method==='garment';
+        finderPanel.innerHTML=`<b>${esc(chart.title)}</b><p>${garmentMode?'Measure a similar garment laid flat.':(isBodyChart?'Enter your body chest measurement.':'Enter body measurements — we’ll apply your ease allowance against garment sizes.')}</p><form data-finder-form><label class="service-field">UNIT<select name="unit"><option value="in" ${finderPanel.dataset.unit!=='cm'?'selected':''}>Inches</option><option value="cm" ${finderPanel.dataset.unit==='cm'?'selected':''}>Centimetres</option></select></label><label class="service-field">${garmentMode?'GARMENT CHEST (LAYING FLAT ×2)':'BODY CHEST'}<input name="chest" type="number" inputmode="decimal" step="0.1" min="1" required value="${esc(finderPanel.dataset.chest||'')}"></label><label class="service-field">SHOULDER (OPTIONAL)<input name="shoulder" type="number" inputmode="decimal" step="0.1" min="1" value="${esc(finderPanel.dataset.shoulder||'')}"></label><label class="service-field">HEIGHT (OPTIONAL — FOR REFERENCE ONLY)<input name="height" type="number" inputmode="decimal" step="0.1" min="1" value="${esc(finderPanel.dataset.height||'')}"></label>${method==='body'&&!isBodyChart?`<label class="service-field">EASE ALLOWANCE YOU WANT ADDED TO BODY CHEST (INCHES)<input name="allowance" type="number" inputmode="decimal" step="0.5" min="0" max="12" required value="${esc(finderPanel.dataset.allowance||'2')}"></label><p class="finder-note">ROXR charts don’t publish a universal ease allowance. Enter the extra room you want beyond your body measurement, or use garment comparison instead.</p>`:''}<label class="service-field">PREFERRED FIT<select name="fit"><option value="Regular">Regular</option><option value="Relaxed">Relaxed</option><option value="Oversized">Oversized</option></select></label><p class="finder-error" data-finder-error role="status"></p><div class="finder-actions"><button type="button" class="button button-outline-dark" data-finder-back>BACK</button><button type="submit" class="button button-dark">FIND MY SIZE</button></div></form>`;
+      }else if(step==='result'&&result){
+        finderPanel.innerHTML=`<b>YOUR RECOMMENDED SIZE</b><div class="finder-result-size">${esc(result.recommendedSize)}</div><p><b>${esc(result.confidence)}.</b> ${esc(result.explanation)}</p><p class="finder-note">Fit: ${esc(result.fitLabel)}${result.preferredFit?` · You prefer ${esc(result.preferredFit)}`:''}${result.allowanceNote?`<br>${esc(result.allowanceNote)}`:''}</p>${result.alternativeSize?`<p><b>Alternative:</b> ${esc(result.alternativeSize)} — ${esc(result.alternativeReason||'')}</p>`:''}${result.recommendedAvailable===false?`<p class="finder-warning">Size ${esc(result.recommendedSize)} is currently unavailable. You can still compare neighbouring sizes.</p>`:''}<div class="finder-actions"><button type="button" class="button button-dark" data-finder-select="${esc(result.recommendedSize)}" ${result.recommendedAvailable===false?'disabled':''}>SELECT SIZE ${esc(result.recommendedSize)}</button><button type="button" class="button button-outline-dark" data-finder-compare>COMPARE SIZES</button><button type="button" class="button button-outline-dark" data-finder-edit>EDIT MEASUREMENTS</button></div>`;
+      }
+      finderPanel.querySelector('[data-finder-close]')?.addEventListener('click',()=>{finderPanel.hidden=true;finderPanel.innerHTML=''});
+      finderPanel.querySelector('[data-finder-guide]')?.addEventListener('click',()=>{finderPanel.hidden=true;renderGuide();guidePanel.hidden=false;guidePanel.scrollIntoView({behavior:'smooth',block:'nearest'})});
+      finderPanel.querySelectorAll('[data-finder-method]').forEach(b=>b.addEventListener('click',()=>{finderPanel.dataset.method=b.dataset.finderMethod;renderFinder('measurements')}));
+      finderPanel.querySelector('[data-finder-back]')?.addEventListener('click',()=>renderFinder('method'));
+      finderPanel.querySelector('[data-finder-edit]')?.addEventListener('click',()=>renderFinder('measurements'));
+      finderPanel.querySelector('[data-finder-compare]')?.addEventListener('click',()=>{renderGuide();guidePanel.hidden=false;guidePanel.scrollIntoView({behavior:'smooth',block:'nearest'})});
+      finderPanel.querySelector('[data-finder-select]')?.addEventListener('click',e=>{if(selectSize(e.currentTarget.dataset.finderSelect,{scroll:true})){finderPanel.hidden=true;note(`Size ${e.currentTarget.dataset.finderSelect} selected.`)}});
+      const form=finderPanel.querySelector('[data-finder-form]');
+      form?.addEventListener('submit',e=>{
+        e.preventDefault();
+        const values=new FormData(form);
+        const err=finderPanel.querySelector('[data-finder-error]');
+        const unit=String(values.get('unit')||'in');
+        const chestRaw=String(values.get('chest')||'').trim();
+        const shoulderRaw=String(values.get('shoulder')||'').trim();
+        const allowanceRaw=String(values.get('allowance')||'').trim();
+        const method=finderPanel.dataset.method||'body';
+        finderPanel.dataset.unit=unit;finderPanel.dataset.chest=chestRaw;finderPanel.dataset.shoulder=shoulderRaw;finderPanel.dataset.height=String(values.get('height')||'');finderPanel.dataset.allowance=allowanceRaw;
+        if(!chestRaw){if(err)err.textContent='Enter a chest measurement.';return}
+        const chestIn=convertMeasurement(chestRaw,unit);
+        const shoulderIn=shoulderRaw?convertMeasurement(shoulderRaw,unit):null;
+        const allowanceIn=method==='body'&&chart.basis!=='body'?Number(allowanceRaw):null;
+        if(method==='body'&&chart.basis!=='body'&&(!Number.isFinite(allowanceIn)||allowanceIn<0)){if(err)err.textContent='Enter your ease allowance (0–12"), or go back and compare a garment you own.';return}
+        const result=recommendSize({chartCategory,audience,method,chestIn,shoulderIn,allowanceIn,preferredFit:String(values.get('fit')||'Regular'),availableSizes});
+        if(result.status!=='ok'){if(err)err.textContent=result.message||'Please check your measurements and try again.';return}
+        renderFinder('result',result);
+      });
+    };
+    content.querySelector('[data-size-guide]')?.addEventListener('click',()=>{renderGuide();guidePanel.hidden=!guidePanel.hidden;if(!guidePanel.hidden)finderPanel.hidden=true});
+    content.querySelector('[data-size-finder]')?.addEventListener('click',()=>{finderPanel.hidden=false;guidePanel.hidden=true;renderFinder('method');finderPanel.scrollIntoView({behavior:'smooth',block:'nearest'})});
     content.querySelector('[data-detail-add]')?.addEventListener('click',()=>{if(!selectedSize){note('Choose a size first.');content.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return}if(window.ROXRStore?.addToCart(id,selectedSize,selectedColour,detailQty))overlay.click();else note('Could not add this item. Please refresh the collection and try again.')});
     content.querySelector('[data-qty-minus]')?.addEventListener('click',()=>{detailQty=Math.max(1,detailQty-1);const el=content.querySelector('[data-qty-value]');if(el)el.textContent=detailQty});
     content.querySelector('[data-qty-plus]')?.addEventListener('click',()=>{detailQty=Math.min(10,detailQty+1);const el=content.querySelector('[data-qty-value]');if(el)el.textContent=detailQty});
@@ -200,7 +258,17 @@ import { defaultSettings, parsePairs, whatsappLink } from '../lib/settings.js';
     return true;
   };
   if(window.ROXRStore)window.ROXRStore.openProduct=openProduct;
-  const openProductFromHash=()=>{const token=productToken();if(token)openProduct(token)};
+  const openProductFromHash=()=>{
+    const token=productToken();
+    if(!token)return;
+    const product=findProduct(token);
+    const openDetail=content.querySelector('[data-product-detail]');
+    if(product&&openDetail&&drawer.classList.contains('open')){
+      const renderedCategory=openDetail.dataset.sizeChartCategory||'';
+      if(String(openDetail.dataset.productDetail)===String(product.id)&&renderedCategory!==(product.sizeChartCategory||''))productDetails(document.querySelector(`[data-product="${CSS.escape(String(product.id))}"]`)||{dataset:{product:product.id},querySelector:()=>null},product);
+    }
+    openProduct(token);
+  };
   const syncProductFromUrl=()=>{
     const token=productToken();
     if(token){openProduct(token);return}

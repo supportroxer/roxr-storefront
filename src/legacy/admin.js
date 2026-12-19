@@ -29,7 +29,7 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     name: row.name,
     price: Number(row.price_paise) / 100,
     compareAt: Number(row.compare_at_paise || 0) / 100,
-    tag: row.tag || '', gender: row.gender || 'Unisex', fit: row.fit || '', sku: row.sku || '',
+    tag: row.tag || '', gender: row.gender || 'Unisex', fit: row.fit || '', sku: row.sku || '', sizeChartCategory: row.size_chart_category || '',
     colors: row.colors || [], images: row.images || [], image: (row.images || [])[0] || '',
     badge: row.badge || '', description: row.description || '', slug: row.slug || '',
     seoTitle: row.seo_title || '', seoDescription: row.seo_description || '',
@@ -688,7 +688,7 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
       colors: product.colors || [], images: productImages(product), badge: product.badge || '',
       description: product.description || '', slug: product.slug, published: product.published !== false,
       archived: product.archived === true, seo_title: product.seoTitle || '',
-      seo_description: product.seoDescription || '', sku: product.sku || '',
+      seo_description: product.seoDescription || '', sku: product.sku || '', size_chart_category: product.sizeChartCategory || '',
       stock: SIZES.reduce((sum, size) => sum + Number(product.sizes?.[size] || 0), 0),
     };
     const stocks = Object.fromEntries(SIZES.map(size => [size, Math.max(0, Math.floor(Number(product.sizes?.[size] || 0)))]));
