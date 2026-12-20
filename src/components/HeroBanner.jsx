@@ -9,7 +9,7 @@ const HERO_SLIDES = [
 
 const slideMarkup = (slide, eager) =>
   slide === HERO_SLIDES[0]
-    ? pictureHtml('campaign/hero-desktop', {
+    ? pictureHtml('campaign/roxr-hero-streetwear', {
         eager,
         className: 'rx-hero-image',
         alt: 'ROXR streetwear campaign',

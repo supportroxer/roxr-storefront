@@ -297,9 +297,9 @@ html[data-roxr-theme='dark'] .mega-weight i { background: rgba(255, 255, 255, 0.
 /* ---------- Hero ---------- */
 .rx-hero { position: relative; overflow: hidden; background: #141416; aspect-ratio: 21 / 9; min-height: 320px; }
 .rx-hero-media, .rx-hero-media .roxr-picture, .rx-hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rx-hero-media img { object-fit: cover; object-position: 34% 22%; }
-.rx-hero-x { position: absolute; right: -6%; top: -12%; width: 58%; height: 124%; fill: var(--rx-red); opacity: 0.22; pointer-events: none; }
-.rx-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.08) 55%, rgba(0, 0, 0, 0.18)); pointer-events: none; }
+.rx-hero-media img { object-fit: cover; object-position: 38% 22%; }
+.rx-hero-x { position: absolute; left: -6%; right: auto; top: -12%; width: 58%; height: 124%; fill: var(--rx-red); opacity: 0.9; pointer-events: none; }
+.rx-hero-shade { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(240, 240, 240, 0.97) 0%, rgba(240, 240, 240, 0.9) 18%, rgba(240, 240, 240, 0) 44%), linear-gradient(90deg, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 42%); pointer-events: none; }
 .rx-hero-promo {
   position: absolute;
   inset: 0;
@@ -317,24 +317,25 @@ html[data-roxr-theme='dark'] .mega-weight i { background: rgba(255, 255, 255, 0.
   font-weight: 400;
   font-size: clamp(54px, 7.5vw, 112px);
   line-height: 0.95;
-  color: #ffffff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  color: #151515;
+  text-shadow: none;
   margin: 0;
 }
 .roxr-hero-headline em { font-style: normal; color: var(--rx-red); }
-.roxr-hero-offer { margin: 10px 0 0; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; color: #ffffff; }
+.roxr-hero-offer { margin: 10px 0 0; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; color: #151515; }
 .roxr-hero-offer b { font-size: 2.7em; font-weight: 900; color: var(--rx-red); line-height: 0.95; letter-spacing: 0; }
-.roxr-hero-cashback { margin: 0; font-size: 18px; font-weight: 800; color: #ffffff; }
+.roxr-hero-cashback { margin: 0; font-size: 18px; font-weight: 800; color: #151515; }
 .roxr-hero-cashback b { color: var(--rx-red); }
 .roxr-hero-voucher {
-  display: inline-flex; align-items: center; gap: 12px; min-height: 52px;
-  padding: 10px 18px; margin-top: 8px;
-  background: var(--rx-red); color: #fff; border: 0; border-radius: 10px;
-  cursor: pointer; box-shadow: 0 8px 22px rgba(225, 6, 0, 0.4);
+  display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+  column-gap: 14px; align-items: center; min-height: 56px;
+  padding: 10px 20px; margin-top: 8px;
+  background: var(--rx-red); color: #fff; border: 0; border-radius: 8px;
+  cursor: pointer; box-shadow: 0 8px 22px rgba(225, 6, 0, 0.4), inset 0 0 0 2px rgba(255, 255, 255, 0.28);
 }
-.roxr-hero-voucher svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.roxr-hero-voucher-amount { font: 800 24px var(--roxr-font-display); line-height: 1; }
-.roxr-hero-voucher-label { font-size: 11px; font-weight: 800; letter-spacing: 0.18em; }
+.roxr-hero-voucher svg { grid-row: 1 / 3; width: 34px; height: 34px; padding-right: 14px; border-right: 1px dashed rgba(255, 255, 255, 0.75); fill: none; stroke: currentColor; stroke-width: 1.6; box-sizing: content-box; }
+.roxr-hero-voucher-amount { grid-row: 1; align-self: end; text-align: left; font: 800 26px var(--roxr-font-display); line-height: 1; }
+.roxr-hero-voucher-label { grid-row: 2; align-self: start; text-align: left; font-size: 11px; font-weight: 800; letter-spacing: 0.34em; }
 .roxr-hero-code-pill {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
   padding: 8px 16px; background: #111111; color: #ffffff;
@@ -360,9 +361,10 @@ html[data-roxr-theme='dark'] .mega-weight i { background: rgba(255, 255, 255, 0.
   background: rgba(255, 255, 255, 0.55);
 }
 .rx-hero-dots .roxr-hero-dot.active::before { width: 28px; background: var(--rx-red); }
+.section-wrap, .products-section, .shop-categories { background-color: #ffffff; }
 @media (max-width: 1023px) {
   .rx-hero { aspect-ratio: 1.32; min-height: 0; }
-  .rx-hero-x { width: 72%; opacity: 0.75; }
+  .rx-hero-x { width: 72%; opacity: 0.45; }
   .rx-hero-promo { align-items: flex-end; justify-content: flex-start; padding: 18px 16px 40px; max-width: none; }
   .roxr-hero-headline { font-size: clamp(32px, 10vw, 50px); text-align: right; }
   .roxr-hero-offer { font-size: 12px; }
@@ -378,7 +380,7 @@ html[data-roxr-theme='dark'] .rx-hero-shade {
     radial-gradient(640px 420px at 70% 42%, rgba(225, 6, 0, 0.38), transparent 62%),
     linear-gradient(90deg, rgba(5, 5, 8, 0.92) 26%, rgba(5, 5, 8, 0.25) 62%, rgba(5, 5, 8, 0.45));
 }
-html[data-roxr-theme='dark'] .rx-hero-x { opacity: 0.18; }
+html[data-roxr-theme='dark'] .rx-hero-x { left: auto; right: -6%; opacity: 0.18; }
 html[data-roxr-theme='dark'] .rx-hero-promo { align-items: flex-start; text-align: left; }
 html[data-roxr-theme='dark'] .roxr-hero-headline { color: #f3ead8; text-shadow: 0 0 26px rgba(225, 6, 0, 0.45); }
 html[data-roxr-theme='dark'] .roxr-hero-headline em { color: var(--rx-red); }
