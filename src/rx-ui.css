@@ -299,7 +299,8 @@ html[data-roxr-theme='dark'] .mega-weight i { background: rgba(255, 255, 255, 0.
 .rx-hero-media, .rx-hero-media .roxr-picture, .rx-hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rx-hero-media img { object-fit: cover; object-position: 100% 22%; }
 .rx-hero-x { position: absolute; left: -6%; right: auto; top: -12%; width: 58%; height: 124%; fill: var(--rx-red); opacity: 0.9; pointer-events: none; z-index: 1; }
-.rx-hero-shade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, rgba(243, 243, 243, 0.34) 0%, rgba(243, 243, 243, 0.42) 42%, rgba(240, 240, 240, 0.94) 74%, rgba(240, 240, 240, 0.98) 100%); pointer-events: none; }
+.rx-hero-shade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, rgba(243, 243, 243, 0.18) 0%, rgba(243, 243, 243, 0.3) 42%, rgba(240, 240, 240, 0.94) 74%, rgba(240, 240, 240, 0.98) 100%); pointer-events: none; }
+html:not([data-roxr-theme='dark']) .rx-hero-media img { transform: scaleX(-1); }
 .rx-hero-promo {
   position: absolute;
   z-index: 2;

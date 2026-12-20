@@ -357,9 +357,7 @@ const syncThemeButtons=()=>{const dark=document.documentElement.dataset.roxrThem
 const setTheme=(theme,persist=true)=>{document.documentElement.dataset.roxrTheme=theme;document.documentElement.style.colorScheme=theme;if(persist){try{localStorage.setItem('roxr-theme',theme)}catch{ /* best-effort */ }}syncThemeButtons()};
 themeButtons.forEach(b=>b.addEventListener('click',()=>setTheme(document.documentElement.dataset.roxrTheme==='dark'?'light':'dark')));
 syncThemeButtons();
-const themeMedia=matchMedia('(prefers-color-scheme: dark)');
-const onThemeMedia=event=>{let saved=null;try{saved=localStorage.getItem('roxr-theme')}catch{ /* best-effort */ }if(!saved)setTheme(event.matches?'dark':'light',false)};
-if(themeMedia.addEventListener)themeMedia.addEventListener('change',onThemeMedia);else if(themeMedia.addListener)themeMedia.addListener(onThemeMedia);
+// Default theme is light (see theme-init.js); the toggle is the only switch.
 // Mobile category sheet + slide-in drawer (reuse the .drawer overlay/focus system).
 // Panels stay inside the React header tree (delegation); rx-ui.css lowers the
 // shared overlay below the header stacking context so panels stay clickable.

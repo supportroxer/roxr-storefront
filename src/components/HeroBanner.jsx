@@ -3,13 +3,13 @@ import { pictureHtml } from '../lib/picture.js';
 
 const HERO_SLIDES = [
   'campaign:hero',
-  'categories/mens-streetwear-hero-ai',
   'categories/women-hero-ai',
+  'campaign/roxr-hero-streetwear',
 ];
 
 const slideMarkup = (slide, eager) =>
   slide === HERO_SLIDES[0]
-    ? pictureHtml('campaign/roxr-hero-streetwear', {
+    ? pictureHtml('categories/mens-streetwear-hero-ai', {
         eager,
         className: 'rx-hero-image',
         alt: 'ROXR streetwear campaign',
