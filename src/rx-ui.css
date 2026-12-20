@@ -665,7 +665,9 @@ html[data-roxr-theme='dark'] .social-strip,
 html[data-roxr-theme='dark'] .final-cta { background: #0b0b0d; color: #ffffff; }
 html[data-roxr-theme='dark'] .full-look h2, html[data-roxr-theme='dark'] .fit-promo h2,
 html[data-roxr-theme='dark'] .social-strip h2, html[data-roxr-theme='dark'] .final-cta h2 { color: #ffffff; }
-html[data-roxr-theme='dark'] .fit-promo-copy { color: #ffffff; }
+html[data-roxr-theme='dark'] .fit-promo-copy { color: #ffffff; background: transparent; }
+html[data-roxr-theme='dark'] .fit-promo-copy .eyebrow { color: #a7a7ad; }
+html[data-roxr-theme='dark'] .fit-promo-mark { color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
 html[data-roxr-theme='dark'] .fit-promo-copy h2 { color: #ffffff; }
 html[data-roxr-theme='dark'] .fit-promo-copy h2 em { color: #a7a7ad; }
 html[data-roxr-theme='dark'] .fit-promo-copy > p:not(.eyebrow) { color: #a7a7ad !important; }
