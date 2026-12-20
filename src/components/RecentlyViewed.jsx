@@ -85,7 +85,6 @@ function renderCards(list) {
     const discount = compare > price * 100 ? Math.round((1 - (price * 100) / compare) * 100) : 0;
     return `<button class="roxr-recent-card" type="button" data-product-id="${id}" aria-label="View ${name}">
       ${pictureHtml(image, { alt: name, sizes: '(max-width: 767px) 132px, 170px', width: 480, context: 'recently-viewed', productId: product.id })}
-      <span class="roxr-recent-name">${name}</span>
       <div class="roxr-recent-price-strip"><span class="roxr-recent-price">₹${price.toLocaleString('en-IN')}</span>${discount ? `<s>₹${(compare / 100).toLocaleString('en-IN')}</s><b>-${discount}%</b>` : ''}</div>
     </button>`;
   }).join('');

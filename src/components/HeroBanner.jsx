@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import markup from '../templates/hero-banner.html?raw';
-import HtmlFragment from './HtmlFragment.jsx';
 import { pictureHtml } from '../lib/picture.js';
 
 const HERO_SLIDES = [
@@ -13,12 +11,12 @@ const slideMarkup = (slide, eager) =>
   slide === HERO_SLIDES[0]
     ? pictureHtml('campaign/hero-desktop', {
         eager,
-        className: 'roxr-hero-image',
+        className: 'rx-hero-image',
         alt: 'ROXR streetwear campaign',
         sizes: '100vw',
         width: 1600,
       })
-    : pictureHtml(slide, { eager, className: 'roxr-hero-image', sizes: '100vw', width: 1280, alt: 'ROXR streetwear campaign' });
+    : pictureHtml(slide, { eager, className: 'rx-hero-image', sizes: '100vw', width: 1280, alt: 'ROXR streetwear campaign' });
 
 export default function HeroBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -52,7 +50,7 @@ export default function HeroBanner() {
       if (!amount || !label) return;
       label.textContent = 'COPIED';
       try { await navigator.clipboard.writeText(amount); }
-      catch { /* clipboard unavailable (insecure/headless) — label still confirms the tap */ }
+      catch { /* clipboard unavailable — label still confirms the tap */ }
       window.setTimeout(() => { label.textContent = 'VOUCHER'; }, 1600);
     };
     voucher?.addEventListener('click', onVoucher);
@@ -71,7 +69,6 @@ export default function HeroBanner() {
     };
     dots?.addEventListener('click', onDotClick);
     pill?.addEventListener('click', onCopy);
-    // Pause the carousel while it is hovered, touched or the tab is hidden.
     const media = document.querySelector('#roxr-hero-media');
     const pause = () => stopAutoplay();
     const resume = () => { if (!document.hidden) startAutoplay(); };
@@ -123,9 +120,39 @@ export default function HeroBanner() {
     });
   }, [activeIndex]);
 
-  const initialMarkup = markup.replace(
-    '<div class="roxr-hero-media" id="roxr-hero-media"></div>',
-    `<div class="roxr-hero-media" id="roxr-hero-media">${slideMarkup(HERO_SLIDES[0], true)}</div>`
+  return (
+    <section className="rx-hero" aria-label="Hero promotion">
+      <div
+        className="rx-hero-media"
+        id="roxr-hero-media"
+        dangerouslySetInnerHTML={{ __html: slideMarkup(HERO_SLIDES[0], true) }}
+      />
+      <svg className="rx-hero-x" viewBox="0 0 600 600" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M-40 140 L520 460 L470 540 L-60 230 Z" />
+        <path d="M180 -40 L620 300 L540 360 L110 20 Z" opacity="0.85" />
+      </svg>
+      <div className="rx-hero-shade" aria-hidden="true" />
+      <div className="rx-hero-promo">
+        <h1 className="roxr-hero-headline" id="roxr-hero-headline">OWN YOUR <em>CHAOS.</em></h1>
+        <p className="roxr-hero-offer" id="roxr-hero-offer">FLAT <b>25%</b> OFF</p>
+        <p className="roxr-hero-cashback" id="roxr-hero-cashback">+<b>10%</b> CASHBACK</p>
+        <button className="roxr-hero-voucher" id="roxr-hero-voucher" type="button" aria-label="Copy voucher amount">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M12 8s-4.5.2-4.5-2.2C7.5 3.4 9 3 10 3.7 11.4 4.7 12 8 12 8zm0 0s4.5.2 4.5-2.2C16.5 3.4 15 3 14 3.7 12.6 4.7 12 8 12 8z" /></svg>
+          <span className="roxr-hero-voucher-amount" id="roxr-hero-voucher-amount">₹500</span>
+          <span className="roxr-hero-voucher-label" id="roxr-hero-voucher-label">VOUCHER</span>
+        </button>
+        <button className="roxr-hero-code-pill" id="roxr-hero-code-pill" type="button" aria-label="Copy coupon code">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H4v12h16V6z" /><path d="M8 10h8M8 14h8" /></svg>
+          <span className="roxr-hero-code-label">USE CODE:</span>
+          <code id="roxr-hero-code">ROXR25</code>
+          <span className="roxr-hero-code-action" id="roxr-hero-code-action">COPY</span>
+        </button>
+      </div>
+      <div className="roxr-hero-dots rx-hero-dots" id="roxr-hero-dots" role="tablist" aria-label="Carousel slides">
+        <button className="roxr-hero-dot active" id="roxr-hero-dot-0" type="button" role="tab" aria-selected="true" aria-label="Slide 1" />
+        <button className="roxr-hero-dot" id="roxr-hero-dot-1" type="button" role="tab" aria-selected="false" aria-label="Slide 2" />
+        <button className="roxr-hero-dot" id="roxr-hero-dot-2" type="button" role="tab" aria-selected="false" aria-label="Slide 3" />
+      </div>
+    </section>
   );
-  return <HtmlFragment markup={initialMarkup} className="roxr-hero-banner-wrapper" />;
 }

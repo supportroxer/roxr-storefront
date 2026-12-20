@@ -68,15 +68,15 @@ export default function CategoryChips() {
   };
 
   return (
-    <section className="roxr-category-chips" aria-label="Shop by category">
-      <div className="roxr-chip-scroll" id="roxr-category-scroll">
+    <section className="rx-chips" aria-label="Shop by category">
+      <div className="rx-chip-scroll roxr-rail" id="roxr-category-scroll">
         {chips.map((chip, index) => {
           const label = chip.label;
           const tagFilter = chip.filter || label;
           return (
             <button
               type="button"
-              className={`roxr-category-chip${activeFilter === label ? ' active' : ''}`}
+              className={`rx-chip${activeFilter === label ? ' active' : ''}`}
               data-label={label}
               data-tag-filter={tagFilter}
               id={`roxr-chip-${index + 1}`}
@@ -84,8 +84,8 @@ export default function CategoryChips() {
               aria-pressed={activeFilter === label ? 'true' : 'false'}
               onClick={handleChipClick}
             >
-              <Picture name={CHIP_IMAGES[label] || 'categories/men-core-tee'} alt="" sizes="(max-width: 768px) 104px, 120px" width={264} eager />
-              <span className="roxr-category-chip-label" id={`roxr-chip-${index + 1}-label`}>{label}</span>
+              <Picture name={CHIP_IMAGES[label] || 'categories/men-core-tee'} alt="" sizes="(max-width: 768px) 120px, 150px" width={300} />
+              <span className="rx-chip-label" id={`roxr-chip-${index + 1}-label`}>{label}</span>
             </button>
           );
         })}
