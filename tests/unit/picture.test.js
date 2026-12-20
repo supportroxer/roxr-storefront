@@ -13,6 +13,13 @@ describe('shared picture helper', () => {
     expect(imageUrl('https://example.com/a.jpg')).toBe('https://example.com/a.jpg');
   });
 
+  it('uses the real remote URL for http and storage refs instead of the neutral placeholder', () => {
+    const remote = pictureHtml('https://example.com/uploaded/tee.jpg', { alt: 'Tee' });
+    expect(remote).toContain('src="https://example.com/uploaded/tee.jpg"');
+    expect(remote).not.toContain('neutral-640');
+    expect(remote).toContain('data-neutral-image');
+  });
+
   it('emits AVIF, WebP and JPEG sources with reserved dimensions', () => {
     const html = pictureHtml('categories/men-core-tee', { alt: 'Tee', sizes: '50vw', eager: true });
     expect(html).toContain('type="image/avif"');

@@ -1,5 +1,6 @@
 import { escapeHtml } from './sanitize.js';
 import { imageManifest } from './image-manifest.js';
+import { imageUrl } from './images.js';
 
 const aliases = {
   neutral: 'neutral',
@@ -60,6 +61,28 @@ export function imageSrc(value, width = 640, format = 'webp') {
 }
 
 export function pictureHtml(value, options = {}) {
+  // Remote admin uploads (http or storage: refs with no local match) must use
+  // their real URL; resolving them to the local neutral entry would show the
+  // placeholder forever even though the photo exists in Storage.
+  const rawValue = String(value ?? '').trim();
+  if (/^https?:\/\//i.test(rawValue) || rawValue.startsWith('storage:')) {
+    const remoteUrl = imageUrl(rawValue, options.width || 640);
+    if (remoteUrl && /^https?:\/\//i.test(remoteUrl)) {
+      const attrs = [
+        `class="roxr-image${options.eager ? ' is-loaded' : ''}${options.className ? ` ${escapeHtml(options.className)}` : ''}"`,
+        `src="${escapeHtml(remoteUrl)}"`,
+        `alt="${escapeHtml(options.alt || '')}"`,
+        `loading="${options.eager ? 'eager' : 'lazy'}"`,
+        'decoding="async"',
+        options.eager ? 'fetchpriority="high"' : '',
+        options.extra || '',
+        options.context ? `data-img-context="${escapeHtml(options.context)}"` : '',
+        options.productId ? `data-product-id="${escapeHtml(String(options.productId))}"` : '',
+        'data-neutral-image'
+      ].filter(Boolean).join(' ');
+      return `<img ${attrs} />`;
+    }
+  }
   const key = resolveImageKey(value);
   const entry = imageManifest[key] || imageManifest.neutral;
   const widths = Object.keys(entry.files)
