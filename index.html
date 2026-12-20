@@ -12,14 +12,7 @@
     <title>ROXR — Own Your Chaos</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://roxr-storefront.supportroxer.workers.dev/" />
-    <script>
-      try {
-        const saved = localStorage.getItem('roxr-theme');
-        const theme = saved === 'dark' || saved === 'light' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.dataset.roxrTheme = theme;
-        document.documentElement.style.colorScheme = theme;
-      } catch {}
-    </script>
+    <script src="/theme-init.js"></script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Store","name":"ROXR","url":"/","image":"/favicon.svg","description":"Indian streetwear for those who don't follow the crowd."}
     </script>
