@@ -1,8 +1,8 @@
 // Launch content is stored in store_settings.data. These defaults keep a fresh
 // store usable before an admin edits anything; none of them are demo copy.
 export const defaultSettings = {
-  heroTop: 'STYLE THAT',
-  heroEm: 'SPEAKS.',
+  heroTop: 'OWN YOUR',
+  heroEm: 'CHAOS.',
   heroSub: 'Everyday essentials. Elevated streetwear. Made for your movement.',
   announcement: 'NEW DROP · FIND YOUR FIT',
   dropNote: 'Fresh styles. Same attitude.',

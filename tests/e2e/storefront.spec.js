@@ -91,7 +91,7 @@ test('desktop keeps horizontal nav and hover mega menus in one row; hamburger is
   const men = page.locator('[data-nav-toggle]').filter({ hasText: 'Men' }).first();
   await expect(men).toBeVisible();
   await men.hover();
-  await expect(page.locator('#roxr-submenu-men')).toBeVisible();
+  await expect(page.locator('#roxr-submenu')).toBeVisible();
   const nav = page.locator('#roxr-main-nav');
   const box = await nav.boundingBox();
   expect(box.height).toBeLessThan(72);
