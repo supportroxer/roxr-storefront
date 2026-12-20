@@ -179,7 +179,7 @@ export function logImageFailure(image, category, extra = {}) {
 function stateFor(image) {
   let state = imgState.get(image);
   if (!state) {
-    state = { retries: 0, fallbackTried: false, timer: null };
+    state = { retries: 0, fallbackTried: false, timer: null, stepped: new Set() };
     imgState.set(image, state);
   }
   return state;
@@ -209,8 +209,45 @@ function scheduleRetry(image, state) {
   }, delay);
 }
 
+const STORAGE_VARIANT_WIDTHS = [1600, 1280, 960, 640, 480, 320];
+
+// Partial admin uploads may only have generated smaller variants (e.g. up to
+// 640w while the storefront asks for 1280w). Probe descending variants of the
+// same storage object before giving up to the branded fallback.
+export function stepDownCandidate(image, state) {
+  const src = image.dataset?.imgOriginalSrc || image.getAttribute?.('src') || image.currentSrc || '';
+  const match = String(src).match(/-(\d+)\.webp(?:\?.*)?$/);
+  if (!match) return null;
+  const current = Number(match[1]);
+  const width = STORAGE_VARIANT_WIDTHS.find(w => w < current && !state.stepped.has(w));
+  if (!width) return null;
+  return { width, url: String(src).replace(/-\d+\.webp(?:\?.*)?$/, `-${width}.webp`) };
+}
+
+function tryStepDown(image, state) {
+  const candidate = stepDownCandidate(image, state);
+  if (!candidate) return false;
+  state.stepped.add(candidate.width);
+  logImageFailure(image, 'stepdown-' + candidate.width, {});
+  const probe = new Image();
+  probe.onload = () => {
+    if (!image.isConnected) return;
+    state.fallbackTried = false;
+    state.retries = 0;
+    delete image.dataset.imgRetry;
+    image.dataset.imgOriginalSrc = candidate.url;
+    image.closest('picture')?.querySelectorAll('source')?.forEach(s => s.remove());
+    image.removeAttribute('srcset');
+    image.src = candidate.url;
+  };
+  probe.onerror = () => tryStepDown(image, state);
+  probe.src = candidate.url;
+  return true;
+}
+
 function applyFallback(image, state) {
   if (state.fallbackTried) { image.classList.add('is-loaded'); return; }
+  if (tryStepDown(image, state)) return;
   state.fallbackTried = true;
   logImageFailure(image, 'fallback', { retries: state.retries });
   image.closest('picture')?.querySelectorAll('source')?.forEach(s => s.remove());

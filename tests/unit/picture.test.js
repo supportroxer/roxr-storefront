@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { artPictureHtml, imageSrc, pictureHtml, resolveImageKey } from '../../src/lib/picture.js';
+import { artPictureHtml, imageSrc, pictureHtml, resolveImageKey, stepDownCandidate } from '../../src/lib/picture.js';
 import { imageUrl } from '../../src/lib/images.js';
 
 describe('shared picture helper', () => {
@@ -23,6 +23,15 @@ describe('shared picture helper', () => {
     expect(html).toContain('decoding="async"');
     expect(html).toContain('fetchpriority="high"');
     expect(html).toContain('alt="Tee"');
+  });
+
+  it('steps down missing storage variants to the largest smaller width', () => {
+    const image = { dataset: { imgOriginalSrc: 'https://x.supabase.co/storage/v1/object/public/product-images/abc123-1280.webp' }, getAttribute: () => null, currentSrc: '' };
+    expect(stepDownCandidate(image, { stepped: new Set() })).toEqual({ width: 960, url: 'https://x.supabase.co/storage/v1/object/public/product-images/abc123-960.webp' });
+    expect(stepDownCandidate(image, { stepped: new Set([960]) }).width).toBe(640);
+    expect(stepDownCandidate(image, { stepped: new Set([960, 640, 480, 320]) })).toBeNull();
+    const local = { dataset: {}, getAttribute: () => '/images/categories/men-core-tee-480.avif', currentSrc: '' };
+    expect(stepDownCandidate(local, { stepped: new Set() })).toBeNull();
   });
 
   it('provides separate mobile and desktop hero crops', () => {
