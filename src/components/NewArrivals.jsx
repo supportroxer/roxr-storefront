@@ -21,8 +21,8 @@ export default function NewArrivals() {
     window.ROXRStore.openProduct(id);
   };
   return (
-    <section className="section-wrap" id="new-arrivals" aria-labelledby="new-arrivals-title">
-      <div className="section-heading">
+    <section className="rx-arrivals section-wrap" id="new-arrivals" aria-labelledby="new-arrivals-title">
+      <div className="rx-arrivals-head section-heading">
         <div>
           <p className="eyebrow">JUST LANDED</p>
           <h2 id="new-arrivals-title">NEW <em>ARRIVALS.</em></h2>
