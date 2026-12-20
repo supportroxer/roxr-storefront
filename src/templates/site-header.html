@@ -12,7 +12,14 @@
   </div>
 
   <div class="roxr-header-actions">
-    <button class="roxr-icon-button search-open" aria-label="Search products" id="roxr-search-open">
+    <div class="roxr-header-search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="roxr-header-search-input" type="search" placeholder="Search ROXR" aria-label="Search products" autocomplete="off" />
+    </div>
+    <button type="button" class="roxr-theme-toggle" id="roxr-theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.2A8.5 8.5 0 1 1 10.8 4 6.8 6.8 0 0 0 20 13.2z"/></svg>
+    </button>
+    <button class="roxr-icon-button search-open roxr-icon-search-mobile" aria-label="Search products" id="roxr-search-open">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m21 21-4.3-4.3"/></svg>
     </button>
     <button class="roxr-icon-button heart-open" aria-label="Open saved items" id="roxr-heart-open">
@@ -34,9 +41,11 @@
         Men <span aria-hidden="true">+</span>
       </button>
       <div class="mega-menu" id="roxr-submenu-men" hidden>
-        <a href="#best" data-collection-category="All" data-gender="Men">All men</a>
-        <a href="#best" data-collection-category="T-Shirt" data-gender="Men">Tees &amp; polos</a>
-        <a href="#best" data-collection-category="Hoodie" data-gender="Men">Hoodies</a>
+        <a href="#best" data-collection-category="CORE TEE" data-gender="Men" class="mega-card"><span><b>Round Neck</b><small>Everyday Combed Cotton</small><em>180 GSM · LIGHT</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="1" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a href="#best" data-collection-category="OVERSIZED" data-gender="Men" class="mega-card"><span><b>Oversized</b><small>Heavyweight Streetwear</small><em>240 GSM · HEAVYWEIGHT</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="3" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a href="#best" data-collection-category="Drop Shoulder" data-gender="Men" class="mega-card"><span><b>Drop Shoulder</b><small>Relaxed Street Fit</small><em>220 GSM · MID-HEAVY</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="2" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a href="#best" data-collection-category="Acid Wash" data-gender="Men" class="mega-card"><span><b>Acid Wash</b><small>Vintage Distressed</small><em>240 GSM · HEAVYWEIGHT</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="3" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <p class="mega-guide">Fabric guide: LIGHT 180 GSM · MID-HEAVY 200–220 GSM · HEAVYWEIGHT 240 GSM</p>
       </div>
     </div>
     <div class="main-nav-item" data-mega-item>
@@ -44,15 +53,59 @@
         Women <span aria-hidden="true">+</span>
       </button>
       <div class="mega-menu" id="roxr-submenu-women" hidden>
-        <a href="#best" data-collection-category="All" data-gender="Women">All women</a>
-        <a href="#best" data-collection-category="Crop Top" data-gender="Women">Tops</a>
-        <a href="#best" data-collection-category="Hoodie" data-gender="Women">Hoodies</a>
+        <a href="#best" data-collection-category="CORE TEE" data-gender="Women" class="mega-card"><span><b>Round Neck</b><small>Soft Everyday Cotton</small><em>180 GSM · LIGHT</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="1" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a href="#best" data-collection-category="OVERSIZED" data-gender="Women" class="mega-card"><span><b>Oversized</b><small>Boxy Comfort Fit</small><em>220 GSM · MID-HEAVY</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="2" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a href="#best" data-collection-category="Drop Shoulder" data-gender="Women" class="mega-card"><span><b>Drop Shoulder</b><small>Casual Relaxed Drape</small><em>200 GSM · MID-HEAVY</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="2" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a href="#best" data-collection-category="CROP TOP" data-gender="Women" class="mega-card"><span><b>Crop Top</b><small>Sculpted Stretch Cotton</small><em>180 GSM · LIGHT</em></span><svg class="mega-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="mega-weight" data-weight="1" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <p class="mega-guide">Fabric guide: LIGHT 180 GSM · MID-HEAVY 200–220 GSM · HEAVYWEIGHT 240 GSM</p>
       </div>
     </div>
-    <a class="main-nav-all" href="#best" data-filter="All">Collections</a>
-    <a class="main-nav-all" href="#new-arrivals">New Arrivals</a>
-    <a class="main-nav-all" href="#best" data-filter="All">Bestsellers</a>
+    <a class="main-nav-all roxr-nav-home" href="#home">Home</a>
+    <button type="button" class="main-nav-all main-nav-shop" id="roxr-nav-shop-link">Shop</button>
+    <a class="main-nav-all roxr-nav-extra" href="#best" data-filter="All">Collections</a>
+    <a class="main-nav-all roxr-nav-extra" href="#new-arrivals">New Arrivals</a>
+    <a class="main-nav-all roxr-nav-extra" href="#best" data-filter="All">Bestsellers</a>
+    <button type="button" class="main-nav-all main-nav-utility" data-feature="track">Track Order</button>
     <button type="button" class="main-nav-all main-nav-utility heart-open">Saved items</button>
     <button type="button" class="main-nav-all main-nav-utility" data-feature="account">Account</button>
   </nav>
+
+  <div class="drawer mobile-category-sheet" id="mobile-category-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-category-title" aria-hidden="true" inert>
+    <div class="mobile-category-head">
+      <h2 id="mobile-category-title">Shop by category</h2>
+      <button type="button" class="close-drawer" id="mobile-category-close" aria-label="Close categories">×</button>
+    </div>
+    <div class="mobile-gender-toggle" role="tablist" aria-label="Category audience">
+      <button type="button" role="tab" data-mobile-gender="Men" aria-selected="true" class="active">MEN</button>
+      <button type="button" role="tab" data-mobile-gender="Women" aria-selected="false">WOMEN</button>
+    </div>
+    <div class="mobile-category-cards" data-mobile-category-cards></div>
+    <div class="mobile-category-chips" aria-label="Quick categories">
+      <button type="button" data-mobile-chip="CORE TEE">Round Neck</button>
+      <button type="button" data-mobile-chip="OVERSIZED">Oversized</button>
+      <button type="button" data-mobile-chip="CROP TOP">Crop Top</button>
+      <button type="button" data-mobile-chip="POLO">Polo</button>
+    </div>
+    <p class="mega-guide">Fabric guide: LIGHT 180 GSM · MID-HEAVY 200–220 GSM · HEAVYWEIGHT 240 GSM</p>
+  </div>
+
+  <aside class="drawer mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" aria-hidden="true" inert>
+    <div class="drawer-head"><div><p class="eyebrow">ROXR · MENU</p><h2>OWN YOUR CHAOS.</h2></div><button class="close-drawer" id="mobile-nav-close" aria-label="Close menu">×</button></div>
+    <nav class="mobile-nav-list" aria-label="Quick links">
+      <button type="button" data-mobile-nav-link="new"><span aria-hidden="true">✦</span><span>New Arrivals &amp; Best Sellers</span><b aria-hidden="true">›</b></button>
+      <button type="button" data-feature="track"><span aria-hidden="true">◎</span><span>Track Your Order</span><b aria-hidden="true">›</b></button>
+      <button type="button" data-feature="size"><span aria-hidden="true">▦</span><span>Size &amp; GSM Fabric Guide</span><b aria-hidden="true">›</b></button>
+      <button type="button" data-feature="returns"><span aria-hidden="true">↩</span><span>Easy 7-Day Returns &amp; Exchange</span><b aria-hidden="true">›</b></button>
+      <button type="button" data-feature="contact"><span aria-hidden="true">✉</span><span>WhatsApp &amp; Customer Support</span><b class="mobile-nav-hot">HOT</b></button>
+      <button type="button" class="heart-open"><span aria-hidden="true">♡</span><span>Saved Items</span><b aria-hidden="true">›</b></button>
+      <button type="button" class="roxr-theme-toggle mobile-nav-theme" aria-label="Switch to dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.2A8.5 8.5 0 1 1 10.8 4 6.8 6.8 0 0 0 20 13.2z"/></svg><span>Dark theme</span></button>
+    </nav>
+    <button type="button" class="button button-dark mobile-nav-shopall" id="mobile-nav-shopall">SHOP ALL COLLECTIONS ↗</button>
+    <div class="mobile-nav-social">
+      <a href="#" data-social-link aria-label="ROXR on Instagram">◎</a>
+      <a href="#" data-social-link aria-label="ROXR on Facebook">f</a>
+      <a href="#" data-social-link aria-label="ROXR on WhatsApp">WA</a>
+    </div>
+    <p class="mobile-nav-foot">OWN YOUR CHAOS. • ROXR STREETWEAR</p>
+  </aside>
 </header>

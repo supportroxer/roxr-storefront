@@ -27,7 +27,7 @@ const featuredFallback = () => {
       return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
     })
     .slice(0, 4)
-    .map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, image: (Array.isArray(p.images) && p.images[0]) || p.image || '' }));
+    .map(p => ({ id: p.id, name: p.name, price: Number(p.price) || 0, compareAtPaise: Number(p.compareAtPaise) || 0, image: (Array.isArray(p.images) && p.images[0]) || p.image || '' }));
 };
 
 export default function RecentlyViewed() {
@@ -47,6 +47,7 @@ export default function RecentlyViewed() {
         id,
         name: detail.name || 'ROXR piece',
         price: Number(detail.price) || 0,
+        compareAtPaise: Number(detail.compareAtPaise) || 0,
         image,
         slug: detail.slug || '',
       };
@@ -80,9 +81,12 @@ function renderCards(list) {
     const name = escapeHtml(product.name);
     const image = escapeHtml(imageUrl(product.image, 264));
     const price = Number(product.price) || 0;
+    const compare = Number(product.compareAtPaise) || 0;
+    const discount = compare > price * 100 ? Math.round((1 - (price * 100) / compare) * 100) : 0;
     return `<button class="roxr-recent-card" type="button" data-product-id="${id}" aria-label="View ${name}">
       ${pictureHtml(image, { alt: name, sizes: '(max-width: 767px) 132px, 170px', width: 480, context: 'recently-viewed', productId: product.id })}
-      <div class="roxr-recent-price-strip"><span class="roxr-recent-price">₹${price.toLocaleString('en-IN')}</span></div>
+      <span class="roxr-recent-name">${name}</span>
+      <div class="roxr-recent-price-strip"><span class="roxr-recent-price">₹${price.toLocaleString('en-IN')}</span>${discount ? `<s>₹${(compare / 100).toLocaleString('en-IN')}</s><b>-${discount}%</b>` : ''}</div>
     </button>`;
   }).join('');
   scroll.querySelectorAll('.roxr-recent-card').forEach((card) => {

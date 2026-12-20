@@ -60,39 +60,30 @@ test('admin shell renders the login and all workspace sections', async ({ page }
   await expect(page.locator('#admin-mfa-gate')).toBeAttached();
 });
 
-test('hamburger Men/Women toggles expand one submenu and its links filter products', async ({ page }) => {
-  test.skip((page.viewportSize()?.width || 0) >= 1024, 'Hamburger only renders below 1024px; desktop uses hover mega menus.');
+test('mobile hamburger opens the drawer and the category sheet filters products', async ({ page }) => {
+  test.skip((page.viewportSize()?.width || 0) >= 768, 'Desktop header from 768px uses hover mega menus.');
   await page.goto('/');
   const hamburger = page.locator('#roxr-hamburger');
-  const men = page.locator('[data-nav-toggle]').filter({ hasText: 'Men' }).first();
-  const women = page.locator('[data-nav-toggle]').filter({ hasText: 'Women' }).first();
 
-  await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
   // Legacy bindings are attached once the lazy shells are mounted.
   await page.waitForFunction(() => document.documentElement.dataset.roxrReady === '1');
   await hamburger.click();
-  await expect(page.locator('#roxr-main-nav')).toHaveClass(/show/);
-  await expect(hamburger).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#mobile-nav-drawer')).toHaveClass(/open/);
 
-  await men.click();
-  await expect(men).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#roxr-submenu-men')).toBeVisible();
+  await page.locator('#mobile-nav-shopall').click();
+  await expect(page.locator('#mobile-category-sheet')).toHaveClass(/open/);
 
-  await women.click();
-  await expect(women).toHaveAttribute('aria-expanded', 'true');
-  await expect(men).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#roxr-submenu-men')).toBeHidden();
-  await expect(page.locator('#roxr-submenu-women')).toBeVisible();
+  await page.locator('[data-mobile-gender="Women"]').click();
+  await expect(page.locator('[data-mobile-category="CROP TOP"]')).toBeVisible();
 
-  await page.locator('#roxr-submenu-women a[data-collection-category]').first().click();
-  await expect(page.locator('#roxr-main-nav')).not.toHaveClass(/show/);
-  await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('[data-mobile-category="CROP TOP"]').click();
+  await expect(page.locator('#mobile-category-sheet')).not.toHaveClass(/open/);
   await expect(page.locator('#best')).toHaveClass(/is-gender-filter/);
   await expect(page.locator('#collection-count')).toContainText(/pieces?/);
 });
 
 test('desktop keeps horizontal nav and hover mega menus in one row; hamburger is hidden', async ({ page }) => {
-  test.skip((page.viewportSize()?.width || 0) < 1024, 'Desktop only.');
+  test.skip((page.viewportSize()?.width || 0) < 768, 'Desktop only.');
   await page.goto('/');
   await page.waitForFunction(() => document.documentElement.dataset.roxrReady === '1');
   const hamburger = page.locator('#roxr-hamburger');
@@ -146,9 +137,9 @@ test('saved drawer persists in localStorage and can add to bag or remove', async
   await page.reload();
   await expect(page.locator('#roxr-saved-badge')).toHaveText('1');
   if ((page.viewportSize()?.width || 0) < 640) {
-    // Phone header shows only search+bag; saved items lives in the menu.
+    // Phone header shows only search+bag; saved items lives in the drawer.
     await page.locator('#roxr-hamburger').click();
-    await page.locator('.main-nav-utility.heart-open').click();
+    await page.locator('#mobile-nav-drawer .heart-open').click();
   } else {
     await page.locator('#roxr-heart-open').click();
   }
@@ -254,6 +245,7 @@ test('every visible home button and link produces an observable effect', async (
       voucherLabel: document.querySelector('#roxr-hero-voucher-label')?.textContent || '',
       heroCounter: document.querySelector('.hero-index span:first-child')?.textContent || '',
       heroDot: [...document.querySelectorAll('.roxr-hero-dot')].findIndex((el) => el.classList.contains('active')),
+      theme: document.documentElement.dataset.roxrTheme || '',
       external: (window.__e2eOpens || []).length
     }));
 
