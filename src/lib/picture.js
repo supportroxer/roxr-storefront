@@ -308,6 +308,9 @@ export function handleImageError(image) {
   const currentSrc = image.currentSrc || '';
   if (currentSrc.endsWith(FALLBACK_IMAGE)) { image.classList.add('is-loaded'); return; }
   if (!image.dataset.imgOriginalSrc) image.dataset.imgOriginalSrc = image.getAttribute('src') || currentSrc;
+  // A missing storage variant (e.g. only <=640w was uploaded) always 404s at
+  // the requested width — skip same-URL retries and step down immediately.
+  if (/product-images\/[^\s"']*-\d+\.webp/i.test(currentSrc)) { applyFallback(image, state); return; }
   if (state.retries < IMG_RETRY_DELAYS_MS.length) { scheduleRetry(image, state); return; }
   applyFallback(image, state);
 }

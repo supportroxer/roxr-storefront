@@ -42,7 +42,7 @@ export default function FeaturedPicks() {
           return (
             <a className="category-tile" href="#best" key={product.id} aria-label={product.name} onClick={(e) => openProduct(e, product.id)}>
               <span className="category-tile-image">
-                <Picture name={image} alt={product.name} sizes="(max-width: 767px) 45vw, 300px" width={640} eager={index < 4} />
+                <Picture name={image} alt={product.name} sizes="(max-width: 767px) 45vw, 300px" width={640} eager />
               </span>
               <button type="button" className={`category-tile-heart${saved ? ' saved' : ''}`} aria-label={saved ? `Remove ${product.name} from saved items` : `Save ${product.name}`} aria-pressed={saved} onClick={async (e) => { e.preventDefault(); e.stopPropagation(); await window.ROXRStore?.toggleWishlist?.(product.id, e.currentTarget); setTick(t => t + 1); }}>{saved ? '♥' : '♡'}</button>
               <span className="category-tile-copy">

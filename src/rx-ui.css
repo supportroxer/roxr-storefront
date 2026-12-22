@@ -298,7 +298,6 @@ html[data-roxr-theme='dark'] .mega-weight i { background: rgba(255, 255, 255, 0.
 .rx-hero { position: relative; overflow: hidden; background: #f3f3f3; aspect-ratio: 21 / 9; min-height: 320px; }
 .rx-hero-media, .rx-hero-media .roxr-picture, .rx-hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rx-hero-media img { object-fit: cover; object-position: 100% 22%; }
-.rx-hero-x { position: absolute; left: -6%; right: auto; top: -12%; width: 58%; height: 124%; fill: var(--rx-red); opacity: 0.9; pointer-events: none; z-index: 1; }
 .rx-hero-shade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, rgba(243, 243, 243, 0.18) 0%, rgba(243, 243, 243, 0.3) 42%, rgba(240, 240, 240, 0.94) 74%, rgba(240, 240, 240, 0.98) 100%); pointer-events: none; }
 html:not([data-roxr-theme='dark']) .rx-hero-media img { transform: scaleX(-1); }
 .rx-hero-promo {
@@ -366,7 +365,6 @@ html:not([data-roxr-theme='dark']) .rx-hero-media img { transform: scaleX(-1); }
 .section-wrap, .products-section, .shop-categories { background-color: #ffffff; }
 @media (max-width: 1023px) {
   .rx-hero { aspect-ratio: 1.32; min-height: 0; }
-  .rx-hero-x { width: 72%; opacity: 0.45; }
   .rx-hero-promo { align-items: flex-end; justify-content: flex-start; padding: 18px 16px 40px; max-width: none; }
   .roxr-hero-headline { font-size: clamp(32px, 10vw, 50px); text-align: right; }
   .roxr-hero-offer { font-size: 12px; }
@@ -382,7 +380,6 @@ html[data-roxr-theme='dark'] .rx-hero-shade {
     radial-gradient(640px 420px at 70% 42%, rgba(225, 6, 0, 0.38), transparent 62%),
     linear-gradient(90deg, rgba(5, 5, 8, 0.92) 26%, rgba(5, 5, 8, 0.25) 62%, rgba(5, 5, 8, 0.45));
 }
-html[data-roxr-theme='dark'] .rx-hero-x { left: auto; right: -6%; opacity: 0.18; }
 html[data-roxr-theme='dark'] .rx-hero-promo { align-items: flex-start; text-align: left; }
 html[data-roxr-theme='dark'] .roxr-hero-headline { color: #f3ead8; text-shadow: 0 0 26px rgba(225, 6, 0, 0.45); }
 html[data-roxr-theme='dark'] .roxr-hero-headline em { color: var(--rx-red); }
@@ -459,13 +456,15 @@ html[data-roxr-theme='dark'] .rx-trust-item svg { stroke: #d8d8de; }
 }
 .roxr-recently-viewed .roxr-recent-card img { width: 100%; height: 168px; object-fit: cover; display: block; }
 .roxr-recently-viewed .roxr-recent-price-strip {
+  position: static; inset: auto;
   display: flex; align-items: center; justify-content: flex-start; gap: 6px;
   padding: 9px 12px; background: var(--rx-card);
   font-weight: 800; font-size: 15px;
 }
+.roxr-recently-viewed .roxr-recent-price { color: var(--rx-text); }
 .roxr-recently-viewed .roxr-recent-price-strip s { color: var(--rx-muted); font-size: 12px; font-weight: 600; }
 .roxr-recently-viewed .roxr-recent-price-strip b { color: var(--rx-red); font-size: 12px; }
-html[data-roxr-theme='dark'] .roxr-recently-viewed .roxr-recent-price-strip { background: transparent; justify-content: center; padding: 0; margin: -30px 10px 10px; position: relative; }
+html[data-roxr-theme='dark'] .roxr-recently-viewed .roxr-recent-price-strip { background: transparent; justify-content: flex-start; padding: 0 12px 12px; margin: 0; position: static; }
 html[data-roxr-theme='dark'] .roxr-recently-viewed .roxr-recent-price {
   background: rgba(10, 10, 12, 0.82); color: #fff; border-radius: 999px; padding: 4px 14px; font-size: 14px;
 }
@@ -631,7 +630,7 @@ html[data-roxr-theme='dark'] .rx-fabric .rx-btn-dark { background: #ffffff; colo
 }
 .rx-drop-stamp b { font-size: 28px; }
 .rx-drop-copy {
-  position: absolute; inset: 0; z-index: 2;
+  position: absolute; inset: 0; z-index: 2; transform: none;
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px;
   padding: 24px clamp(20px, 5vw, 72px); color: #ffffff; max-width: 680px;
 }
@@ -733,3 +732,48 @@ html[data-roxr-theme='dark'] .look-card-copy b, html[data-roxr-theme='dark'] .lo
 }
 .rx-bottom-badge[hidden] { display: none; }
 @media (min-width: 768px) { .rx-bottom-nav { display: none; } }
+
+/* ---------- Unified product cards + desktop grids ---------- */
+.category-tile {
+  display: flex; flex-direction: column;
+  background: var(--rx-card); border: 1px solid var(--rx-border);
+  border-radius: 16px; overflow: hidden; text-decoration: none;
+}
+.category-tile-copy {
+  position: static; inset: auto;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  padding: 12px 14px 14px; background: var(--rx-card); color: var(--rx-text);
+}
+.category-tile-copy strong { flex-basis: 100%; }
+.category-tile-copy b { margin-left: 0; }
+.category-tile-copy small { flex-basis: 100%; color: var(--rx-muted); }
+.category-tile-copy s { color: var(--rx-muted); }
+.category-tile-swatches i { border-color: var(--rx-border); }
+.roxr-recent-name {
+  display: block; padding: 10px 12px 0; color: var(--rx-text);
+  font-size: 13px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+}
+.roxr-recently-viewed .roxr-recent-card { aspect-ratio: auto; }
+.roxr-recently-viewed .roxr-recent-card img { background: var(--rx-surface); height: auto; aspect-ratio: 4 / 5; }
+.roxr-recently-viewed .roxr-recent-card .roxr-picture { position: static; inset: auto; width: 100%; height: auto; }
+.section-wrap { padding-block: clamp(36px, 4.5vw, 60px); }
+@media (min-width: 768px) {
+  .roxr-recently-viewed .roxr-recent-scroll {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible; padding-bottom: 0;
+  }
+  .roxr-recently-viewed .roxr-recent-card { width: auto; }
+  .roxr-recently-viewed .roxr-recent-card img { height: auto; aspect-ratio: 4 / 5; }
+  .rx-arrivals .category-tile-grid,
+  .shop-category-collection .category-tile-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row; grid-auto-columns: auto;
+    overflow: visible; padding-bottom: 0;
+  }
+  .shop-category-collection .horizontal-rail-controls { display: none; }
+}
+.rx-drop-copy { padding-left: calc(clamp(20px, 5vw, 72px) + 88px); }
+@media (max-width: 767px) {
+  .rx-drop-copy { padding-left: 82px; }
+}

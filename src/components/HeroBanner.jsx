@@ -127,10 +127,6 @@ export default function HeroBanner() {
         id="roxr-hero-media"
         dangerouslySetInnerHTML={{ __html: slideMarkup(HERO_SLIDES[0], true) }}
       />
-      <svg className="rx-hero-x" viewBox="0 0 600 600" aria-hidden="true" preserveAspectRatio="none">
-        <path d="M-40 140 L520 460 L470 540 L-60 230 Z" />
-        <path d="M180 -40 L620 300 L540 360 L110 20 Z" opacity="0.85" />
-      </svg>
       <div className="rx-hero-shade" aria-hidden="true" />
       <div className="rx-hero-promo">
         <h1 className="roxr-hero-headline" id="roxr-hero-headline">OWN YOUR <em>CHAOS.</em></h1>

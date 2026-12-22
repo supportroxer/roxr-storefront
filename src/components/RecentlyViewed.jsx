@@ -79,12 +79,13 @@ function renderCards(list) {
   scroll.innerHTML = list.map((product) => {
     const id = escapeHtml(product.id);
     const name = escapeHtml(product.name);
-    const image = escapeHtml(imageUrl(product.image, 264));
+    const image = escapeHtml(imageUrl(product.image, 640));
     const price = Number(product.price) || 0;
     const compare = Number(product.compareAtPaise) || 0;
     const discount = compare > price * 100 ? Math.round((1 - (price * 100) / compare) * 100) : 0;
     return `<button class="roxr-recent-card" type="button" data-product-id="${id}" aria-label="View ${name}">
-      ${pictureHtml(image, { alt: name, sizes: '(max-width: 767px) 132px, 170px', width: 480, context: 'recently-viewed', productId: product.id })}
+      ${pictureHtml(image, { alt: name, sizes: '(max-width: 767px) 132px, 170px', width: 640, eager: true, context: 'recently-viewed', productId: product.id })}
+      <span class="roxr-recent-name">${name}</span>
       <div class="roxr-recent-price-strip"><span class="roxr-recent-price">₹${price.toLocaleString('en-IN')}</span>${discount ? `<s>₹${(compare / 100).toLocaleString('en-IN')}</s><b>-${discount}%</b>` : ''}</div>
     </button>`;
   }).join('');

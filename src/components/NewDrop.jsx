@@ -10,7 +10,7 @@ export default function NewDrop() {
       <Picture name="categories/mens-streetwear-hero" alt="ROXR streetwear campaign" sizes="100vw" width={1600} eager />
       <div className="rx-drop-shade" aria-hidden="true" />
       <div className="rx-drop-stamp" aria-hidden="true">NEW<br />DROP<br /><b>✳</b></div>
-      <div className="rx-drop-copy drop-copy">
+      <div className="rx-drop-copy">
         <p className="eyebrow light">NEW DROP · 01</p>
         <h2>MORE THAN<br /><em>JUST CLOTHES.</em></h2>
         <p>More than fashion — it’s a statement.</p>
