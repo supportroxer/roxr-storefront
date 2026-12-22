@@ -183,7 +183,7 @@ async function startHeroSlideshow(){
   });
 }
 startHeroSlideshow();
-const grid=document.querySelector('#product-grid');let currentFilter='All';let collectionFilter='All';let collectionSearch='';let visibleProductLimit=10;let plpPrice='all',plpSize='all',plpFit='all',plpFabric='all';let cart=[];let saved=new Set();let toastTimer;const isSaved=id=>[...saved].some(value=>String(value)===String(id));
+const grid=document.querySelector('#product-grid');let currentFilter='All';let collectionFilter='All';let collectionSearch='';let visibleProductLimit=10;let plpPrice='all',plpSize='all',plpFit='all',plpFabric='all',plpColor='all';let cart=[];let saved=new Set();let toastTimer;const isSaved=id=>[...saved].some(value=>String(value)===String(id));
 const CART_KEY='roxr-cart';const SAVED_KEY='roxr-saved';let cartRefs=[];
 try{const parsed=JSON.parse(localStorage.getItem(CART_KEY)||'[]');if(Array.isArray(parsed))cartRefs=parsed.filter(item=>item&&ALL_SIZES.includes(String(item.size))&&Number(item.quantity)>0).map(item=>({id:item.id,size:String(item.size),color:String(item.color||''),quantity:Math.max(1,Math.min(20,Math.floor(Number(item.quantity)||1)))})).slice(0,20)}catch(error){console.warn('Ignoring unreadable saved bag:',error)}
 try{const parsed=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');if(Array.isArray(parsed))saved=new Set(parsed.map(String).slice(0,50))}catch(error){console.warn('Ignoring unreadable saved items:',error)}
@@ -235,6 +235,7 @@ function renderProducts(){
     if(plpSize!=='all'){const avail=p.sizes&&Object.prototype.hasOwnProperty.call(p.sizes,plpSize)?Number(p.sizes[plpSize]):Number(p.stock)>0?Number(p.stock):0;if(!(avail>0))return false}
     if(plpFit!=='all'&&!searchable.includes(plpFit))return false;
     if(plpFabric!=='all'){const tag=String(p.tag||'').toUpperCase();const ok=plpFabric==='core'?['CORE TEE','GRAPHIC TEE','CROP TOP'].includes(tag):plpFabric==='heavy'?tag==='OVERSIZED':plpFabric==='fleece'?['HOODIE','FRENCH TERRY'].includes(tag):tag==='POLO';if(!ok)return false}
+    if(plpColor!=='all'){const fam={black:['#171715','#151514','#111111','#000000','#1a1a1a'],white:['#ffffff','#f4f0e9','#f1ede4','#eee9dd','#ede9e0','#f1eee6','#e2ded3','#f7f6f3'],green:['#35433f','#243c37','#555b50','#747b74','#35543f','#2f4538'],grey:['#9c978a','#8a897f','#55534c','#a7a7ad'],brown:['#843c35','#5b3a29','#6b4a36','#4a3226']}[plpColor]||[];const owned=(p.colors||[]).map(c=>String(c).toLowerCase());if(!fam.some(c=>owned.includes(c)))return false}
     return true;
   }));
   const shown=matches.slice(0,visibleProductLimit);
@@ -293,12 +294,16 @@ document.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('clic
 document.querySelectorAll('[data-collection-filter]').forEach(button=>button.addEventListener('click',()=>{collectionFilter=button.dataset.collectionFilter;visibleProductLimit=10;document.querySelectorAll('.smart-filter').forEach(item=>item.classList.toggle('active',item===button));renderProducts();refreshRemoteProducts()}));
 document.querySelector('#collection-search')?.addEventListener('input',event=>{collectionSearch=event.target.value.trim().toLowerCase();visibleProductLimit=10;renderProducts();clearTimeout(remoteSearchTimer);remoteSearchTimer=setTimeout(refreshRemoteProducts,200)});
 document.querySelector('#collection-sort')?.addEventListener('change',event=>{currentSort=event.target.value;visibleProductLimit=10;renderProducts();refreshRemoteProducts()});
-function resetPlpFilters(){plpPrice='all';plpSize='all';plpFit='all';plpFabric='all';for(const sel of ['#plp-price','#plp-size','#plp-fit','#plp-fabric']){const el=document.querySelector(sel);if(el)el.value='all'}}
+function resetPlpFilters(){plpPrice='all';plpSize='all';plpFit='all';plpFabric='all';plpColor='all';for(const sel of ['#plp-price','#plp-size','#plp-fit','#plp-fabric','#plp-color']){const el=document.querySelector(sel);if(el)el.value='all'}}
 const plpApply=()=>{visibleProductLimit=10;renderProducts()};
 document.querySelector('#plp-price')?.addEventListener('change',event=>{plpPrice=event.target.value;plpApply()});
 document.querySelector('#plp-size')?.addEventListener('change',event=>{plpSize=event.target.value;plpApply()});
 document.querySelector('#plp-fit')?.addEventListener('change',event=>{plpFit=event.target.value;plpApply()});
 document.querySelector('#plp-fabric')?.addEventListener('change',event=>{plpFabric=event.target.value;plpApply()});
+document.querySelector('#plp-color')?.addEventListener('change',event=>{plpColor=event.target.value;plpApply()});
+const plpFiltersEl=document.querySelector('.shop-filters');
+document.querySelector('#plp-filter-toggle')?.addEventListener('click',()=>plpFiltersEl?.classList.add('open'));
+document.querySelector('#plp-filter-close')?.addEventListener('click',()=>plpFiltersEl?.classList.remove('open'));
 document.querySelector('#plp-gender')?.addEventListener('change',event=>{const v=event.target.value;if(v==='All'){setFilter('All');return}currentFilter=v;collectionFilter='All';collectionSearch='';visibleProductLimit=10;remoteProducts=null;try{history.replaceState(null,'','#best?gender='+encodeURIComponent(v))}catch{ /* best-effort */ }renderProducts();refreshRemoteProducts()});
 document.querySelector('#view-all')?.addEventListener('click',()=>{visibleProductLimit+=10;renderProducts()});
 function addToCart(productId,size,color,quantity=1){const p=products.find(x=>String(x.id)===String(productId));if(!p){showToast('This product is no longer available. Refresh the collection and try again.');return false}if(!size||!ALL_SIZES.includes(size)){showToast('Choose a size before adding this item.');return false}const limit=sizeStock(p,size);if(cartQuantityFor(p,size,null)+quantity>limit){showToast(limit?`Only ${limit} available in size ${size}.`:`${size} is sold out. Choose another size.`);return false}const same=cart.find(item=>String(item.product.id)===String(p.id)&&item.size===size&&String(item.color)===String(color||''));if(same)same.quantity+=quantity;else cart.push({product:p,size,color,quantity,key:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`});saveCart();renderCart();showToast(`${p.name} size ${size} added to your bag`);const picker=[...grid.querySelectorAll('[data-size-picker]')].find(el=>el.dataset.sizePicker===String(p.id));if(picker)picker.hidden=true;document.dispatchEvent(new CustomEvent('roxr:cart-changed'));return true}

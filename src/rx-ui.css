@@ -561,6 +561,46 @@ html[data-roxr-theme='dark'] .mobile-category-chips button { background: #17181b
 .rx-bottom-item.active .rx-bottom-bar { display: block; }
 #roxr-nav-home.active svg { fill: var(--rx-red); stroke: var(--rx-red); }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rx-search input { width: 64px; }
+  .rx-nav-link, .rx-nav-toggle { padding: 0 7px; }
+}
+/* ---------- PLP filter toggle + mobile sheet; PDP sticky bar ---------- */
+.plp-filter-toggle, .plp-sheet-head { display: none; }
+.detail-stickybar { display: none; }
+@media (max-width: 767px) {
+  .plp-filter-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 18px; margin-bottom: 10px;
+    border: 1px solid var(--rx-border); border-radius: 12px;
+    background: var(--rx-card); color: var(--rx-text);
+    font: 700 14px var(--roxr-font-sans); cursor: pointer;
+  }
+  .shop-filters {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+    transform: translateY(105%); visibility: hidden; transition: transform 0.28s ease, visibility 0s 0.28s;
+    background: var(--rx-page); border-top: 1px solid var(--rx-border);
+    border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height: 82dvh; overflow-y: auto; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end;
+  }
+  .shop-filters.open { transform: none; visibility: visible; transition: transform 0.28s ease; }
+  .plp-sheet-head { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; font: 800 16px var(--roxr-font-sans); color: var(--rx-text); }
+  .plp-sheet-head button { width: 44px; height: 44px; border: 0; background: none; color: var(--rx-text); font-size: 24px; cursor: pointer; }
+  .shop-filters label { display: grid; gap: 6px; }
+  .shop-filters select { width: 100%; }
+  .shop-count { grid-column: 1 / -1; margin-left: 0; }
+  .detail-stickybar {
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; bottom: 0; z-index: 5;
+    margin: 14px -4px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: var(--rx-card); border-top: 1px solid var(--rx-border);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+  }
+  .detail-sticky-price { font: 800 17px var(--roxr-font-display); color: var(--rx-text); white-space: nowrap; }
+  .detail-stickybar .detail-add-clone { flex: 1; min-height: 48px; }
+}
+
 /* ---------- Mid-page editorial sections ---------- */
 .rx-btn-dark, .rx-btn-light {
   display: inline-flex; align-items: center; gap: 10px; min-height: 48px;

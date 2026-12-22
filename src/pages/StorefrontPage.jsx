@@ -11,6 +11,7 @@ const NewDrop = lazy(() => import('../components/NewDrop.jsx'));
 const BestSellers = lazy(() => import('../components/BestSellers.jsx'));
 const NewArrivals = lazy(() => import('../components/NewArrivals.jsx'));
 const FullLook = lazy(() => import('../components/FullLook.jsx'));
+const FeaturedPicks = lazy(() => import('../components/FeaturedPicks.jsx'));
 const FitPromo = lazy(() => import('../components/FitPromo.jsx'));
 const Story = lazy(() => import('../components/Story.jsx'));
 const Quality = lazy(() => import('../components/Quality.jsx'));
@@ -33,10 +34,10 @@ const MobileBottomNav = lazy(() => import('../components/MobileBottomNav.jsx'));
 const BelowFold = () => (
   <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
     <>
-      <ShopCategories />
+      <NewArrivals />
       <BestSellers />
       <NewDrop />
-      <NewArrivals />
+      <ShopCategories />
     </>
   </Suspense>
 );
@@ -45,14 +46,16 @@ const BelowFoldRest = () => (
   <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
     <>
       <FullLook />
+      <FeaturedPicks />
       <FitPromo />
       <Story />
       <Quality />
       <FabricStory />
       <Oversized />
       <WhyRoxr />
-      <FinalCta />
       <SocialStrip />
+      <TrustStrip />
+      <FinalCta />
     </>
   </Suspense>
 );
@@ -138,7 +141,6 @@ export default function StorefrontPage() {
       <main id="home" className="roxr-page-bottom-padding">
         <HeroBanner />
         <CategoryChips />
-        <TrustStrip />
         <RecentlyViewed />
         <BelowFold />
         <DeferredRest />

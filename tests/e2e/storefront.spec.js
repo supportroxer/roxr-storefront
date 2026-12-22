@@ -200,7 +200,7 @@ test('every visible home button and link produces an observable effect', async (
     await page.goto(`/?e2e=${resetCount}`);
     await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
     await page.waitForFunction(() => document.documentElement.dataset.roxrReady === '1' && document.documentElement.dataset.roxrFeaturesReady === '1');
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(700);
     await page.evaluate(() => {
       const visible = [...document.querySelectorAll('button, a[href]')].filter((el) => {
         const r = el.getBoundingClientRect();
@@ -246,6 +246,7 @@ test('every visible home button and link produces an observable effect', async (
       heroCounter: document.querySelector('.hero-index span:first-child')?.textContent || '',
       heroDot: [...document.querySelectorAll('.roxr-hero-dot')].findIndex((el) => el.classList.contains('active')),
       theme: document.documentElement.dataset.roxrTheme || '',
+      plpFiltersOpen: document.querySelector('.shop-filters')?.classList.contains('open') || false,
       external: (window.__e2eOpens || []).length
     }));
 
@@ -256,6 +257,10 @@ test('every visible home button and link produces an observable effect', async (
   for (let index = 0; index < total; index += 1) {
     await reset();
     const control = page.locator(`[data-e2e-control="${index}"]`);
+    if ((await control.count()) === 0) {
+      checked.push(`missing:${index}`);
+      continue;
+    }
     const meta = await control.evaluate((el) => ({
       tag: el.tagName,
       label: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60),

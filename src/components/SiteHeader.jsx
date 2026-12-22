@@ -202,11 +202,11 @@ export default function SiteHeader() {
             Women <span aria-hidden="true">▾</span>
           </button>
         </div>
-        <button type="button" className="rx-nav-link" id="roxr-nav-shop-link">Shop</button>
-        <button type="button" className="rx-nav-link" data-feature="track">Track Order</button>
-        <a className="rx-nav-link rx-nav-extra" href="#best" data-filter="All">Collections</a>
         <a className="rx-nav-link rx-nav-extra" href="#new-arrivals">New Arrivals</a>
         <a className="rx-nav-link rx-nav-extra" href="#best" data-filter="All">Bestsellers</a>
+        <button type="button" className="rx-nav-link" id="roxr-nav-shop-link">Shop All</button>
+        <button type="button" className="rx-nav-link" data-feature="track">Track Order</button>
+        <a className="rx-nav-link rx-nav-extra" href="#best" data-filter="All">Collections</a>
         <button type="button" className="rx-nav-link rx-nav-utility heart-open">Saved items</button>
         <button type="button" className="rx-nav-link rx-nav-utility" data-feature="account">Account</button>
       </nav>
