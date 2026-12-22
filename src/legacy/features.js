@@ -34,7 +34,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
     drawer.classList.toggle('product-mode', heading.startsWith('product:'));
     title.textContent=heading.startsWith('product:')?'':heading; content.innerHTML=resolvePictureMarkup(html); overlay.classList.add('show'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); drawer.inert=false; document.body.style.overflow='hidden'; window.ROXRStore?.focusDrawer?.(drawer);
   };
-  const field=(label,name,type='text',placeholder='',attrs='',required=true)=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" ${attrs} ${required?'required':''}></label>`;
+  const field=(label,name,type='text',placeholder='',attrs='',required=true)=>`<label class="service-field">${label}<input name="${name}" type="${type}" placeholder="${esc(placeholder)}" ${attrs} ${required?'required':''}></label>`;
   const pwField=(label,name,auto='current-password',extra='',placeholder='Your password')=>`<label class="service-field">${label}<span class="pw-wrap"><input name="${name}" type="password" autocomplete="${auto}" placeholder="${placeholder}" required ${extra}><button type="button" class="pw-toggle" data-password-toggle aria-pressed="false" aria-label="Show password">SHOW</button></span></label>`;
   const AUTH_LEDES={signin:'Welcome back. Sign in to track orders, manage exchanges and check out faster.',signup:'Create your ROXR account to track orders, exchange sizes and save your bag.',reset:'Enter your account email and we will send you a link to set a new password.'};
   const showAuthPanel=mode=>{
@@ -343,8 +343,8 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
       } catch(error) {
         let message=error.message||'Unable to continue.';
         if(/invalid login credentials/i.test(message))message='Email or password is incorrect. Please try again.';
-        else if(/already registered/i.test(message))message='An account with this email already exists. Try signing in instead.';
-        else if(/email not confirmed/i.test(message))message='Please confirm your email first — check your inbox for the confirmation link.';
+        else if(/already registered/i.test(message))message='If an account exists for this email, try signing in — or use Reset Password if you have forgotten it.';
+        else if(/email not confirmed/i.test(message))message='Check your inbox for a confirmation link, then sign in.';
         else if(/rate limit/i.test(message))message='Too many attempts. Please wait a moment and try again.';
         else if(/password should be/i.test(message))message='Use a password of at least 6 characters.';
         say(message,true);

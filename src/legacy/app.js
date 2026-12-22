@@ -201,14 +201,14 @@ function applyStoreSettings(s={}){
   const setText=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value||''};
   setText('.hero-sub, .roxr-hero-sub, #roxr-hero-offer-text',settings.heroSub);
   {const offerEl=document.querySelector('#roxr-hero-offer');if(offerEl){offerEl.hidden=!settings.heroOffer;offerEl.innerHTML=settings.heroOffer?escapeHtml(settings.heroOffer).replace(/(\d+%)/,'<b>$1</b>'):''}}
-  {const cashbackEl=document.querySelector('#roxr-hero-cashback');if(cashbackEl){cashbackEl.hidden=!settings.heroCashback;cashbackEl.innerHTML=settings.heroCashback?settings.heroCashback.replace(/(\d+%)/,'<b>$1</b>'):'';}}
+  {const cashbackEl=document.querySelector('#roxr-hero-cashback');if(cashbackEl){cashbackEl.hidden=!settings.heroCashback;cashbackEl.innerHTML=settings.heroCashback?escapeHtml(settings.heroCashback).replace(/(\d+%)/,'<b>$1</b>'):'';}}
   setText('#roxr-hero-voucher-text',settings.heroVoucher);
   setText('#seller-legal-name',settings.sellerLegalName);
   setText('#seller-legal-address',settings.sellerAddress);
   setText('#seller-legal-gst',settings.sellerGst?`GST: ${settings.sellerGst}`:'');
   setText('#seller-grievance-officer',settings.grievanceOfficer?`Grievance officer: ${settings.grievanceOfficer}`:'');
   const sellerLegal=document.querySelector('#seller-legal');if(sellerLegal)sellerLegal.hidden=!settings.sellerLegalName&&!settings.sellerAddress&&!settings.sellerGst&&!settings.grievanceOfficer;
-  const instagramUrl=String(settings.instagramUrl||'').trim();document.querySelectorAll('[data-social-link]').forEach(link=>{if(instagramUrl){link.setAttribute('href',instagramUrl);link.setAttribute('target','_blank');link.setAttribute('rel','noopener')}else{link.removeAttribute('href');link.removeAttribute('target')}});document.querySelectorAll('[data-social-icon]').forEach(el=>{el.hidden=!instagramUrl});document.dispatchEvent(new CustomEvent('roxr:social-links'));
+  const rawInstagram=String(settings.instagramUrl||'').trim();const instagramUrl=/^https?:\/\//i.test(rawInstagram)?rawInstagram:'';document.querySelectorAll('[data-social-link]').forEach(link=>{if(instagramUrl){link.setAttribute('href',instagramUrl);link.setAttribute('target','_blank');link.setAttribute('rel','noopener')}else{link.removeAttribute('href');link.removeAttribute('target')}});document.querySelectorAll('[data-social-icon]').forEach(el=>{el.hidden=!instagramUrl});document.dispatchEvent(new CustomEvent('roxr:social-links'));
   setText('#roxr-hero-voucher-amount',settings.heroVoucherAmount||'');
   {const voucherAmount=String(settings.heroVoucherAmount||'').trim();const voucherEl=document.querySelector('#roxr-hero-voucher');if(voucherEl)voucherEl.hidden=!voucherAmount;}
   setText('#roxr-hero-code',settings.couponCode?String(settings.couponCode).toUpperCase():'');

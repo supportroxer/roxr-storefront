@@ -17,9 +17,15 @@ Deno.serve(async (request: Request) => {
 
     const existing = await db.from('orders')
       .select('id,reference,total_paise,discount_paise,coupon_code,payment_provider,payment_status,status')
-      .eq('idempotency_key', input.idempotencyKey).maybeSingle();
+      .eq('idempotency_key', input.idempotencyKey).eq('customer_id', user.id).maybeSingle();
     if (existing.error) throw existing.error;
     if (existing.data) return json(existing.data);
+
+    const since = new Date(Date.now() - 3600_000).toISOString();
+    const { count: recentOrders, error: countError } = await db.from('orders')
+      .select('id', { count: 'exact', head: true }).eq('customer_id', user.id).gte('created_at', since);
+    if (countError) throw countError;
+    if ((recentOrders || 0) >= 10) return fail('Too many orders were placed recently. Please wait an hour and try again.', 429);
 
     if (input.payment !== 'cod') return fail('Choose a payment method.', 400);
     const quote = await buildQuote(db, body.items, input.coupon);

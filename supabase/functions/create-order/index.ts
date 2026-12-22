@@ -17,7 +17,7 @@ Deno.serve(async (request: Request) => {
 
     const existing = await db.from('orders')
       .select('id,reference,total_paise,discount_paise,coupon_code,payment_provider,razorpay_order_id,payment_status,status')
-      .eq('idempotency_key', input.idempotencyKey).maybeSingle();
+      .eq('idempotency_key', input.idempotencyKey).eq('customer_id', user.id).maybeSingle();
     if (existing.error) throw existing.error;
     if (existing.data) return json(existing.data);
 
@@ -33,6 +33,7 @@ Deno.serve(async (request: Request) => {
       const code = couponCode;
       couponCode = '';
       if (code) await releaseCoupon(db, code);
+      if (orderId) { await db.from('orders').delete().eq('id', orderId); orderId = ''; }
       return fail(message, status);
     };
 

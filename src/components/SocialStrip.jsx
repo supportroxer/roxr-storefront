@@ -6,7 +6,8 @@ export default function SocialStrip() {
   const ref = useRef(null);
   useEffect(() => {
     const apply = () => {
-      const url = String(window.ROXRStore?.getSettings?.()?.instagramUrl || '').trim();
+      const rawUrl = String(window.ROXRStore?.getSettings?.()?.instagramUrl || '').trim();
+      const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
       ref.current?.querySelectorAll('[data-social-link]').forEach(link => {
         if (url) { link.setAttribute('href', url); link.setAttribute('target', '_blank'); link.setAttribute('rel', 'noopener'); }
         else { link.removeAttribute('href'); link.removeAttribute('target'); }

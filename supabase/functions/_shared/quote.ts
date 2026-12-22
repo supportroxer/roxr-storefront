@@ -25,11 +25,14 @@ export async function buildQuote(db: any, rawItems: unknown, couponCode = '') {
     }
     const key = `${id}|${size}`;
     quantities.set(key, (quantities.get(key) || 0) + quantity);
-    colours.set(key, String((raw as any)?.color ?? ''));
+    colours.set(key, String((raw as any)?.color ?? '').slice(0, 64));
+  }
+  for (const quantity of quantities.values()) {
+    if (quantity > 10) throw new Error('Items could not be read. Refresh the bag and try again.');
   }
   const ids = [...new Set([...quantities.keys()].map(key => key.split('|')[0]))];
   const { data: products, error: productError } = await db.from('products')
-    .select('id,name,price_paise,published,images').in('id', ids);
+    .select('id,name,price_paise,published,archived,images').in('id', ids);
   if (productError) throw productError;
   const productsById = new Map((products || []).map((p: any) => [String(p.id), p]));
   const { data: variants, error: variantError } = await db.from('product_variants')
@@ -42,7 +45,7 @@ export async function buildQuote(db: any, rawItems: unknown, couponCode = '') {
     const [id, size] = key.split('|');
     const product: any = productsById.get(id);
     const variant: any = available.get(key);
-    if (!product || !product.published || !variant) throw new Error('This product is no longer available.');
+    if (!product || !product.published || product.archived || !variant) throw new Error('This product is no longer available.');
     if (Number(variant.stock) - Number(variant.reserved) < quantity) {
       throw new Error(`${product.name} · size ${size} is sold out.`);
     }
