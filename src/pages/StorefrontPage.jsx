@@ -2,24 +2,17 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Announcement from '../components/Announcement.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import HeroBanner from '../components/HeroBanner.jsx';
-import CategoryChips from '../components/CategoryChips.jsx';
 import TrustStrip from '../components/TrustStrip.jsx';
-import RecentlyViewed from '../components/RecentlyViewed.jsx';
 
 const ShopCategories = lazy(() => import('../components/ShopCategories.jsx'));
-const NewDrop = lazy(() => import('../components/NewDrop.jsx'));
 const BestSellers = lazy(() => import('../components/BestSellers.jsx'));
 const NewArrivals = lazy(() => import('../components/NewArrivals.jsx'));
 const FullLook = lazy(() => import('../components/FullLook.jsx'));
 const FeaturedPicks = lazy(() => import('../components/FeaturedPicks.jsx'));
-const FitPromo = lazy(() => import('../components/FitPromo.jsx'));
 const Story = lazy(() => import('../components/Story.jsx'));
-const Quality = lazy(() => import('../components/Quality.jsx'));
-const FabricStory = lazy(() => import('../components/FabricStory.jsx'));
-const Oversized = lazy(() => import('../components/Oversized.jsx'));
-const WhyRoxr = lazy(() => import('../components/WhyRoxr.jsx'));
-const FinalCta = lazy(() => import('../components/FinalCta.jsx'));
-const SocialStrip = lazy(() => import('../components/SocialStrip.jsx'));
+// Continue (recently viewed) sits mid-page per the approved homepage order;
+// it only renders when there is viewing history or a featured fallback.
+const DeferredContinue = lazy(() => import('../components/RecentlyViewed.jsx'));
 const SiteFooter = lazy(() => import('../components/SiteFooter.jsx'));
 const Overlay = lazy(() => import('../components/Overlay.jsx'));
 const CartDrawer = lazy(() => import('../components/CartDrawer.jsx'));
@@ -34,28 +27,24 @@ const MobileBottomNav = lazy(() => import('../components/MobileBottomNav.jsx'));
 const BelowFold = () => (
   <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
     <>
-      <NewArrivals />
-      <BestSellers />
-      <NewDrop />
       <ShopCategories />
+      <BestSellers />
+      <NewArrivals />
     </>
   </Suspense>
 );
 
+// Featured Collection (editorial looks) -> Continue -> Trending -> Story/benefits.
+// NewDrop/FitPromo/FabricStory/Oversized/Quality/WhyRoxr/SocialStrip/FinalCta were
+// removed from the homepage: they duplicated the hero, the story block, or each
+// other's fabric/quality claims. Components remain in the codebase for reuse.
 const BelowFoldRest = () => (
   <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}>
     <>
       <FullLook />
+      <DeferredContinue />
       <FeaturedPicks />
-      <FitPromo />
       <Story />
-      <Quality />
-      <FabricStory />
-      <Oversized />
-      <WhyRoxr />
-      <SocialStrip />
-      <TrustStrip />
-      <FinalCta />
     </>
   </Suspense>
 );
@@ -85,7 +74,7 @@ function DeferredRest() {
   }, [show]);
   return (
     <>
-      {!show && <div ref={sentinel} className="roxr-skeleton" style={{ minHeight: 480 }} aria-hidden="true" />}
+      {!show && <div ref={sentinel} className="roxr-skeleton" style={{ minHeight: 320 }} aria-hidden="true" />}
       {show && <BelowFoldRest />}
     </>
   );
@@ -140,10 +129,9 @@ export default function StorefrontPage() {
       <SiteHeader />
       <main id="home" className="roxr-page-bottom-padding">
         <HeroBanner />
-        <CategoryChips />
-        <RecentlyViewed />
         <BelowFold />
         <DeferredRest />
+        <TrustStrip />
       </main>
       <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}><SiteFooter /></Suspense>
       <Drawers />

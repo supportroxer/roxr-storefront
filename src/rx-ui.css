@@ -9,7 +9,12 @@
   --rx-muted: #777777;
   --rx-header-bg: #ffffff;
   --rx-red: #e10600;
+  /* One container system for every storefront section (see .section-wrap below). */
+  --rx-pad: 16px;
+  --rx-max: 1440px;
 }
+@media (min-width: 768px) { :root { --rx-pad: 24px; } }
+@media (min-width: 1280px) { :root { --rx-pad: 32px; } }
 
 html[data-roxr-theme='dark'] {
   --rx-page: #0b0b0d;
@@ -419,7 +424,7 @@ html[data-roxr-theme='dark'] .rx-hero-media img { object-position: 74% 22%; }
 
 /* ---------- Trust strip ---------- */
 .rx-trust {
-  margin: 12px 16px 0;
+  margin-top: 12px;
   background: var(--rx-surface);
   border: 1px solid var(--rx-border);
   border-radius: 16px;
@@ -431,11 +436,11 @@ html[data-roxr-theme='dark'] .rx-hero-media img { object-position: 74% 22%; }
 .rx-trust-divider { position: absolute; left: 0; top: 12%; height: 76%; width: 1px; background: var(--rx-border); }
 .rx-trust-item svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .rx-trust-label { font-size: 12px; font-weight: 700; line-height: 1.3; }
-@media (min-width: 768px) { .rx-trust { margin: 16px clamp(16px, 4vw, 48px) 0; padding: 20px 12px; } .rx-trust-label { font-size: 14px; } }
+@media (min-width: 768px) { .rx-trust { margin-top: 16px; padding: 20px 12px; } .rx-trust-label { font-size: 14px; } }
 html[data-roxr-theme='dark'] .rx-trust-item svg { stroke: #d8d8de; }
 
 /* ---------- Continue where you left ---------- */
-.roxr-recently-viewed { margin: 22px 16px 8px; background: transparent; }
+.roxr-recently-viewed { margin-block: 22px 8px; background: transparent; }
 .roxr-recently-viewed .roxr-section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .roxr-recently-viewed .roxr-section-heading { margin: 0; font: 800 clamp(17px, 4.5vw, 24px) var(--roxr-font-display); letter-spacing: 0.01em; color: var(--rx-text); text-transform: uppercase; }
 .roxr-recently-viewed .roxr-view-all { color: var(--rx-red); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
@@ -468,7 +473,7 @@ html[data-roxr-theme='dark'] .roxr-recently-viewed .roxr-recent-price-strip { ba
 html[data-roxr-theme='dark'] .roxr-recently-viewed .roxr-recent-price {
   background: rgba(10, 10, 12, 0.82); color: #fff; border-radius: 999px; padding: 4px 14px; font-size: 14px;
 }
-@media (min-width: 768px) { .roxr-recently-viewed { margin: 28px clamp(16px, 4vw, 48px) 8px; } .roxr-recently-viewed .roxr-recent-card { width: 190px; } .roxr-recently-viewed .roxr-recent-card img { height: 220px; } }
+@media (min-width: 768px) { .roxr-recently-viewed { margin-block: 28px 8px; } .roxr-recently-viewed .roxr-recent-card { width: 190px; } .roxr-recently-viewed .roxr-recent-card img { height: 220px; } }
 
 /* ---------- Mobile sheet + drawer refinements ---------- */
 .mobile-category-sheet.drawer {
@@ -757,7 +762,17 @@ html[data-roxr-theme='dark'] .look-card-copy b, html[data-roxr-theme='dark'] .lo
 .roxr-recently-viewed .roxr-recent-card { aspect-ratio: auto; }
 .roxr-recently-viewed .roxr-recent-card img { background: var(--rx-surface); height: auto; aspect-ratio: 4 / 5; }
 .roxr-recently-viewed .roxr-recent-card .roxr-picture { position: static; inset: auto; width: 100%; height: auto; }
-.section-wrap { padding-block: clamp(36px, 4.5vw, 60px); }
+/* Single content container: max 1440px, padded 16/24/32px by breakpoint. */
+.section-wrap { max-width: var(--rx-max); margin-inline: auto; padding-inline: var(--rx-pad); padding-block: clamp(36px, 4vw, 56px); }
+.roxr-recently-viewed { max-width: var(--rx-max); margin-inline: auto; padding-inline: var(--rx-pad); }
+.rx-trust { max-width: var(--rx-max); margin-inline: auto; }
+#plp-sentinel { height: 1px; }
+.plp-loading { display: inline-block; margin-right: 14px; font: 700 13px var(--roxr-font-sans); color: var(--rx-muted); }
+@media (max-width: 767px) {
+  /* Keep the PLP fallback clear of the fixed mobile bottom navigation when
+     the browser scrolls it into view. */
+  #plp-more { padding-bottom: calc(64px + env(safe-area-inset-bottom)); scroll-margin-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
 @media (min-width: 768px) {
   .roxr-recently-viewed .roxr-recent-scroll {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));

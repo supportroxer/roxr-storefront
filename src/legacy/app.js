@@ -220,6 +220,7 @@ function applyStoreSettings(s={}){
   // Category chips are settings-driven but rendered by the React chip row.
   document.dispatchEvent(new CustomEvent('roxr:category-chips'));
 }
+function productCardHtml(p,cardIndex){const images=productImages(p);const index=(imageIndexes.get(String(p.id))||0)%Math.max(images.length,1);return `<article class="product-card ${p.stock<=0?'out-of-stock':''}" data-product="${escapeHtml(p.id)}" tabindex="0" role="button" aria-label="${escapeHtml(p.name)}"><div class="product-photo"><img class="product-main-image" data-img-context="product-card" data-product-id="${escapeHtml(p.id)}" data-product-image="${escapeHtml(p.id)}" data-next-image="${escapeHtml(images.length>1?imageUrl(images[(index+1)%images.length],640):'')}" loading="${cardIndex<10?'eager':'lazy'}" src="${escapeHtml(imageUrl(images[index]||p.image,640))}" alt="${escapeHtml(p.name)}"/><span class="product-badge ${p.stock<=0?'':'hidden'}">${p.stock<=0?'OUT OF STOCK':escapeHtml(p.badge)}</span><button class="product-heart ${isSaved(p.id)?'saved':''}" aria-label="${isSaved(p.id)?'Remove':'Save'} ${escapeHtml(p.name)}" data-heart="${escapeHtml(p.id)}">${isSaved(p.id)?'♥':'♡'}</button>${images.length>1?`<div class="product-image-dots" aria-label="Product image ${index+1} of ${images.length}">${images.map((_,i)=>`<button type="button" class="product-image-dot ${i===index?'active':''}" data-image-pick="${escapeHtml(p.id)}" data-image-index="${i}" aria-label="Show image ${i+1}" aria-pressed="${i===index}"></button>`).join('')}</div><button class="product-image-step previous" type="button" data-image-step="-1" data-image-product="${escapeHtml(p.id)}" aria-label="Previous image">‹</button><button class="product-image-step next" type="button" data-image-step="1" data-image-product="${escapeHtml(p.id)}" aria-label="Next image">›</button>`:''}<button class="quick-add" data-quick="${escapeHtml(p.id)}" ${p.stock<=0?'disabled':''}>${p.stock<=0?'SOLD OUT':'QUICK ADD ＋'}</button><div class="size-pick" data-size-picker="${escapeHtml(p.id)}" hidden>${ALL_SIZES.map(s=>`<button data-size="${s}" data-add="${escapeHtml(p.id)}" ${sizeStock(p,s)<=0?'disabled':''}>${s}</button>`).join('')}</div></div><div class="product-info"><div class="product-name-row"><span class="product-name">${escapeHtml(p.name)}</span><span class="product-price">₹${Number(p.price).toLocaleString('en-IN')}</span>${p.compareAtPaise>p.price*100?`<s class="product-price-compare">₹${Number(p.compareAtPaise/100).toLocaleString('en-IN')}</s><b class="product-discount">-${Math.round((1-(p.price*100)/p.compareAtPaise)*100)}%</b>`:''}</div><p class="product-meta">${escapeHtml(p.fit)}</p><div class="product-swatches">${(p.colors||[]).map(c=>`<span class="swatch" style="background:${safeColor(c)}" role="img" aria-label="Colour option"></span>`).join('')}</div></div></article>`}
 function renderProducts(){
   const isCollection=currentFilter==='Men'||currentFilter==='Women';
   const source=backendConfigured&&isCollection?(remoteProducts||[]):products;
@@ -273,8 +274,22 @@ function renderProducts(){
   const cardSignature=shown.map(p=>`${p.id}:${p.price}:${p.stock}:${productImages(p)[0]||p.image}`).join('|');
   if(grid.dataset.cardSignature===cardSignature)return;
   grid.dataset.cardSignature=cardSignature;
-  grid.innerHTML=resolvePictureMarkup(shown.length?shown.map((p,cardIndex)=>{const images=productImages(p);const index=(imageIndexes.get(String(p.id))||0)%Math.max(images.length,1);return `<article class="product-card ${p.stock<=0?'out-of-stock':''}" data-product="${escapeHtml(p.id)}" tabindex="0" role="button" aria-label="${escapeHtml(p.name)}"><div class="product-photo"><img class="product-main-image" data-img-context="product-card" data-product-id="${escapeHtml(p.id)}" data-product-image="${escapeHtml(p.id)}" data-next-image="${escapeHtml(images.length>1?imageUrl(images[(index+1)%images.length],640):'')}" loading="${cardIndex<10?'eager':'lazy'}" src="${escapeHtml(imageUrl(images[index]||p.image,640))}" alt="${escapeHtml(p.name)}"/><span class="product-badge ${p.stock<=0?'':'hidden'}">${p.stock<=0?'OUT OF STOCK':escapeHtml(p.badge)}</span><button class="product-heart ${isSaved(p.id)?'saved':''}" aria-label="${isSaved(p.id)?'Remove':'Save'} ${escapeHtml(p.name)}" data-heart="${escapeHtml(p.id)}">${isSaved(p.id)?'♥':'♡'}</button>${images.length>1?`<div class="product-image-dots" aria-label="Product image ${index+1} of ${images.length}">${images.map((_,i)=>`<button type="button" class="product-image-dot ${i===index?'active':''}" data-image-pick="${escapeHtml(p.id)}" data-image-index="${i}" aria-label="Show image ${i+1}" aria-pressed="${i===index}"></button>`).join('')}</div><button class="product-image-step previous" type="button" data-image-step="-1" data-image-product="${escapeHtml(p.id)}" aria-label="Previous image">‹</button><button class="product-image-step next" type="button" data-image-step="1" data-image-product="${escapeHtml(p.id)}" aria-label="Next image">›</button>`:''}<button class="quick-add" data-quick="${escapeHtml(p.id)}" ${p.stock<=0?'disabled':''}>${p.stock<=0?'SOLD OUT':'QUICK ADD ＋'}</button><div class="size-pick" data-size-picker="${escapeHtml(p.id)}" hidden>${ALL_SIZES.map(s=>`<button data-size="${s}" data-add="${escapeHtml(p.id)}" ${sizeStock(p,s)<=0?'disabled':''}>${s}</button>`).join('')}</div></div><div class="product-info"><div class="product-name-row"><span class="product-name">${escapeHtml(p.name)}</span><span class="product-price">₹${Number(p.price).toLocaleString('en-IN')}</span>${p.compareAtPaise>p.price*100?`<s class="product-price-compare">₹${Number(p.compareAtPaise/100).toLocaleString('en-IN')}</s><b class="product-discount">-${Math.round((1-(p.price*100)/p.compareAtPaise)*100)}%</b>`:''}</div><p class="product-meta">${escapeHtml(p.fit)}</p><div class="product-swatches">${(p.colors||[]).map(c=>`<span class="swatch" style="background:${safeColor(c)}" role="img" aria-label="Colour option"></span>`).join('')}</div></div></article>`}).join(''):'<div class="collection-empty">No pieces match this selection. Try another filter or search.</div>');
-  grid.scrollLeft=0;updateCarouselButtons();
+  // Append-only path (infinite scroll): keep existing card DOM, append the new slice.
+  const appendFrom=plpAppendNext&&grid.dataset.renderedIds?shown.findIndex((item,idx)=>idx>=Number(grid.dataset.renderedCount||0)):-1;
+  const canAppend=plpAppendNext&&appendFrom>0&&shown.slice(0,appendFrom).map(item=>item.id).join(',')===(grid.dataset.renderedIds||'');
+  plpAppendNext=false;
+  if(canAppend){
+    const extra=shown.slice(appendFrom);
+    grid.insertAdjacentHTML('beforeend',resolvePictureMarkup(extra.map((p,offset)=>productCardHtml(p,appendFrom+offset)).join('')));
+    grid.dataset.cardSignature=cardSignature;
+    grid.dataset.renderedIds=shown.map(item=>item.id).join(',');
+    grid.dataset.renderedCount=String(shown.length);
+  }else{
+    grid.innerHTML=resolvePictureMarkup(shown.length?shown.map((p,cardIndex)=>productCardHtml(p,cardIndex)).join(''):'<div class="collection-empty">No pieces match this selection. Try another filter or search.</div>');
+    grid.dataset.renderedIds=shown.map(item=>item.id).join(',');
+    grid.dataset.renderedCount=String(shown.length);
+  }
+if(!canAppend)grid.scrollLeft=0;updateCarouselButtons();
 }
 const imageIndexes=new Map();
 const productImageRequests=new WeakMap();
@@ -305,7 +320,26 @@ const plpFiltersEl=document.querySelector('.shop-filters');
 document.querySelector('#plp-filter-toggle')?.addEventListener('click',()=>plpFiltersEl?.classList.add('open'));
 document.querySelector('#plp-filter-close')?.addEventListener('click',()=>plpFiltersEl?.classList.remove('open'));
 document.querySelector('#plp-gender')?.addEventListener('change',event=>{const v=event.target.value;if(v==='All'){setFilter('All');return}currentFilter=v;collectionFilter='All';collectionSearch='';visibleProductLimit=10;remoteProducts=null;try{history.replaceState(null,'','#best?gender='+encodeURIComponent(v))}catch{ /* best-effort */ }renderProducts();refreshRemoteProducts()});
-document.querySelector('#view-all')?.addEventListener('click',()=>{visibleProductLimit+=10;renderProducts()});
+document.querySelector('#view-all')?.addEventListener('click',()=>{visibleProductLimit+=10;plpAppendNext=true;renderProducts()});
+// Infinite scroll: grow the visible slice when the sentinel nears the viewport.
+// Same renderProducts() path as Load More (filters/sort already applied), so
+// appended products are deduped by the card signature. Load More stays as fallback.
+let plpLoading=false;let plpAppendNext=false;
+const plpSentinel=document.querySelector('#plp-sentinel');
+if(plpSentinel&&'IntersectionObserver' in window){
+  const plpObserver=new IntersectionObserver(entries=>{
+    if(plpLoading||!entries.some(entry=>entry.isIntersecting))return;
+    const loadMore=document.querySelector('#view-all');
+    if(!loadMore||loadMore.hidden)return;
+    plpLoading=true;
+    const loader=document.querySelector('#plp-loading');
+    if(loader)loader.hidden=false;
+    try{visibleProductLimit+=10;plpAppendNext=true;renderProducts()}catch(error){console.warn('Infinite scroll render failed; use Load More:',error)}
+    if(loader)loader.hidden=true;
+    plpLoading=false;
+  },{rootMargin:'600px 0px'});
+  plpObserver.observe(plpSentinel);
+}
 function addToCart(productId,size,color,quantity=1){const p=products.find(x=>String(x.id)===String(productId));if(!p){showToast('This product is no longer available. Refresh the collection and try again.');return false}if(!size||!ALL_SIZES.includes(size)){showToast('Choose a size before adding this item.');return false}const limit=sizeStock(p,size);if(cartQuantityFor(p,size,null)+quantity>limit){showToast(limit?`Only ${limit} available in size ${size}.`:`${size} is sold out. Choose another size.`);return false}const same=cart.find(item=>String(item.product.id)===String(p.id)&&item.size===size&&String(item.color)===String(color||''));if(same)same.quantity+=quantity;else cart.push({product:p,size,color,quantity,key:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`});saveCart();renderCart();showToast(`${p.name} size ${size} added to your bag`);const picker=[...grid.querySelectorAll('[data-size-picker]')].find(el=>el.dataset.sizePicker===String(p.id));if(picker)picker.hidden=true;document.dispatchEvent(new CustomEvent('roxr:cart-changed'));return true}
 async function toggleWishlist(id,button){
   const existing=[...saved].find(x=>String(x)===String(id));const wasSaved=existing!==undefined;

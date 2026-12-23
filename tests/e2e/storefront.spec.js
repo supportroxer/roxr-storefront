@@ -263,6 +263,7 @@ test('every visible home button and link produces an observable effect', async (
     }
     const meta = await control.evaluate((el) => ({
       tag: el.tagName,
+      id: el.id || '',
       label: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60),
       href: el.getAttribute('href') || '',
       cls: String(el.className || '').slice(0, 60)
@@ -276,7 +277,25 @@ test('every visible home button and link produces an observable effect', async (
       (el) => el.classList.contains('active') || el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-current') === 'page'
     );
     const before = await snapshot();
-    await control.click();
+    try {
+      // Bound only the Load More fallback: infinite scroll may append the final
+      // batch while Playwright retries click actionability, then correctly hide it.
+      await control.click(meta.id === 'view-all' ? { timeout: 15000 } : undefined);
+    } catch (error) {
+      if (meta.id !== 'view-all') throw error;
+      const exhausted = await page.evaluate(() => {
+        const button = document.querySelector('#view-all');
+        const count = document.querySelector('#product-count')?.textContent?.trim() || '';
+        const shown = Number((count.match(/\d+/) || [0])[0]);
+        return !!button?.hidden && shown > 0 && document.querySelectorAll('#product-grid .product-card').length === shown;
+      });
+      expect(
+        exhausted,
+        'Load More click timed out and infinite scroll did not render the final product batch'
+      ).toBeTruthy();
+      checked.push(`${meta.tag}:${meta.label}:infinite-scroll-complete`);
+      continue;
+    }
     // Carousel arrows scroll smoothly, so wait for the scroll to start before snapshotting.
     if (meta.cls.includes('product-carousel-arrow')) {
       await page.waitForFunction(

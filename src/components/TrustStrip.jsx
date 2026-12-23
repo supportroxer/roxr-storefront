@@ -19,7 +19,7 @@ const ITEMS = [
 
 export default function TrustStrip() {
   return (
-    <section className="rx-trust" aria-label="Trust signals">
+    <section className="rx-trust" id="benefits" aria-label="Trust signals">
       {ITEMS.map((item, index) => (
         <div className="rx-trust-item" key={item.label}>
           {index > 0 && <span className="rx-trust-divider" aria-hidden="true" />}
