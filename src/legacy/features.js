@@ -264,6 +264,10 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
     const product=findProduct(token);
     if(!product){
       if(pageMode){
+        // Cold deep-link: products may not have loaded yet (the
+        // roxr:products-loaded listener re-invokes openProductFromHash).
+        // Only declare not-found once the catalogue itself has loaded.
+        if(!(window.ROXRStore?.getProducts?.()||[]).length)return false;
         detailRoot.innerHTML='<div class="product-notfound"><p class="eyebrow">404</p><h2>Product not found.</h2><p>This piece may have moved or sold out.</p><a class="button button-dark" href="/#best">CONTINUE SHOPPING</a></div>';
         document.title='Product not found - ROXR';
       }
