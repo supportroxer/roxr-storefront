@@ -24,6 +24,43 @@ test('product cards open a dedicated product page that survives refresh and back
   await expect(page.locator('.product-notfound')).toBeVisible({ timeout: 15000 });
 });
 
+test('collection navigation survives refresh and browser back/forward', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+  // Direct collection URL: banner + filtered grid, preserved across refresh.
+  await page.goto('/#best?filter=Oversized');
+  await page.waitForFunction(() => document.documentElement.dataset.roxrFeaturesReady === '1');
+  await expect(page.locator('#category-banner')).toBeVisible();
+  await expect(page.locator('#category-banner-title')).toContainText(/OVERSIZED/i);
+  const oversizedCount = await page.locator('#product-grid .product-card').count();
+  expect(oversizedCount).toBeGreaterThan(0);
+
+  await page.reload();
+  await expect(page.locator('#category-banner')).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/#best\?filter=Oversized/);
+
+  // Another collection, then back/forward must traverse Oversized -> All ->
+  // Women in order. (The gender select lives in the mobile filter sheet, so
+  // use the always-visible Women filter button here.)
+  await page.locator('.filter[data-filter="All"]').click();
+  await expect(page).toHaveURL(/#best\?filter=All/);
+  await page.locator('.filter[data-filter="Women"]').click();
+  await expect(page.locator('#collection-feature')).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/#best\?filter=Women/);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#best\?filter=All/);
+  await page.goBack();
+  await expect(page.locator('#category-banner')).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/#best\?filter=Oversized/);
+
+  await page.goForward();
+  await expect(page).toHaveURL(/#best\?filter=All/);
+  await page.goForward();
+  await expect(page.locator('#collection-feature')).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/#best\?filter=Women/);
+});
+
 test('drawer traps focus and restores it on Escape', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);

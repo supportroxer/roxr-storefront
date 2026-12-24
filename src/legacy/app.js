@@ -268,9 +268,26 @@ function renderProducts(){
     setTextContent('#collection-copy',currentFilter==='Men'?'Streetwear for the everyday. Made to move.':'Streetwear with edge. Made for your own rules.');
     setTextContent('#products-eyebrow','THE ROXR COLLECTION');
     setHtml('#products-title',`${currentFilter.toUpperCase()} <em>DIVISION.</em>`);
-  }else{
+  }else if(currentFilter==='All'){
     setTextContent('#products-eyebrow','THE CROWD FAVOURITES');
     setHtml('#products-title','BEST <em>SELLERS.</em>');
+  }else{
+    setTextContent('#products-eyebrow','ROXR CATEGORY');
+    setHtml('#products-title',`${escapeHtml(currentFilter).toUpperCase()} <em>COLLECTION.</em>`);
+  }
+  // Category banner for tag filters (Men/Women use #collection-feature above).
+  const banner=document.querySelector('#category-banner');
+  if(banner){
+    const showBanner=!isCollection&&currentFilter!=='All'&&matches.length>0;
+    banner.hidden=!showBanner;
+    if(showBanner){
+      setTextContent('#category-banner-eyebrow',`ROXR · ${currentFilter.toUpperCase()}`);
+      setHtml('#category-banner-title',`${escapeHtml(currentFilter).toUpperCase()}.`);
+      setTextContent('#category-banner-copy',`${matches.length} ${matches.length===1?'piece':'pieces'} in this category.`);
+      const first=matches[0];const src=first?imageUrl(Array.isArray(first.images)&&first.images.length?first.images[0]:first.image||'',960):'';
+      const holder=banner.querySelector('.category-banner-image');
+      if(holder&&src)holder.innerHTML=resolvePictureMarkup(`<img src="${escapeHtml(src)}" alt="" loading="lazy">`);
+    }
   }
   // Skip rebuilding identical cards (e.g. the idle Supabase refresh) to keep the main thread free.
   const cardSignature=shown.map(p=>`${p.id}:${p.price}:${p.stock}:${productImages(p)[0]||p.image}`).join('|');
@@ -303,11 +320,11 @@ const prefetched=new Set();grid.addEventListener('mouseover',e=>{const card=e.ta
 const lookRail=document.querySelector('#full-look-rail');document.querySelectorAll('[data-look-direction]').forEach(button=>button.addEventListener('click',()=>{const card=lookRail?.querySelector('.look-card');if(!card)return;const gap=parseFloat(getComputedStyle(lookRail).gap)||0;lookRail.scrollBy({left:Number(button.dataset.lookDirection)*(card.getBoundingClientRect().width+gap),behavior:'smooth'})}));
 grid.addEventListener('click',e=>{const dot=e.target.closest('[data-image-pick]');if(dot){e.preventDefault();e.stopPropagation();showProductImage(dot.dataset.imagePick,Number(dot.dataset.imageIndex));return}const step=e.target.closest('[data-image-step]');if(step){e.preventDefault();e.stopPropagation();showProductImage(step.dataset.imageProduct,(imageIndexes.get(String(step.dataset.imageProduct))||0)+Number(step.dataset.imageStep))}},true);
 let cardSwipeStart=null;grid.addEventListener('touchstart',e=>{if(e.touches.length!==1||!e.target.closest('.product-photo')){cardSwipeStart=null;return}cardSwipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY,id:e.target.closest('.product-card')?.dataset.product}},{passive:true});grid.addEventListener('touchend',e=>{if(!cardSwipeStart||!cardSwipeStart.id)return;const dx=e.changedTouches[0].clientX-cardSwipeStart.x,dy=e.changedTouches[0].clientY-cardSwipeStart.y;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2){const index=imageIndexes.get(String(cardSwipeStart.id))||0;showProductImage(cardSwipeStart.id,index+(dx<0?1:-1))}cardSwipeStart=null},{passive:true});
-function setFilter(filter){currentFilter=filter;collectionFilter='All';collectionSearch='';visibleProductLimit=10;resetPlpFilters();remoteProducts=null;try{history.replaceState(null,'','#best?filter='+encodeURIComponent(filter))}catch{ /* decorative hash */ }closeMenu();const search=document.querySelector('#collection-search');if(search)search.value='';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));document.querySelectorAll('.smart-filter').forEach(b=>b.classList.toggle('active',b.dataset.collectionFilter==='All'));renderProducts();refreshRemoteProducts();document.querySelector('#best').scrollIntoView({behavior:'smooth'});}
+function setFilter(filter){currentFilter=filter;collectionFilter='All';collectionSearch='';visibleProductLimit=10;resetPlpFilters();remoteProducts=null;try{history.pushState(null,'','#best?filter='+encodeURIComponent(filter))}catch{ /* decorative hash */ }closeMenu();const search=document.querySelector('#collection-search');if(search)search.value='';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));document.querySelectorAll('.smart-filter').forEach(b=>b.classList.toggle('active',b.dataset.collectionFilter==='All'));renderProducts();refreshRemoteProducts();document.querySelector('#best').scrollIntoView({behavior:'smooth'});}
 function closeMegaMenus(){document.querySelectorAll('[data-mega-item]').forEach(item=>{item.classList.remove('is-open');item.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded','false')});document.querySelector('#roxr-submenu')?.setAttribute('hidden','')}
-function openCollection(gender,category){closeDrawers();currentFilter=gender;collectionFilter=category;collectionSearch='';visibleProductLimit=10;remoteProducts=null;resetPlpFilters();try{history.replaceState(null,'','#best?gender='+encodeURIComponent(gender)+'&category='+encodeURIComponent(category))}catch{ /* decorative hash */ }const search=document.querySelector('#collection-search');if(search)search.value='';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===gender));renderProducts();refreshRemoteProducts();document.querySelector('#best')?.scrollIntoView({behavior:'smooth'})}
-document.querySelectorAll('[data-collection-category]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();currentFilter=link.dataset.gender||'Men';collectionFilter=link.dataset.collectionCategory||'All';collectionSearch='';visibleProductLimit=10;resetPlpFilters();remoteProducts=null;try{history.replaceState(null,'','#best?gender='+encodeURIComponent(currentFilter)+'&category='+encodeURIComponent(collectionFilter))}catch{ /* decorative hash */ }const search=document.querySelector('#collection-search');if(search)search.value='';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));document.querySelectorAll('.smart-filter').forEach(b=>b.classList.toggle('active',b.dataset.collectionFilter==='All'));closeMegaMenus();closeMenu();renderProducts();refreshRemoteProducts();{const bestSection=document.querySelector('#best');if(bestSection)bestSection.scrollIntoView({behavior:'smooth'})}}));
-document.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',e=>{const f=el.dataset.filter;if(!el.classList.contains('filter'))e.preventDefault();setFilter(f)}));
+function openCollection(gender,category){closeDrawers();currentFilter=gender;collectionFilter=category;collectionSearch='';visibleProductLimit=10;remoteProducts=null;resetPlpFilters();try{history.pushState(null,'','#best?gender='+encodeURIComponent(gender)+'&category='+encodeURIComponent(category))}catch{ /* decorative hash */ }const search=document.querySelector('#collection-search');if(search)search.value='';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===gender));renderProducts();refreshRemoteProducts();document.querySelector('#best')?.scrollIntoView({behavior:'smooth'})}
+document.addEventListener('click',e=>{const link=e.target.closest?.('[data-collection-category]');if(!link)return;e.preventDefault();currentFilter=link.dataset.gender||'Men';collectionFilter=link.dataset.collectionCategory||'All';collectionSearch='';visibleProductLimit=10;resetPlpFilters();remoteProducts=null;try{history.pushState(null,'','#best?gender='+encodeURIComponent(currentFilter)+'&category='+encodeURIComponent(collectionFilter))}catch{ /* decorative hash */ }const search=document.querySelector('#collection-search');if(search)search.value='';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));document.querySelectorAll('.smart-filter').forEach(b=>b.classList.toggle('active',b.dataset.collectionFilter==='All'));closeMegaMenus();closeMenu();renderProducts();refreshRemoteProducts();{const bestSection=document.querySelector('#best');if(bestSection)bestSection.scrollIntoView({behavior:'smooth'})}});
+document.addEventListener('click',e=>{const el=e.target.closest?.('[data-filter]');if(!el||el.hasAttribute('data-collection-category'))return;const f=el.dataset.filter;if(!el.classList.contains('filter'))e.preventDefault();setFilter(f)});
 document.querySelectorAll('[data-collection-filter]').forEach(button=>button.addEventListener('click',()=>{collectionFilter=button.dataset.collectionFilter;visibleProductLimit=10;document.querySelectorAll('.smart-filter').forEach(item=>item.classList.toggle('active',item===button));renderProducts();refreshRemoteProducts()}));
 document.querySelector('#collection-search')?.addEventListener('input',event=>{collectionSearch=event.target.value.trim().toLowerCase();visibleProductLimit=10;renderProducts();clearTimeout(remoteSearchTimer);remoteSearchTimer=setTimeout(refreshRemoteProducts,200)});
 document.querySelector('#collection-sort')?.addEventListener('change',event=>{currentSort=event.target.value;visibleProductLimit=10;renderProducts();refreshRemoteProducts()});
@@ -321,7 +338,7 @@ document.querySelector('#plp-color')?.addEventListener('change',event=>{plpColor
 const plpFiltersEl=document.querySelector('.shop-filters');
 document.querySelector('#plp-filter-toggle')?.addEventListener('click',()=>plpFiltersEl?.classList.add('open'));
 document.querySelector('#plp-filter-close')?.addEventListener('click',()=>plpFiltersEl?.classList.remove('open'));
-document.querySelector('#plp-gender')?.addEventListener('change',event=>{const v=event.target.value;if(v==='All'){setFilter('All');return}currentFilter=v;collectionFilter='All';collectionSearch='';visibleProductLimit=10;remoteProducts=null;try{history.replaceState(null,'','#best?gender='+encodeURIComponent(v))}catch{ /* best-effort */ }renderProducts();refreshRemoteProducts()});
+document.querySelector('#plp-gender')?.addEventListener('change',event=>{const v=event.target.value;if(v==='All'){setFilter('All');return}currentFilter=v;collectionFilter='All';collectionSearch='';visibleProductLimit=10;remoteProducts=null;try{history.pushState(null,'','#best?gender='+encodeURIComponent(v))}catch{ /* best-effort */ }renderProducts();refreshRemoteProducts()});
 document.querySelector('#view-all')?.addEventListener('click',()=>{visibleProductLimit+=10;plpAppendNext=true;renderProducts()});
 // Infinite scroll: grow the visible slice when the sentinel nears the viewport.
 // Same renderProducts() path as Load More (filters/sort already applied), so
@@ -371,7 +388,24 @@ const rememberDrawerFocus=()=>{const active=document.activeElement;if(!active?.c
 const drawerFocusables=drawer=>[...drawer.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
 const focusDrawer=drawer=>{(drawerFocusables(drawer)[0]||drawer).focus?.()};
 window.ROXRStore={addToCart,showToast,getProducts:()=>products,getSettings:()=>settings,getCart:()=>cart.map(({product,size,color,quantity})=>({id:product.id,size,color,quantity})),getSaved:()=>[...saved],toggleWishlist,isSaved:(id)=>isSaved(id),renderSaved,clearCart:()=>{cart=[];saveCart();renderCart();},setFilter:(f)=>setFilter(f),rememberDrawerFocus,focusDrawer,openCollection,openDrawer,closeDrawers};
-try{const bestMatch=/^#best\?(.*)$/.exec(location.hash||'');if(bestMatch){const params=new URLSearchParams(bestMatch[1]);const sharedFilter=params.get('filter'),sharedGender=params.get('gender');if(sharedGender==='Men'||sharedGender==='Women'){currentFilter=sharedGender;collectionFilter=params.get('category')||'All';renderProducts();refreshRemoteProducts();}else if(sharedFilter){currentFilter=sharedFilter;collectionFilter='All';renderProducts();refreshRemoteProducts();document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===sharedFilter));}history.replaceState(null,'',location.pathname+location.search);}}catch{ /* shared-link parse is best-effort */ }
+let lastRouteWasCollection=false;
+function applyRouteFilter({scroll=false}={}){
+  const match=/^#best\?(.*)$/.exec(location.hash||'');
+  if(!match){if(lastRouteWasCollection&&currentFilter!=='All'){currentFilter='All';collectionFilter='All';collectionSearch='';visibleProductLimit=10;resetPlpFilters();document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter==='All'));renderProducts();refreshRemoteProducts();}lastRouteWasCollection=false;return false}
+  const params=new URLSearchParams(match[1]);const sharedFilter=params.get('filter'),sharedGender=params.get('gender');
+  collectionSearch='';visibleProductLimit=10;remoteProducts=null;
+  if(sharedGender==='Men'||sharedGender==='Women'){currentFilter=sharedGender;collectionFilter=params.get('category')||'All';}
+  else{currentFilter=sharedFilter||'All';collectionFilter='All';}
+  resetPlpFilters();
+  const search=document.querySelector('#collection-search');if(search)search.value='';
+  document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));
+  document.querySelectorAll('.smart-filter').forEach(b=>b.classList.toggle('active',b.dataset.collectionFilter==='All'));
+  renderProducts();refreshRemoteProducts();lastRouteWasCollection=true;
+  if(scroll)document.querySelector('#best')?.scrollIntoView({behavior:'smooth'});
+  return true;
+}
+try{applyRouteFilter({scroll:true});}catch{ /* shared-link parse is best-effort */ }
+window.addEventListener('popstate',()=>applyRouteFilter({scroll:true}));
 grid.addEventListener('click',e=>{const heart=e.target.closest('[data-heart]');if(heart){void toggleWishlist(heart.dataset.heart,heart);return}const quick=e.target.closest('[data-quick]');if(quick){const picker=[...grid.querySelectorAll('[data-size-picker]')].find(el=>el.dataset.sizePicker===String(quick.dataset.quick));if(!picker)return;picker.hidden=!picker.hidden;quick.textContent=picker.hidden?'QUICK ADD ＋':'CHOOSE SIZE';return}const add=e.target.closest('[data-add]');if(add){addToCart(add.dataset.add,add.dataset.size);return}});
 function openDrawer(id){rememberDrawerFocus();closeMenu();document.querySelector('#overlay').classList.add('show');document.querySelectorAll('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true');d.inert=true});const drawer=document.getElementById(id);drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');drawer.inert=false;document.body.style.overflow='hidden';focusDrawer(drawer)}
 function closeDrawers(){document.querySelectorAll('.drawer').forEach(d=>{d.classList.remove('open');d.setAttribute('aria-hidden','true');d.inert=true});document.querySelector('#overlay').classList.remove('show');document.body.style.overflow='';const target=drawerReturnFocus;drawerReturnFocus=null;if(target?.isConnected&&target.getClientRects().length)target.focus()}
