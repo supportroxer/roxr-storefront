@@ -20,7 +20,6 @@ const SavedDrawer = lazy(() => import('../components/SavedDrawer.jsx'));
 const FitDrawer = lazy(() => import('../components/FitDrawer.jsx'));
 const SearchDrawer = lazy(() => import('../components/SearchDrawer.jsx'));
 const ServiceDrawer = lazy(() => import('../components/ServiceDrawer.jsx'));
-const SupportBubble = lazy(() => import('../components/SupportBubble.jsx'));
 const Toast = lazy(() => import('../components/Toast.jsx'));
 const MobileBottomNav = lazy(() => import('../components/MobileBottomNav.jsx'));
 
@@ -89,7 +88,6 @@ const Drawers = () => (
       <FitDrawer />
       <SearchDrawer />
       <ServiceDrawer />
-      <SupportBubble />
       <Toast />
       <MobileBottomNav />
     </>

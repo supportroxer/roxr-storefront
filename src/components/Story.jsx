@@ -19,7 +19,6 @@ export default function Story() {
           <h2>WE ARE THE<br /><em>UNDERDOGS.</em></h2>
           <p>We don’t follow the crowd. We build our own identity. ROXR is a point of view: bold, independent, and made for those who turn chaos into progress.</p>
           <p className="rx-story-mantra">OWN YOUR CHAOS.</p>
-          <a className="rx-btn-dark" href="#benefits">THE ROXR CODE <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <div className="rx-values">

@@ -12,16 +12,21 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
   const storeSettings = () => window.ROXRStore?.getSettings?.() || defaultSettings;
   const whatsappUrl = () => whatsappLink(storeSettings().supportWhatsapp);
   const slugOf = (product) => product?.slug || `${String(product?.name || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product'}-${product?.id ?? ''}`;
+  const pageMode = Boolean(document.querySelector('#product-page-root'));
   const productToken = () => {
-    const match = /^#\/product\/([^/]+)$/.exec(location.hash || '');
-    if (!match) return '';
-    try { return decodeURIComponent(match[1]); } catch { return match[1]; }
+    const pathMatch = /^\/products?\/([^/]+)$/.exec(location.pathname || '');
+    const raw = pathMatch?.[1];
+    const match = raw ? null : /^#\/product\/([^/]+)$/.exec(location.hash || '');
+    const token = raw || match?.[1] || '';
+    if (!token) return '';
+    try { return decodeURIComponent(token); } catch { return token; }
   };
   const clearProductHash = () => {
     if ((location.hash || '').startsWith('#/product/')) history.pushState(null, '', location.pathname + location.search);
   };
   const drawer = document.querySelector('#feature-drawer');
   const content = document.querySelector('#feature-content');
+  const detailRoot = pageMode ? document.querySelector('#product-page-root') : content;
   const title = document.querySelector('#feature-title');
   const overlay = document.querySelector('#overlay');
   let productGalleryTimer;
@@ -112,6 +117,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
         }
       } catch (error) { open('YOUR ROXR ACCOUNT', `<p class="service-lede">${esc(error.message || 'Account service is unavailable.')}</p>`); }
     },
+    orders:async()=>{await startPage.account();requestAnimationFrame(()=>content.querySelector('.service-subhead')?.scrollIntoView({block:'start'}))},
     password:()=>open('SET A NEW PASSWORD',`<p class="service-lede">Choose a new password for your ROXR account.</p><form data-password-form>${pwField('NEW PASSWORD','password','new-password','minlength="6"','Your new password')}<button type="submit" class="button button-dark service-submit">SAVE PASSWORD ↗</button></form><p id="password-result" class="auth-result" role="status" aria-live="polite"></p>`),
     checkout:async()=>{
       const items=window.ROXRStore?.getCart?.()||[];
@@ -168,22 +174,28 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
       </div>
       ${related.length?`<section class="detail-related"><div class="detail-related-heading"><div><p class="eyebrow">MORE TO EXPLORE</p><h3>YOU MAY ALSO LIKE.</h3></div><span>ROXR FAVOURITES</span></div><div class="detail-related-rail">${related.map(p=>`<button class="detail-related-card" type="button" data-related-product="${esc(p.id)}"><img data-img-context="pdp-related" data-product-id="${esc(p.id)}" src="${esc(srcOf(p))}" alt="${esc(p.name)}" loading="lazy"><span><b>${esc(p.name)}</b><strong>₹${Number(p.price||0).toLocaleString('en-IN')}</strong></span><small>${esc(p.fit||p.tag||'ROXR')}</small></button>`).join('')}</div></section>`:''}
     </div>`;
-    open(`product:${name.toUpperCase()}`,details);
+    if(pageMode){
+      detailRoot.innerHTML=resolvePictureMarkup(details);
+      const crumb=document.querySelector('[data-breadcrumb-product]');if(crumb)crumb.textContent=name;
+      document.title=`${name} - ROXR`;
+    }else{
+      open(`product:${name.toUpperCase()}`,details);
+    }
     let selectedSize='';let selectedColour=colours[0]||'';let activeImage=0;let detailQty=1;
-    let imageChangeRequest=0;const showImage=async index=>{const next=(index+photos.length)%photos.length;const request=++imageChangeRequest;const preload=new Image();preload.src=photos[next];try{if(!preload.complete)await new Promise((resolve,reject)=>{preload.onload=resolve;preload.onerror=reject});if(preload.naturalWidth===0||request!==imageChangeRequest)return;const main=content.querySelector('[data-gallery-main]');if(main){main.closest('picture')?.querySelectorAll('source').forEach(source=>source.remove());main.removeAttribute('srcset');main.src=photos[next];content.querySelector('.detail-main-photo')?.classList.remove('is-zoomed')}activeImage=next;content.querySelectorAll('[data-gallery-pick]').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage))})}catch(error){console.warn('Product image could not load:',error)}};
-    content.querySelectorAll('[data-gallery-pick]').forEach(b=>b.addEventListener('click',()=>showImage(Number(b.dataset.galleryPick))));
-    content.querySelectorAll('[data-gallery-step]').forEach(b=>b.addEventListener('click',()=>showImage(activeImage+Number(b.dataset.galleryStep))));
-    const mainPhoto=content.querySelector('.detail-main-photo');let touchStart=0;mainPhoto?.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});mainPhoto?.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>45)showImage(activeImage+(delta<0?1:-1))},{passive:true});
+    let imageChangeRequest=0;const showImage=async index=>{const next=(index+photos.length)%photos.length;const request=++imageChangeRequest;const preload=new Image();preload.src=photos[next];try{if(!preload.complete)await new Promise((resolve,reject)=>{preload.onload=resolve;preload.onerror=reject});if(preload.naturalWidth===0||request!==imageChangeRequest)return;const main=detailRoot.querySelector('[data-gallery-main]');if(main){main.closest('picture')?.querySelectorAll('source').forEach(source=>source.remove());main.removeAttribute('srcset');main.src=photos[next];detailRoot.querySelector('.detail-main-photo')?.classList.remove('is-zoomed')}activeImage=next;detailRoot.querySelectorAll('[data-gallery-pick]').forEach((b,i)=>{b.classList.toggle('active',i===activeImage);b.setAttribute('aria-pressed',String(i===activeImage))})}catch(error){console.warn('Product image could not load:',error)}};
+    detailRoot.querySelectorAll('[data-gallery-pick]').forEach(b=>b.addEventListener('click',()=>showImage(Number(b.dataset.galleryPick))));
+    detailRoot.querySelectorAll('[data-gallery-step]').forEach(b=>b.addEventListener('click',()=>showImage(activeImage+Number(b.dataset.galleryStep))));
+    const mainPhoto=detailRoot.querySelector('.detail-main-photo');let touchStart=0;mainPhoto?.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});mainPhoto?.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>45)showImage(activeImage+(delta<0?1:-1))},{passive:true});
     mainPhoto?.addEventListener('click',e=>{if(e.target.closest('button'))return;mainPhoto.classList.toggle('is-zoomed')});
     mainPhoto?.addEventListener('pointermove',e=>{if(!mainPhoto.classList.contains('is-zoomed'))return;const r=mainPhoto.getBoundingClientRect();if(r.width&&r.height){mainPhoto.style.setProperty('--zoom-x',(((e.clientX-r.left)/r.width)*100)+'%');mainPhoto.style.setProperty('--zoom-y',(((e.clientY-r.top)/r.height)*100)+'%')}});
-    if(photos.length>1)productGalleryTimer=setInterval(()=>{if(!drawer.classList.contains('open')||!content.querySelector(`[data-product-detail="${CSS.escape(String(id))}"]`)){clearInterval(productGalleryTimer);return}if(document.hidden)return;showImage(activeImage+1)},3000);
-    content.querySelectorAll('[data-detail-size]').forEach(b=>b.addEventListener('click',()=>selectSize(b.dataset.detailSize)));
-    content.querySelectorAll('[data-detail-colour]').forEach(b=>b.addEventListener('click',()=>{selectedColour=b.dataset.detailColour;content.querySelectorAll('[data-detail-colour]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-checked',String(x===b))});const label=content.querySelector('[data-colour-label]');if(label)label.textContent=colorName(selectedColour)}));
-    const selectSize=(size,{scroll=false}={})=>{if(!size||sizeStock(size)<=0)return false;selectedSize=size;content.querySelectorAll('[data-detail-size]').forEach(x=>{const on=x.dataset.detailSize===size;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});if(scroll)content.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return true};
+    if(photos.length>1)productGalleryTimer=setInterval(()=>{if(pageMode?!detailRoot.querySelector(`[data-product-detail="${CSS.escape(String(id))}"]`):(!drawer.classList.contains('open')||!content.querySelector(`[data-product-detail="${CSS.escape(String(id))}"]`))){clearInterval(productGalleryTimer);return}if(document.hidden)return;showImage(activeImage+1)},3000);
+    detailRoot.querySelectorAll('[data-detail-size]').forEach(b=>b.addEventListener('click',()=>selectSize(b.dataset.detailSize)));
+    detailRoot.querySelectorAll('[data-detail-colour]').forEach(b=>b.addEventListener('click',()=>{selectedColour=b.dataset.detailColour;detailRoot.querySelectorAll('[data-detail-colour]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-checked',String(x===b))});const label=detailRoot.querySelector('[data-colour-label]');if(label)label.textContent=colorName(selectedColour)}));
+    const selectSize=(size,{scroll=false}={})=>{if(!size||sizeStock(size)<=0)return false;selectedSize=size;detailRoot.querySelectorAll('[data-detail-size]').forEach(x=>{const on=x.dataset.detailSize===size;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});if(scroll)detailRoot.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return true};
     const chartCategory=stored.sizeChartCategory||'';
     const chart=getSizeChart(chartCategory);
-    const guidePanel=content.querySelector('[data-size-guide-panel]');
-    const finderPanel=content.querySelector('[data-size-finder-panel]');
+    const guidePanel=detailRoot.querySelector('[data-size-guide-panel]');
+    const finderPanel=detailRoot.querySelector('[data-size-finder-panel]');
     let guideUnit='in';
     const renderGuide=()=>{
       if(!guidePanel)return;
@@ -234,31 +246,43 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
         renderFinder('result',result);
       });
     };
-    content.querySelector('[data-size-guide]')?.addEventListener('click',()=>{renderGuide();guidePanel.hidden=!guidePanel.hidden;if(!guidePanel.hidden)finderPanel.hidden=true});
-    content.querySelector('[data-size-finder]')?.addEventListener('click',()=>{finderPanel.hidden=false;guidePanel.hidden=true;renderFinder('method');finderPanel.scrollIntoView({behavior:'smooth',block:'nearest'})});
-    const addCurrent=()=>{if(!selectedSize){note('Choose a size first.');content.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return}if(window.ROXRStore?.addToCart(id,selectedSize,selectedColour,detailQty))overlay.click();else note('Could not add this item. Please refresh the collection and try again.')};
-    content.querySelectorAll('[data-detail-add],[data-detail-add-clone]').forEach(b=>b.addEventListener('click',addCurrent));
-    content.querySelector('[data-qty-minus]')?.addEventListener('click',()=>{detailQty=Math.max(1,detailQty-1);const el=content.querySelector('[data-qty-value]');if(el)el.textContent=detailQty});
-    content.querySelector('[data-qty-plus]')?.addEventListener('click',()=>{detailQty=Math.min(10,detailQty+1);const el=content.querySelector('[data-qty-value]');if(el)el.textContent=detailQty});
-    const wishBtn=content.querySelector('[data-detail-wishlist]');
+    detailRoot.querySelector('[data-size-guide]')?.addEventListener('click',()=>{renderGuide();guidePanel.hidden=!guidePanel.hidden;if(!guidePanel.hidden)finderPanel.hidden=true});
+    detailRoot.querySelector('[data-size-finder]')?.addEventListener('click',()=>{finderPanel.hidden=false;guidePanel.hidden=true;renderFinder('method');finderPanel.scrollIntoView({behavior:'smooth',block:'nearest'})});
+    const addCurrent=()=>{if(!selectedSize){note('Choose a size first.');detailRoot.querySelector('.size-title')?.scrollIntoView({behavior:'smooth',block:'center'});return}if(window.ROXRStore?.addToCart(id,selectedSize,selectedColour,detailQty)){if(!pageMode)overlay.click()}else note('Could not add this item. Please refresh the collection and try again.')};
+    detailRoot.querySelectorAll('[data-detail-add],[data-detail-add-clone]').forEach(b=>b.addEventListener('click',addCurrent));
+    detailRoot.querySelector('[data-qty-minus]')?.addEventListener('click',()=>{detailQty=Math.max(1,detailQty-1);const el=detailRoot.querySelector('[data-qty-value]');if(el)el.textContent=detailQty});
+    detailRoot.querySelector('[data-qty-plus]')?.addEventListener('click',()=>{detailQty=Math.min(10,detailQty+1);const el=detailRoot.querySelector('[data-qty-value]');if(el)el.textContent=detailQty});
+    const wishBtn=detailRoot.querySelector('[data-detail-wishlist]');
     const syncWish=()=>{const s=window.ROXRStore?.isSaved?.(id);if(wishBtn){wishBtn.textContent=s?'♥ SAVED':'♡ SAVE';wishBtn.setAttribute('aria-pressed',String(!!s))}};
     syncWish();
     wishBtn?.addEventListener('click',async()=>{await window.ROXRStore?.toggleWishlist?.(id,wishBtn);syncWish()});
-    content.querySelectorAll('[data-related-product]').forEach(b=>b.addEventListener('click',()=>{openProduct(b.dataset.relatedProduct);content.scrollTop=0}));
+    detailRoot.querySelectorAll('[data-related-product]').forEach(b=>b.addEventListener('click',()=>{openProduct(b.dataset.relatedProduct);if(pageMode)scrollTo(0,0);else content.scrollTop=0}));
   };
   const findProduct = token => (window.ROXRStore?.getProducts?.()||[]).find(product=>
     String(product.id)===String(token)||product.slug===token||slugOf(product)===token);
   const openProduct = token => {
     const product=findProduct(token);
-    if(!product)return false;
+    if(!product){
+      if(pageMode){
+        detailRoot.innerHTML='<div class="product-notfound"><p class="eyebrow">404</p><h2>Product not found.</h2><p>This piece may have moved or sold out.</p><a class="button button-dark" href="/#best">CONTINUE SHOPPING</a></div>';
+        document.title='Product not found - ROXR';
+      }
+      return false;
+    }
+    if(!pageMode){location.assign(`/products/${encodeURIComponent(slugOf(product))}`);return true}
     const card=document.querySelector(`[data-product="${CSS.escape(String(product.id))}"]`)||{dataset:{product:product.id},querySelector:()=>null};
     const alreadyOpen=drawer.classList.contains('open')&&content.querySelector(`[data-product-detail="${CSS.escape(String(product.id))}"]`);
     if(!alreadyOpen)productDetails(card,product);
-    const hash=`#/product/${encodeURIComponent(slugOf(product))}`;
-    if((location.hash||'')!==hash)history.pushState(null,'',location.pathname+location.search+hash);
+    if(pageMode){
+      const path=`/products/${encodeURIComponent(slugOf(product))}`;
+      if(location.pathname!==path)history.pushState(null,'',path+location.search);
+    }else{
+      const hash=`#/product/${encodeURIComponent(slugOf(product))}`;
+      if((location.hash||'')!==hash)history.pushState(null,'',location.pathname+location.search+hash);
+    }
     const images=Array.isArray(product.images)&&product.images.length?product.images:(product.image?[product.image]:[]);
     document.dispatchEvent(new CustomEvent('roxr:product-viewed',{detail:{id:product.id,productId:product.id,name:product.name,price:Number(product.price)||0,compareAtPaise:Number(product.compareAtPaise)||0,image:imageUrl(images[0]||'',500),slug:slugOf(product)}}));
-    content.scrollTop=0;
+    if(pageMode)scrollTo(0,0);else content.scrollTop=0;
     return true;
   };
   if(window.ROXRStore)window.ROXRStore.openProduct=openProduct;
@@ -276,7 +300,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
   const syncProductFromUrl=()=>{
     const token=productToken();
     if(token){openProduct(token);return}
-    if(drawer.classList.contains('open')&&content.querySelector('[data-product-detail]')){
+    if(!pageMode&&drawer.classList.contains('open')&&content.querySelector('[data-product-detail]')){
       window.dispatchEvent(new CustomEvent('roxr:close-drawers'));
     }
   };
@@ -297,7 +321,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
     const authGoto=e.target.closest('[data-auth-goto]'); if(authGoto){e.preventDefault();showAuthPanel(authGoto.dataset.authGoto);return}
     const pwToggle=e.target.closest('[data-password-toggle]'); if(pwToggle){const input=pwToggle.closest('.pw-wrap')?.querySelector('input');if(input){const show=input.type==='password';input.type=show?'text':'password';pwToggle.textContent=show?'HIDE':'SHOW';pwToggle.setAttribute('aria-pressed',String(show));pwToggle.setAttribute('aria-label',show?'Hide password':'Show password');input.focus()}return}
     const link=e.target.closest('[data-feature]'); if(link){e.preventDefault();const page=link.dataset.feature;(startPage[page]||startPage.faq)();return}
-    if(e.target.closest('.support-bubble')){open('HOW CAN WE HELP?',`<p class="service-lede">Choose how you would like to reach ROXR.</p><div class="support-menu"><button data-feature="track">📦 TRACK MY ORDER</button><button data-feature="returns">🔄 SIZE EXCHANGE OR RETURN</button><button data-feature="size">📏 HELP ME FIND MY SIZE</button><button data-feature="faq">💸 COD, PAYMENTS & FAQ</button>${whatsappUrl()?'<button data-contact="whatsapp">TALK TO THE ROXR TEAM ↗</button>':''}<button data-feature="contact">✉️ SEND A MESSAGE</button></div>`);return}
+    if(e.target.closest('.support-bubble,[data-support-open]')){open('HOW CAN WE HELP?',`<p class="service-lede">Choose how you would like to reach ROXR.</p><div class="support-menu"><button data-feature="track">📦 TRACK MY ORDER</button><button data-feature="returns">🔄 SIZE EXCHANGE OR RETURN</button><button data-feature="size">📏 HELP ME FIND MY SIZE</button><button data-feature="faq">💸 COD, PAYMENTS & FAQ</button>${whatsappUrl()?'<button data-contact="whatsapp">TALK TO THE ROXR TEAM ↗</button>':''}<button data-feature="contact">✉️ SEND A MESSAGE</button></div>`);return}
     if(e.target.closest('[data-open-fit]')){e.preventDefault();window.dispatchEvent(new CustomEvent('roxr:open-fit-calculator'));return}
     if(e.target.closest('.fit-open')){e.preventDefault();window.dispatchEvent(new CustomEvent('roxr:open-fit-calculator'));return}
     const card=e.target.closest('.product-card'); if(card&&!e.target.closest('button')){openProduct(card.dataset.product);return}

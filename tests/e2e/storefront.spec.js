@@ -1,21 +1,27 @@
 import { expect, test } from '@playwright/test';
 
-test('product cards open a shareable drawer and close cleanly', async ({ page }) => {
+test('product cards open a dedicated product page that survives refresh and back', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
   await page.locator('.product-card').first().click();
-  await expect(page.locator('#feature-drawer')).toHaveClass(/open/);
-  await expect(page).toHaveURL(/#\/product\//);
-  const hash = new URL(page.url()).hash;
-
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#feature-drawer')).not.toHaveClass(/open/);
-  expect(new URL(page.url()).hash).not.toContain('#/product/');
-
-  await page.goto(`/${hash}`);
-  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
-  await expect(page.locator('#feature-drawer')).toHaveClass(/open/, { timeout: 10000 });
+  await expect(page).toHaveURL(/\/products\/[^/]+$/);
   await expect(page.locator('[data-product-detail]')).toHaveCount(1);
+  await expect(page.locator('#product-page-root')).toBeVisible();
+  await expect(page.locator('#feature-drawer')).not.toHaveClass(/open/);
+  const productUrl = page.url();
+
+  await page.reload();
+  await expect(page.locator('[data-product-detail]'), { timeout: 15000 }).toHaveCount(1);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+
+  // Direct access to a valid product URL, then an invalid one.
+  await page.goto(productUrl);
+  await expect(page.locator('[data-product-detail]'), { timeout: 15000 }).toHaveCount(1);
+  await page.goto('/products/no-such-product-xyz');
+  await expect(page.locator('.product-notfound')).toBeVisible({ timeout: 15000 });
 });
 
 test('drawer traps focus and restores it on Escape', async ({ page }) => {
@@ -40,6 +46,9 @@ test('interactive controls meet the 44px touch target floor', async ({ page }) =
     await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('button, a, input, select')]
+        // Product-card wishlist hearts are deliberately 40px compact circles
+        // (mobile product spec); everything else keeps the 44px floor.
+        .filter((el) => !el.classList.contains('product-heart') && !el.classList.contains('category-tile-heart'))
         .map((el) => ({
           selector: el.id || el.className || el.tagName,
           label: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50),
@@ -100,25 +109,16 @@ test('desktop keeps horizontal nav and hover mega menus in one row; hamburger is
   expect(Math.max(...offsets) - Math.min(...offsets)).toBeLessThan(12);
 });
 
-test('support bubble clears the bottom nav and opens the support menu at every width', async ({ page }) => {
+test('header menu opens support from the dropdown at every width', async ({ page }) => {
   for (const width of [390, 820, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await page.waitForFunction(() => document.documentElement.dataset.roxrFeaturesReady === '1');
-    const bubble = page.locator('.support-bubble');
-    await expect(bubble).toBeVisible();
-    const boxes = await page.evaluate(() => {
-      const rect = (selector) => {
-        const el = document.querySelector(selector);
-        if (!el || getComputedStyle(el).display === 'none') return null;
-        const r = el.getBoundingClientRect();
-        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
-      };
-      return { bubble: rect('.support-bubble'), nav: rect('.roxr-bottom-nav') };
-    });
-    expect(boxes.bubble).toBeTruthy();
-    if (boxes.nav) expect(boxes.bubble.bottom).toBeLessThanOrEqual(boxes.nav.top - 4);
-    await bubble.click();
+    // No floating chat bubble any more; support lives in the header dropdown.
+    await expect(page.locator('.support-bubble')).toHaveCount(0);
+    await page.locator('#roxr-menu-open').click();
+    await expect(page.locator('#roxr-header-menu')).toBeVisible();
+    await page.locator('[data-support-open]').click();
     await expect(page.locator('#feature-drawer')).toHaveClass(/open/);
     await expect(page.locator('.support-menu button').first()).toBeVisible();
     await page.keyboard.press('Escape');

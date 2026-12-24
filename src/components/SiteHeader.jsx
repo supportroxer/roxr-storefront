@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const LAYERS = (
   <svg className="mega-layers" viewBox="0 0 24 24" aria-hidden="true">
@@ -141,6 +141,60 @@ function Wordmark() {
   );
 }
 
+function HeaderMenu() {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const buttonRef = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [open]);
+  const go = (action) => {
+    setOpen(false);
+    action?.();
+  };
+  return (
+    <div className="rx-menu-wrap" ref={rootRef}>
+      <button
+        type="button"
+        className="rx-icon-btn rx-menu-btn"
+        id="roxr-menu-open"
+        aria-label="Account and more menu"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls="roxr-header-menu"
+        ref={buttonRef}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none" /></svg>
+      </button>
+      {open && (
+        <div className="rx-menu-panel" id="roxr-header-menu" role="menu" aria-label="Account and more">
+          <button type="button" role="menuitem" data-feature="account" onClick={() => go()}>{ICON.account}<span>My Account</span></button>
+          <button type="button" role="menuitem" data-feature="orders" onClick={() => go()}>{ICON.box}<span>My Orders</span></button>
+          <button type="button" role="menuitem" className="heart-open" onClick={() => go(() => document.querySelector('#roxr-heart-open')?.click())}>{ICON.heartSm}<span>My Wishlist</span></button>
+          <button type="button" role="menuitem" onClick={() => go(() => document.querySelector('#roxr-cart-open')?.click())}>{ICON.bag}<span>Shopping Bag</span></button>
+          <button type="button" role="menuitem" data-support-open onClick={() => go()}>{ICON.whatsapp}<span>Customer Support</span></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SiteHeader() {
   return (
     <header className="rx-header" id="roxr-site-header">
@@ -177,6 +231,7 @@ export default function SiteHeader() {
           {ICON.bag}
           <span className="rx-badge roxr-badge" id="roxr-cart-badge">0</span>
         </button>
+        <HeaderMenu />
       </div>
 
       <nav className="rx-nav main-nav" id="roxr-main-nav" aria-label="Shop categories">

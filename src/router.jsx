@@ -4,13 +4,14 @@ import NotFound from './components/NotFound.jsx';
 
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation.jsx'));
+const ProductPage = lazy(() => import('./pages/ProductPage.jsx'));
 
 export default function Router() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  const productMatch = /^\/product\/([^/]+)$/.exec(path);
-  if (productMatch) {
-    window.location.replace(`/#/product/${productMatch[1]}${window.location.search}`);
-    return <div className="roxr-skeleton" aria-hidden="true" />;
+  const productMatch = /^\/products?\/([^/]+)$/.exec(path);
+  const hashProduct = /^#\/product\/([^/]+)$/.exec(window.location.hash || '');
+  if (productMatch || (path === '/' && hashProduct)) {
+    return <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}><ProductPage /></Suspense>;
   }
   if (path === '/admin' || path.endsWith('/admin.html')) {
     return <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}><AdminPage /></Suspense>;

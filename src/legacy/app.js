@@ -241,7 +241,7 @@ function renderProducts(){
   }));
   const shown=matches.slice(0,visibleProductLimit);
   const section=document.querySelector('#best');
-  section.classList.toggle('is-gender-filter',isCollection);
+  section?.classList.toggle('is-gender-filter',isCollection);
   document.querySelectorAll('.main-nav a[data-filter]').forEach(link=>link.classList.toggle('active',isCollection&&link.dataset.filter===currentFilter));
   document.querySelectorAll('.main-nav a[href="#home"]').forEach(link=>link.classList.toggle('active',!isCollection));
   const feature=document.querySelector('#collection-feature');
@@ -260,15 +260,17 @@ function renderProducts(){
   const previous=document.querySelector('#product-prev'),next=document.querySelector('#product-next');
   if(previous)previous.hidden=isCollection;
   if(next)next.hidden=isCollection;
+  const setHtml=(selector,value)=>{const el=document.querySelector(selector);if(el)el.innerHTML=value};
+  const setTextContent=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
   if(isCollection){
-    document.querySelector('#collection-kicker').textContent=`ROXR ${currentFilter.toUpperCase()} · ${currentFilter==='Men'?'STREET':'URBAN'} DIVISION`;
-    document.querySelector('#collection-title').innerHTML=`ROXR ${currentFilter.toUpperCase()}<br/>${currentFilter==='Men'?'STREET':'URBAN'} DIVISION`;
-    document.querySelector('#collection-copy').textContent=currentFilter==='Men'?'Streetwear for the everyday. Made to move.':'Streetwear with edge. Made for your own rules.';
-    document.querySelector('#products-eyebrow').textContent='THE ROXR COLLECTION';
-    document.querySelector('#products-title').innerHTML=`${currentFilter.toUpperCase()} <em>DIVISION.</em>`;
+    setTextContent('#collection-kicker',`ROXR ${currentFilter.toUpperCase()} · ${currentFilter==='Men'?'STREET':'URBAN'} DIVISION`);
+    setHtml('#collection-title',`ROXR ${currentFilter.toUpperCase()}<br/>${currentFilter==='Men'?'STREET':'URBAN'} DIVISION`);
+    setTextContent('#collection-copy',currentFilter==='Men'?'Streetwear for the everyday. Made to move.':'Streetwear with edge. Made for your own rules.');
+    setTextContent('#products-eyebrow','THE ROXR COLLECTION');
+    setHtml('#products-title',`${currentFilter.toUpperCase()} <em>DIVISION.</em>`);
   }else{
-    document.querySelector('#products-eyebrow').textContent='THE CROWD FAVOURITES';
-    document.querySelector('#products-title').innerHTML='BEST <em>SELLERS.</em>';
+    setTextContent('#products-eyebrow','THE CROWD FAVOURITES');
+    setHtml('#products-title','BEST <em>SELLERS.</em>');
   }
   // Skip rebuilding identical cards (e.g. the idle Supabase refresh) to keep the main thread free.
   const cardSignature=shown.map(p=>`${p.id}:${p.price}:${p.stock}:${productImages(p)[0]||p.image}`).join('|');

@@ -792,3 +792,72 @@ html[data-roxr-theme='dark'] .look-card-copy b, html[data-roxr-theme='dark'] .lo
 @media (max-width: 767px) {
   .rx-drop-copy { padding-left: 82px; }
 }
+
+/* ---------- Header dropdown (account / orders / wishlist / bag / support) ---------- */
+.rx-menu-wrap { position: relative; display: inline-flex; }
+.rx-menu-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 60;
+  display: grid; min-width: 224px; padding: 8px;
+  background: var(--rx-card); color: var(--rx-text);
+  border: 1px solid var(--rx-border); border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+.rx-menu-panel button {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 10px 12px;
+  border: 0; border-radius: 12px; background: none;
+  color: var(--rx-text); font: 700 14px var(--roxr-font-sans);
+  text-align: left; cursor: pointer;
+}
+.rx-menu-panel button:hover, .rx-menu-panel button:focus-visible { background: var(--rx-surface); }
+.rx-menu-panel svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+/* ---------- Compact product-card controls (single rule, wins over legacy) ---------- */
+.product-heart, .category-tile-heart,
+.products-section .product-heart, .products-section.is-gender-filter .product-heart,
+.product-card .product-heart {
+  top: 10px; right: 10px;
+  width: 40px; min-width: 40px; height: 40px; min-height: 40px;
+  display: grid; place-items: center;
+  border: 1px solid var(--rx-border); border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94); color: #111;
+  font-size: 18px; line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+html[data-roxr-theme='dark'] .product-heart, html[data-roxr-theme='dark'] .category-tile-heart {
+  background: rgba(23, 24, 27, 0.94); color: #fff; border-color: rgba(255, 255, 255, 0.16);
+}
+.product-photo .quick-add, .products-section .product-photo .quick-add,
+.products-section.is-gender-filter .product-photo .quick-add {
+  left: auto; right: 10px; bottom: 10px;
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+  display: grid; place-items: center;
+  padding: 0; border: 1px solid var(--rx-border); border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94); color: #111;
+  font-size: 0; line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.product-photo .quick-add::after, .products-section .product-photo .quick-add::after {
+  content: '+'; font-size: 22px; font-weight: 600; line-height: 1;
+}
+html[data-roxr-theme='dark'] .product-photo .quick-add {
+  background: rgba(23, 24, 27, 0.94); color: #fff; border-color: rgba(255, 255, 255, 0.16);
+}
+.product-heart:active, .category-tile-heart:active, .product-photo .quick-add:active { transform: scale(0.94); }
+.product-heart:focus-visible, .category-tile-heart:focus-visible, .product-photo .quick-add:focus-visible {
+  outline: 2px solid var(--rx-red); outline-offset: 2px;
+}
+
+/* ---------- Dedicated product page (see ProductPage) ---------- */
+.product-page-main { background: var(--rx-page); }
+.product-breadcrumb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-block: 14px 4px; font-size: 12px; color: var(--rx-muted); }
+.product-breadcrumb a { color: var(--rx-muted); text-decoration: none; }
+.product-breadcrumb a:hover { color: var(--rx-text); text-decoration: underline; }
+.product-breadcrumb [aria-current='page'] { color: var(--rx-text); font-weight: 700; }
+#product-page-root .product-detail-layout { align-items: start; }
+@media (min-width: 768px) {
+  #product-page-root .detail-buy { position: sticky; top: 84px; }
+}
+.product-notfound { padding-block: 48px; text-align: center; }
+.product-notfound h2 { font-family: var(--roxr-font-display); font-size: clamp(26px, 4vw, 40px); margin: 8px 0; }
+.product-notfound p { color: var(--rx-muted); margin: 0 0 20px; }
