@@ -6,6 +6,7 @@ import { allowedPages, canAccess, defaultPage } from '../lib/admin-permissions.j
 import { parseCsv, toCsv } from '../lib/csv.js';
 import { createImageSizes, validateImageFile } from '../lib/image-compress.js';
 import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
+import { formatPaise as money } from '../lib/format.js';
 
 (() => {
   const $ = selector => document.querySelector(selector);
@@ -16,7 +17,6 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
   let productPage = 1, orderPage = 1, dashboardRange = 'today';
   let sharedCatalog = false, toastTimer, role = 'support', dashboard = null;
 
-  const money = value => `₹${(Number(value || 0) / 100).toLocaleString('en-IN')}`;
   const mailto = email => `mailto:${encodeURIComponent(String(email || '')).replace(/%40/g, '@').replace(/%2E/gi, '.')}`;
   const dateText = value => (value ? new Date(value).toLocaleString() : '—');
   const productImages = product => Array.isArray(product?.images) && product.images.length
@@ -433,7 +433,7 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     const form = $('#content-form');
     for (const key of contentFields) {
       const element = form.elements[key];
-      if (element) element.value = key === 'faq' || key === 'policies' || key === 'categoryChips' ? formatPairs(settings[key]) : (settings[key] || '');
+      if (element) element.value = key === 'faq' || key === 'policies' ? formatPairs(settings[key]) : (settings[key] || '');
     }
     $('#low-stock-threshold').value = lowThreshold();
   }
@@ -553,15 +553,14 @@ import { ORDER_STATUSES, canTransition } from '../lib/order-flow.js';
     if (!host || host.childElementCount) return;
     const labels = {
       heroTop: 'Hero heading, first line', heroEm: 'Hero heading, second line', heroSub: 'Hero subtitle',
-      announcement: 'Announcement bar', dropNote: 'Promo / collection note', heroOffer: 'Hero offer',
+      announcement: 'Announcement bar', heroOffer: 'Hero offer',
       heroCashback: 'Hero cashback line (leave blank to hide)', heroVoucher: 'Hero voucher text',
       couponCode: 'Checkout coupon code', supportWhatsapp: 'Support WhatsApp number (with country code)',
       supportEmail: 'Support email', faq: 'Frequently asked questions', policies: 'Policies',
-      categoryChips: 'Category chips',
-    };
+      };
     host.innerHTML = contentFields.map(key => {
       const label = labels[key] || key;
-      if (key === 'faq' || key === 'policies' || key === 'categoryChips') return `<label>${label}<textarea name="${key}" rows="6">${escapeHtml(formatPairs(settings[key]))}</textarea><small>${key === 'categoryChips' ? 'One "Label | Filter" per line.' : 'One "Question | Answer" per line.'}</small></label>`;
+      if (key === 'faq' || key === 'policies') return `<label>${label}<textarea name="${key}" rows="6">${escapeHtml(formatPairs(settings[key]))}</textarea><small>${key === 'categoryChips' ? 'One "Label | Filter" per line.' : 'One "Question | Answer" per line.'}</small></label>`;
       return `<label>${label}<input name="${key}" maxlength="160" value="${escapeHtml(settings[key] || '')}"/></label>`;
     }).join('');
   }
@@ -1096,7 +1095,7 @@ $('#inventory-search')?.addEventListener('input', renderInventory);
     const form = event.currentTarget, status = $('#content-saved'), data = {};
     for (const key of contentFields) {
       const raw = form.elements[key]?.value || '';
-      data[key] = key === 'faq' || key === 'policies' || key === 'categoryChips' ? parsePairs(raw, defaultSettings[key]) : String(raw).trim();
+      data[key] = key === 'faq' || key === 'policies' ? parsePairs(raw, defaultSettings[key]) : String(raw).trim();
     }
     await withButton(form.querySelector('[type="submit"]'), async () => {
       const db = await authClient();

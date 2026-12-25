@@ -24,10 +24,18 @@ describe('Razorpay webhook captured-payment persistence', () => {
     expect(capturedBranch).toContain('const mismatch = !payment');
   });
 
-  it('persists razorpay_payment_id only in the conditional unpaid->paid update', () => {
+  it('persists razorpay_payment_id only in the conditional unpaid->paid update (and its fulfil-failure revert)', () => {
     expect(capturedBranch).toContain("razorpay_payment_id: payment.id");
     expect(capturedBranch).toContain(".eq('payment_status', 'unpaid')");
-    expect(capturedBranch.split('razorpay_payment_id').length - 1).toBe(1);
+    expect(capturedBranch).toContain(".neq('status', 'cancelled')");
+    // exactly twice: the claim write and the revert-to-unpaid on fulfil error
+    expect(capturedBranch.split('razorpay_payment_id').length - 1).toBe(2);
+  });
+
+  it('reverts the paid claim when fulfil_stock fails so retries can redo it', () => {
+    expect(capturedBranch).toContain('fulfilError');
+    expect(capturedBranch).toContain("payment_status: 'unpaid', status: 'pending'");
+    expect(capturedBranch).toContain('return json({ error: \'Fulfilment failed; retry\' }, 500)');
   });
 
   it('fulfils stock and writes the normal event only after a successful transition', () => {
@@ -46,11 +54,11 @@ describe('Razorpay webhook captured-payment persistence', () => {
     expect(mismatchInsert).not.toContain('payment.id');
   });
 
-  it('failed branch is unchanged (unconditional release, no conditional mechanism)', () => {
+  it('failed branch records the event only (stock freed later by expiry/cancel)', () => {
     const failedBranch = webhook.slice(failedStart, webhook.indexOf("kind.startsWith('refund.')"));
-    expect(failedBranch).toContain("db.rpc('release_stock', { items })");
-    expect(failedBranch).toContain(".update({ payment_status: 'unpaid' }).eq('id', order.id)");
-    expect(failedBranch).not.toContain('total_paise');
+    expect(failedBranch).not.toContain('release_stock');
+    expect(failedBranch).not.toContain(".update({ payment_status");
+    expect(failedBranch).toContain("note: 'Razorpay event payment.failed.'");
     expect(failedBranch).not.toContain('razorpay_payment_id');
   });
 });

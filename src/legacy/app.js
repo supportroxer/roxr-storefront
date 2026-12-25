@@ -93,7 +93,7 @@ starterProducts.push(...seededFromRows(menSeedRows,'Men',9),...seededFromRows(wo
 starterProducts.push({id:43,name:'Utility Cargo Joggers',price:1399,tag:'CARGO PANTS',gender:'Men',fit:'Relaxed taper · Utility pockets',image:seedMenCargo,colors:['#171715','#747b74'],badge:'NEW DROP',stock:20,published:true});
 starterProducts.forEach(p=>{p.stock=20;p.published=true});
 const backendConfigured = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
-let products = starterProducts;
+let products = backendConfigured ? [] : starterProducts;
 let remoteProducts = null;
 let variantCache = [];
 let currentSort = 'newest';
@@ -101,11 +101,13 @@ let remoteSearchTimer;
 const settings = { ...defaultSettings };
 const productImages=p=>Array.isArray(p.images)&&p.images.length?p.images.filter(Boolean):p.image?[p.image]:[];
 const ALL_SIZES=['S','M','L','XL','XXL'];
-const sizeStock=(p,size)=>p?.sizes&&Object.prototype.hasOwnProperty.call(p.sizes,size)?Number(p.sizes[size]):Number(p?.stock)>0?Number(p.stock):0;
-const fromProductRow=(row,variants=[])=>({id:row.id,name:row.name,price:Number(row.price_paise)/100,compareAtPaise:Number(row.compare_at_paise)||0,tag:row.tag||'',gender:row.gender||'Unisex',fit:row.fit||'',colors:row.colors||[],images:row.images||[],image:(row.images||[])[0]||'',badge:row.badge||'',description:row.description||'',slug:row.slug||'',stock:Number(row.stock)||0,published:row.published,updated_at:row.updated_at||'',sizes:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Number(v.stock)])),sizeChartCategory:row.size_chart_category||''});
+const sizeStock=(p,size)=>{if(!p)return 0;if(p.sizes&&Object.prototype.hasOwnProperty.call(p.sizes,size))return Number(p.sizes[size]);if(p.sizes&&Object.keys(p.sizes).length)return 0;return Number(p.stock)>0?Number(p.stock):0};
+const fromProductRow=(row,variants=[])=>({id:row.id,name:row.name,price:Number(row.price_paise)/100,compareAtPaise:Number(row.compare_at_paise)||0,tag:row.tag||'',gender:row.gender||'Unisex',fit:row.fit||'',colors:row.colors||[],images:row.images||[],image:(row.images||[])[0]||'',badge:row.badge||'',description:row.description||'',slug:row.slug||'',stock:Number(row.stock)||0,published:row.published,updated_at:row.updated_at||'',sizes:Object.fromEntries(variants.filter(v=>String(v.product_id)===String(row.id)).map(v=>[v.size,Math.max(0,Number(v.stock)-Number(v.reserved||0))])),sizeChartCategory:row.size_chart_category||''});
 const sortProducts=list=>{const sorted=[...list];if(currentSort==='price-asc')sorted.sort((a,b)=>Number(a.price)-Number(b.price));else if(currentSort==='price-desc')sorted.sort((a,b)=>Number(b.price)-Number(a.price));else if(currentSort==='name-asc')sorted.sort((a,b)=>String(a.name).localeCompare(String(b.name)));else sorted.sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));return sorted};
+let remoteRefreshSeq=0;
 async function refreshRemoteProducts(){
   if(!backendConfigured)return;
+  const seq=++remoteRefreshSeq;
   try{
     const params=new URLSearchParams({
       select:'id,name,price_paise,compare_at_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at,size_chart_category',
@@ -114,15 +116,16 @@ async function refreshRemoteProducts(){
       limit:'200'
     });
     if(currentFilter==='Men'||currentFilter==='Women')params.set('gender',`eq.${currentFilter}`);
-    const filterTerm=String(collectionFilter==='All'?'':collectionFilter).replace(/[^a-z0-9 ]/gi,'').trim();
-    if(filterTerm)params.set('or',`(tag.ilike.*${filterTerm}*,name.ilike.*${filterTerm}*,fit.ilike.*${filterTerm}*)`);
-    const searchTerm=collectionSearch.replace(/[^a-z0-9 ]/gi,'').trim();
-    if(searchTerm)params.set('or',`(name.ilike.*${searchTerm}*,tag.ilike.*${searchTerm}*,fit.ilike.*${searchTerm}*,gender.ilike.*${searchTerm}*,badge.ilike.*${searchTerm}*)`);
     if(currentSort==='price-asc')params.set('order','price_paise.asc');
     else if(currentSort==='price-desc')params.set('order','price_paise.desc');
     else if(currentSort==='name-asc')params.set('order','name.asc');
     const data=await restRows(`products?${params}`);
+    if(seq!==remoteRefreshSeq)return; // a newer refresh superseded this one
     remoteProducts=data.map(row=>fromProductRow(row,variantCache));
+    // Merge into the canonical list so detail/cart/search see fresh rows.
+    const byId=new Map(products.map(item=>[String(item.id),item]));
+    for(const row of remoteProducts)byId.set(String(row.id),row);
+    products=[...byId.values()];
     renderProducts();
   }catch(error){console.error('Could not refresh the collection:',error);showToast('Could not refresh the collection. Please try again.')}
 }
@@ -191,14 +194,27 @@ try{const parsed=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');if(Array.isAr
 function saveCart(){cartRefs=cart.map(({product,size,color,quantity})=>({id:product.id,size,color,quantity}));try{localStorage.setItem(CART_KEY,JSON.stringify(cartRefs))}catch(error){console.warn('Could not save the bag:',error)}}
 function saveSaved(){try{localStorage.setItem(SAVED_KEY,JSON.stringify([...saved]))}catch(error){console.warn('Could not save favourite items:',error)}}
 function cartQuantityFor(product,size,except){return cart.reduce((total,item)=>item!==except&&String(item.product.id)===String(product.id)&&item.size===size?total+item.quantity:total,0)}
-function hydrateCart(){let changed=false;cart=cartRefs.map(ref=>{const p=products.find(item=>String(item.id)===String(ref.id));const limit=sizeStock(p,String(ref.size));if(!p||limit<=0){changed=true;return null}const quantity=Math.max(1,Math.min(ref.quantity,limit));if(quantity!==ref.quantity)changed=true;return{product:p,size:String(ref.size),color:String(ref.color||''),quantity,key:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`}}).filter(Boolean);if(changed)saveCart();renderSaved()}
+function hydrateCart(){
+  let changed=false;const merged=new Map();
+  for(const ref of cartRefs){
+    const p=products.find(item=>String(item.id)===String(ref.id));const limit=sizeStock(p,String(ref.size));
+    if(!p||limit<=0){changed=true;continue}
+    const key=`${ref.id}|${ref.size}|${ref.color||''}`;
+    const prev=merged.get(key);
+    if(prev)changed=true;
+    const base=prev?prev.quantity:0;
+    const quantity=Math.min(base+Math.max(1,Math.floor(Number(ref.quantity)||1)),limit);
+    if(quantity!==base+Math.max(1,Math.floor(Number(ref.quantity)||1)))changed=true;
+    merged.set(key,{product:p,size:String(ref.size),color:String(ref.color||''),quantity,key:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`});
+  }
+  cart=[...merged.values()];if(changed)saveCart();renderSaved();
+}
 function applyStoreSettings(s={}){
   Object.assign(settings,defaultSettings,s);
   const h1=document.querySelector('.hero h1')||document.querySelector('.roxr-hero-headline');
   if(h1&&(settings.heroTop||settings.heroEm))h1.innerHTML=`${escapeHtml(settings.heroTop)}<br/><em>${escapeHtml(settings.heroEm)}</em>`;
   const sub=document.querySelector('.hero-sub')||document.querySelector('.roxr-hero-sub')||document.querySelector('.roxr-hero-offer-text');
   if(sub&&settings.heroSub)sub.textContent=settings.heroSub;
-  if(settings.dropNote){const el=document.querySelector('#drop .drop-copy p:not(.eyebrow)');if(el)el.textContent=settings.dropNote}
   const setText=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value||''};
   setText('.hero-sub, .roxr-hero-sub, #roxr-hero-offer-text',settings.heroSub);
   {const offerEl=document.querySelector('#roxr-hero-offer');if(offerEl){offerEl.hidden=!settings.heroOffer;offerEl.innerHTML=settings.heroOffer?escapeHtml(settings.heroOffer).replace(/(\d+%)/,'<b>$1</b>'):''}}
@@ -218,13 +234,11 @@ function applyStoreSettings(s={}){
   if(settings.shipping){const el=document.querySelector('#roxr-announce-shipping-text');if(el)el.textContent=settings.shipping}
   if(settings.returns){const el=document.querySelector('#roxr-announce-returns-text');if(el)el.textContent=settings.returns}
   if(settings.cod){const el=document.querySelector('#roxr-announce-cod-text');if(el)el.textContent=settings.cod}
-  // Category chips are settings-driven but rendered by the React chip row.
-  document.dispatchEvent(new CustomEvent('roxr:category-chips'));
 }
 function productCardHtml(p,cardIndex){const images=productImages(p);const index=(imageIndexes.get(String(p.id))||0)%Math.max(images.length,1);return `<article class="product-card ${p.stock<=0?'out-of-stock':''}" data-product="${escapeHtml(p.id)}" tabindex="0" role="button" aria-label="${escapeHtml(p.name)}"><div class="product-photo"><img class="product-main-image" data-img-context="product-card" data-product-id="${escapeHtml(p.id)}" data-product-image="${escapeHtml(p.id)}" data-next-image="${escapeHtml(images.length>1?imageUrl(images[(index+1)%images.length],640):'')}" loading="${cardIndex<10?'eager':'lazy'}" src="${escapeHtml(imageUrl(images[index]||p.image,640))}" alt="${escapeHtml(p.name)}"/><span class="product-badge ${p.stock<=0?'':'hidden'}">${p.stock<=0?'OUT OF STOCK':escapeHtml(p.badge)}</span><button class="product-heart ${isSaved(p.id)?'saved':''}" aria-label="${isSaved(p.id)?'Remove':'Save'} ${escapeHtml(p.name)}" data-heart="${escapeHtml(p.id)}">${isSaved(p.id)?'♥':'♡'}</button>${images.length>1?`<div class="product-image-dots" aria-label="Product image ${index+1} of ${images.length}">${images.map((_,i)=>`<button type="button" class="product-image-dot ${i===index?'active':''}" data-image-pick="${escapeHtml(p.id)}" data-image-index="${i}" aria-label="Show image ${i+1}" aria-pressed="${i===index}"></button>`).join('')}</div><button class="product-image-step previous" type="button" data-image-step="-1" data-image-product="${escapeHtml(p.id)}" aria-label="Previous image">‹</button><button class="product-image-step next" type="button" data-image-step="1" data-image-product="${escapeHtml(p.id)}" aria-label="Next image">›</button>`:''}<button class="quick-add" data-quick="${escapeHtml(p.id)}" ${p.stock<=0?'disabled':''}>${p.stock<=0?'SOLD OUT':'QUICK ADD ＋'}</button><div class="size-pick" data-size-picker="${escapeHtml(p.id)}" hidden>${ALL_SIZES.map(s=>`<button data-size="${s}" data-add="${escapeHtml(p.id)}" ${sizeStock(p,s)<=0?'disabled':''}>${s}</button>`).join('')}</div></div><div class="product-info"><div class="product-name-row"><span class="product-name">${escapeHtml(p.name)}</span><span class="product-price">₹${Number(p.price).toLocaleString('en-IN')}</span>${p.compareAtPaise>p.price*100?`<s class="product-price-compare">₹${Number(p.compareAtPaise/100).toLocaleString('en-IN')}</s><b class="product-discount">-${Math.round((1-(p.price*100)/p.compareAtPaise)*100)}%</b>`:''}</div><p class="product-meta">${escapeHtml(p.fit)}</p><div class="product-swatches">${(p.colors||[]).map(c=>`<span class="swatch" style="background:${safeColor(c)}" role="img" aria-label="Colour option"></span>`).join('')}</div></div></article>`}
 function renderProducts(){
   const isCollection=currentFilter==='Men'||currentFilter==='Women';
-  const source=backendConfigured&&isCollection?(remoteProducts||[]):products;
+  const source=backendConfigured&&isCollection?(remoteProducts||products):products;
   const matches=sortProducts(source.filter(p=>{
     if(p.published===false)return false;
     if(currentFilter==='Men'&&p.gender!=='Men')return false;
@@ -291,7 +305,7 @@ function renderProducts(){
     }
   }
   // Skip rebuilding identical cards (e.g. the idle Supabase refresh) to keep the main thread free.
-  const cardSignature=shown.map(p=>`${p.id}:${p.price}:${p.stock}:${productImages(p)[0]||p.image}`).join('|');
+  const cardSignature=shown.map(p=>`${p.id}:${p.price}:${p.stock}:${p.compareAtPaise||0}:${isSaved(p.id)?1:0}:${p.name}|${p.badge||''}|${p.fit||''}|${(p.colors||[]).join(',')}|${ALL_SIZES.map(s=>sizeStock(p,s)).join(',')}:${productImages(p)[0]||p.image}`).join('|');
   if(grid.dataset.cardSignature===cardSignature)return;
   grid.dataset.cardSignature=cardSignature;
   // Append-only path (infinite scroll): keep existing card DOM, append the new slice.
@@ -361,7 +375,12 @@ if(plpSentinel&&'IntersectionObserver' in window){
   plpObserver.observe(plpSentinel);
 }
 function addToCart(productId,size,color,quantity=1){const p=products.find(x=>String(x.id)===String(productId));if(!p){showToast('This product is no longer available. Refresh the collection and try again.');return false}if(!size||!ALL_SIZES.includes(size)){showToast('Choose a size before adding this item.');return false}const limit=sizeStock(p,size);if(cartQuantityFor(p,size,null)+quantity>limit){showToast(limit?`Only ${limit} available in size ${size}.`:`${size} is sold out. Choose another size.`);return false}const same=cart.find(item=>String(item.product.id)===String(p.id)&&item.size===size&&String(item.color)===String(color||''));if(same)same.quantity+=quantity;else cart.push({product:p,size,color,quantity,key:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`});saveCart();renderCart();showToast(`${p.name} size ${size} added to your bag`);const picker=[...grid.querySelectorAll('[data-size-picker]')].find(el=>el.dataset.sizePicker===String(p.id));if(picker)picker.hidden=true;document.dispatchEvent(new CustomEvent('roxr:cart-changed'));return true}
+const wishlistInFlight=new Set();
 async function toggleWishlist(id,button){
+  const flightKey=String(id);
+  if(wishlistInFlight.has(flightKey))return;
+  wishlistInFlight.add(flightKey);
+  try{
   const existing=[...saved].find(x=>String(x)===String(id));const wasSaved=existing!==undefined;
   button.disabled=true;button.setAttribute('aria-busy','true');
   wasSaved?saved.delete(existing):saved.add(id);saveSaved();renderProducts();renderSaved();
@@ -376,19 +395,26 @@ async function toggleWishlist(id,button){
     showToast(wasSaved?'Removed from your saved items.':'Saved to your wishlist.');
   }catch(error){
     wasSaved?saved.add(existing):saved.delete(existing??id);saveSaved();renderProducts();renderSaved();showToast(error.message||'Could not update your wishlist.');
-  }finally{button.disabled=false;button.removeAttribute('aria-busy')}
+  }finally{button.disabled=false;button.removeAttribute('aria-busy');wishlistInFlight.delete(flightKey)}
+  }catch(error){wishlistInFlight.delete(flightKey);throw error}
 }
 async function syncWishlist(db,user){
   const {data,error}=await db.from('wishlists').select('product_id').eq('user_id',user.id);if(error)throw error;
-  const local=[...saved].filter(id=>products.some(product=>String(product.id)===String(id)));
-  if(local.length){const {error:insertError}=await db.from('wishlists').insert(local.map(id=>({user_id:user.id,product_id:String(id)})));if(insertError&&insertError.code!=='23505')throw insertError}
-  saved=new Set([...(data||[]).map(row=>String(row.product_id)),...local]);saveSaved();renderProducts();renderSaved();
+  const serverIds=new Set((data||[]).map(row=>String(row.product_id)));
+  // Never prune local ids by the currently loaded catalogue (it may be the
+  // starter list or a partial load); upload only ids the server lacks.
+  const missing=[...saved].filter(id=>!serverIds.has(String(id)));
+  if(missing.length){
+    const {error:insertError}=await db.from('wishlists').insert(missing.map(id=>({user_id:user.id,product_id:String(id)})));
+    if(insertError&&insertError.code!=='23505')throw insertError;
+  }
+  saved=new Set([...serverIds,...[...saved].map(String)]);saveSaved();renderProducts();renderSaved();
 }
 let drawerReturnFocus;
 const rememberDrawerFocus=()=>{const active=document.activeElement;if(!active?.closest?.('.drawer.open'))drawerReturnFocus=active};
 const drawerFocusables=drawer=>[...drawer.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
 const focusDrawer=drawer=>{(drawerFocusables(drawer)[0]||drawer).focus?.()};
-window.ROXRStore={addToCart,showToast,getProducts:()=>products,getSettings:()=>settings,getCart:()=>cart.map(({product,size,color,quantity})=>({id:product.id,size,color,quantity})),getSaved:()=>[...saved],toggleWishlist,isSaved:(id)=>isSaved(id),renderSaved,clearCart:()=>{cart=[];saveCart();renderCart();},setFilter:(f)=>setFilter(f),rememberDrawerFocus,focusDrawer,openCollection,openDrawer,closeDrawers};
+window.ROXRStore={addToCart,showToast,getProducts:()=>products,getSettings:()=>settings,getCart:()=>cart.map(({product,size,color,quantity})=>({id:product.id,size,color,quantity})),getSaved:()=>[...saved],toggleWishlist,isSaved:(id)=>isSaved(id),renderSaved,clearCart:()=>{cart=[];saveCart();renderCart();},clearSaved:()=>{saved=new Set();saveSaved();renderProducts();renderSaved();},setFilter:(f)=>setFilter(f),rememberDrawerFocus,focusDrawer,openCollection,openDrawer,closeDrawers};
 const collectionPageMode=/^\/collections\/([^/]+)$/.test(location.pathname||'');
 let lastRouteWasCollection=false;
 function applyRouteFilter({scroll=false}={}){
@@ -529,32 +555,43 @@ document.querySelector('#estimate-button').addEventListener('click',()=>{
   document.querySelector('#fit-size').textContent=bands.find(b=>ratio<=b.max).size;
   result.hidden=false; result.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
-applyStoreSettings();renderProducts();hydrateCart();renderCart();renderSaved();
+applyStoreSettings();renderProducts();renderCart();renderSaved();
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const reveal=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');reveal.unobserve(entry.target)}})},{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('main > section:not(.roxr-hero-banner)').forEach(section=>{section.classList.add('roxr-reveal');reveal.observe(section)})}
 // Mobile announcement strip: drift slowly when the messages do not fit.
 (()=>{const strip=document.querySelector('.roxr-announcement');if(!strip)return;const reduce=matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>strip.classList.toggle('is-marquee',innerWidth<768&&!reduce.matches&&strip.scrollWidth>strip.clientWidth+4);sync();addEventListener('resize',sync,{passive:true});reduce.addEventListener?.('change',sync);new MutationObserver(sync).observe(strip,{childList:true,subtree:true,characterData:true});let last=0;const tick=now=>{if(!document.hidden&&strip.classList.contains('is-marquee')){if(last&&now-last<250)strip.scrollLeft+=((now-last)/1000)*22;if(strip.scrollLeft>=strip.scrollWidth-strip.clientWidth-2)strip.scrollLeft=0}last=now;requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 // Stale-while-revalidate: paint the last good catalogue immediately, then refresh in the background.
 let cachedCatalogue=null;
-try{cachedCatalogue=JSON.parse(localStorage.getItem('roxr-product-cache-v2')||'null')}catch(error){console.warn('Ignoring unreadable product cache:',error)}
+try{const parsedCache=JSON.parse(localStorage.getItem('roxr-product-cache-v2')||'null');
+  if(parsedCache&&Array.isArray(parsedCache.rows)&&parsedCache.rows.every(r=>r&&r.id))cachedCatalogue={rows:parsedCache.rows,variants:Array.isArray(parsedCache.variants)?parsedCache.variants:[]};
+}catch(error){console.warn('Ignoring unreadable product cache:',error)}
 if(cachedCatalogue?.rows?.length){variantCache=cachedCatalogue.variants||[];products=cachedCatalogue.rows.map(row=>fromProductRow(row,variantCache));hydrateCart();renderProducts();renderCart();renderSaved()}
 if(backendConfigured&&!products.length)grid.innerHTML='<div class="collection-empty">Loading collection…</div>';
 function loadStorefrontData(){if(!backendConfigured)return;(async()=>{
   // Wishlist sync waits for a real auth action (see the roxr:auth-ready listener).
-  const savedSettings=await restRows('store_settings?select=data&id=eq.storefront');
-  if(savedSettings[0]) applyStoreSettings(savedSettings[0].data);
-  const data=await restRows('products?select=id,name,price_paise,compare_at_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at,size_chart_category&published=eq.true&order=updated_at.desc');
-  const variantRows=await restRows('product_variants?select=product_id,size,stock');
-  variantCache=variantRows||[];
-  products=data.length?data.map(row=>fromProductRow(row,variantCache)):starterProducts;
-  if(data.length)try{localStorage.setItem('roxr-product-cache-v2',JSON.stringify({rows:data,variants:variantRows||[],savedAt:Date.now()}))}catch(error){console.warn('Could not cache the catalogue:',error)}
+  // Resources load independently: a settings failure must not block products.
+  const [settingsResult,productsResult,variantsResult]=await Promise.allSettled([
+    restRows('store_settings?select=data&id=eq.storefront'),
+    restRows('products?select=id,name,price_paise,compare_at_paise,stock,gender,tag,fit,colors,images,badge,description,slug,published,updated_at,size_chart_category&published=eq.true&order=updated_at.desc'),
+    restRows('product_variants?select=product_id,size,stock,reserved'),
+  ]);
+  if(settingsResult.status==='fulfilled'&&settingsResult.value?.[0])applyStoreSettings(settingsResult.value[0].data);
+  if(productsResult.status==='rejected')throw productsResult.reason;
+  const data=productsResult.value||[];
+  variantCache=variantsResult.status==='fulfilled'?(variantsResult.value||[]):variantCache;
+  // Empty DB = honestly empty shop (starter products are demo-only, and the
+  // seeded starter ids would otherwise be sold as if real).
+  products=data.map(row=>fromProductRow(row,variantCache));
+  if(data.length)try{localStorage.setItem('roxr-product-cache-v2',JSON.stringify({rows:data,variants:variantCache,savedAt:Date.now()}))}catch(error){console.warn('Could not cache the catalogue:',error)}
   hydrateCart(); renderProducts(); renderCart(); renderSaved();
+  // Collections may have rendered against starter/empty variant data.
+  refreshRemoteProducts();
   document.dispatchEvent(new CustomEvent('roxr:products-loaded'));
 })().catch(error=>{
   console.error('Could not load storefront data:',error);
   if(backendConfigured&&!products.length){
     grid.innerHTML='<div class="collection-empty">We could not load the collection. Refresh the page to try again.</div>';
-    showToast('Could not load the latest collection.');
   }
+  showToast('Could not load the latest collection.');
 })}
 // The Supabase auth chunk is only fetched once an account action needs it; sync
 // the wishlist then instead of on first paint.

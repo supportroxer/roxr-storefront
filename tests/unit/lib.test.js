@@ -24,8 +24,8 @@ describe('settings helpers', () => {
     expect(pairs).toEqual([{ q: 'Size', a: 'Choose your usual fit' }]);
     expect(formatPairs(pairs)).toBe('Size | Choose your usual fit');
   });
-  it('keeps a cleared section empty but falls back on invalid text', () => {
-    expect(parsePairs('', defaultSettings.faq)).toEqual([]);
+  it('falls back on empty and invalid text', () => {
+    expect(parsePairs('', defaultSettings.faq)).toEqual(defaultSettings.faq);
     expect(parsePairs('Broken line', defaultSettings.faq)).toEqual(defaultSettings.faq);
   });
   it('builds a WhatsApp link only from real digits', () => {

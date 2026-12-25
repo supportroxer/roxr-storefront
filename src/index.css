@@ -1,8 +1,5 @@
-@import "tailwindcss";
 @import "./legacy/styles.css";
 @import "./legacy/features.css";
-@import "./legacy/admin.css";
-@import "./legacy/admin-auth.css";
 @import "./legacy/responsive.css";
 
 @font-face {
@@ -59,21 +56,6 @@
   --roxr-z-bottom-nav: 90;
   --roxr-z-support: 95;
   --roxr-bottom-nav-height: 70px;
-}
-
-.support-bubble {
-  z-index: var(--roxr-z-support);
-}
-
-@media (max-width: 767px) {
-  .support-bubble {
-    bottom: calc(var(--roxr-bottom-nav-height) + 12px + env(safe-area-inset-bottom));
-  }
-}
-
-#overlay.show ~ .support-bubble,
-body.menu-open .support-bubble {
-  display: none;
 }
 
 * {
@@ -414,16 +396,6 @@ body {
   aspect-ratio: 16 / 9;
   background: var(--roxr-light-grey);
   overflow: hidden;
-}
-
-.roxr-hero-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
 }
 
 .roxr-hero-overlay {
@@ -1339,38 +1311,6 @@ footer .footer-links button {
   height: 16px;
   stroke-width: 1.6;
 }
-
-/* ===== Support bubble + footer clearance ===== */
-.support-bubble {
-  position: fixed;
-  right: 16px;
-  bottom: 24px;
-  z-index: var(--roxr-z-support);
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #000;
-  color: #fff;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition: transform var(--dur-150) var(--ease-out), opacity var(--dur-150) var(--ease-out);
-}
-.support-bubble:hover { transform: translateY(-2px); }
-.support-bubble:focus-visible { outline: 2px solid var(--roxr-red); outline-offset: 2px; }
-@media (max-width: 767px) {
-  .support-bubble {
-    right: 12px;
-    bottom: calc(var(--roxr-bottom-nav-height) + 16px + env(safe-area-inset-bottom));
-  }
-}
 @media (max-width: 767px) {
   .roxr-page-bottom-padding,
   footer {
@@ -1572,9 +1512,6 @@ body:has(.drawer.open) .support-bubble { display: none; }
   .roxr-announcement [data-offer="returns"],
   .roxr-announcement [data-offer="returns"] + .divider { display: none; }
 }
-@media (max-width: 760px) {
-  .roxr-hero-image { object-position: 70% 20%; }
-}
 /* Redesign polish: fit the header at 320px, visible focus, reduced motion. */
 @media (max-width: 480px) {
   .roxr-tagline { display: none; }
@@ -1611,8 +1548,6 @@ body:has(.drawer.open) .support-bubble { display: none; }
 .category-hero > img, .category-hero .roxr-picture img { object-position: center 8%; }
 /* New drop: same container width as other sections, face in frame, stamp by the text. */
 .drop-banner { width: min(1440px, calc(100% - clamp(32px, 8vw, 96px))); margin-inline: auto; }
-.drop-banner > img, .drop-banner .roxr-picture img { object-position: center 20%; }
-.drop-stamp { right: auto; left: clamp(16px, 4vw, 48px); top: 22px; bottom: auto; }
 /* Product cards: keep the model in frame on landscape photos. */
 .product-photo img, .product-main-image { object-position: 62% 20%; }
 /* Unified product tiles (Women's/Men's rails): full-bleed 4/5, heart, swatches. */
@@ -1653,7 +1588,6 @@ body:has(.drawer.open) .support-bubble { display: none; }
 .section-heading h2, .mega-feature > b { letter-spacing: -0.02em; }
 .hero h1 { line-height: 1; }
 .category-hero-copy > strong, .fabric-story h2, .oversized-banner h2, .why-roxr h2, .final-cta h2 { line-height: 1; }
-.why-roxr h2 em, .reviews-title h2 em { -webkit-text-stroke-width: 1.5px; }
 .eyebrow, .detail-related-heading .eyebrow, .detail-related-heading > span { font-size: 12px; }
 .section-subtitle { font-size: 13px; }
 .newsletter small, .copyright { font-size: 12px; }
@@ -1693,12 +1627,10 @@ footer#footer { display: block; padding-inline: clamp(16px, 4vw, 48px); padding-
 .footer-paybadges span { border: 1px solid #c9c6bc; padding: 6px 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 /* Chat bubble: 48px, clear of the mobile bottom nav and footer actions. */
 .support-bubble { width: 48px; height: 48px; }
-@media (max-width: 1023px) { .support-bubble { bottom: 86px; } }
 .roxr-trust-item svg { width: 22px; height: 22px; }
 #footer .footer-legal[hidden] { display: none; }
 /* Editorial palette tokens + price/discount + trust descriptions. */
 :root { --roxr-warm: #f7f6f3; --roxr-warm-2: #f1f0ed; --roxr-border: #e8e8e8; }
-.fabric-story { background: var(--roxr-warm-2); }
 .roxr-trust-item small { display: block; margin-top: 4px; color: #66655e; font-size: 12px; line-height: 1.45; }
 @media (max-width: 640px) { .roxr-trust-item small { display: none; } }
 .product-price-compare { color: #8a897f; font-size: 12px; margin-left: 6px; }
@@ -1749,7 +1681,8 @@ footer#footer { display: block; padding-inline: clamp(16px, 4vw, 48px); padding-
   .roxr-recently-viewed { margin: 8px 16px 24px; }
   .roxr-recent-card { border-radius: 16px; }
   .roxr-bottom-nav { height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
-}
+}
+
 /* Header grid: logo left, nav centred, utility icons right (desktop);
    menu left, logo centred, search+bag right (mobile/tablet). */
 @media (max-width: 1023px) {
@@ -1823,9 +1756,6 @@ html[data-roxr-theme='dark'] .product-card, html[data-roxr-theme='dark'] .catego
 html[data-roxr-theme='dark'] .drawer, html[data-roxr-theme='dark'] .feature-content, html[data-roxr-theme='dark'] .cart-drawer, html[data-roxr-theme='dark'] .fit-drawer { background: #0b0b0d; color: #ffffff; }
 .roxr-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .roxr-theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-/* Fit promo photo: always inside its clipped container. */
-.fit-promo-image { overflow: hidden; }
-.fit-promo-image img { width: 100%; height: 100%; object-fit: cover; }
 /* Voucher ticket (also used on desktop hero). */
 .roxr-hero-voucher { display: inline-flex; align-items: center; gap: 8px; background: var(--roxr-red); color: #fff; border: 0; border-radius: 12px; padding: 10px 14px; cursor: pointer; min-height: 44px; }
 .roxr-hero-voucher[hidden] { display: none; }
@@ -2069,3 +1999,10 @@ html[data-roxr-theme='dark'] .roxr-hero-copy, html[data-roxr-theme='dark'] .roxr
 .roxr-trust-item small { display: none; }
 .roxr-bottom-nav-item.active .roxr-bottom-nav-bar { top: auto; bottom: 0; width: 60%; height: 3px; }
 #roxr-nav-home.active svg { fill: var(--roxr-red); }
+
+/* Tailwind removed (unused utilities): keep the two preflight behaviours the
+   site actually relied on — fragment wrappers and heading/paragraph margins.
+   Must stay AFTER the @imports above (CSS ignores late @import rules). */
+.contents { display: contents; }
+h1, h2, h3, h4, h5, h6, p { margin: 0; }
+[hidden] { display: none !important; }

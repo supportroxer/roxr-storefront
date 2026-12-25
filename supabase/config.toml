@@ -1,0 +1,5 @@
+# Supabase project config. The webhook must skip platform JWT verification:
+# Razorpay signs payloads with HMAC (verified in-handler) and sends no JWT.
+# Without this, CLI deploys restore verify_jwt=true and Razorpay POSTs 401.
+[functions.razorpay-webhook]
+verify_jwt = false

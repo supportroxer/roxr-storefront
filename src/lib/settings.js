@@ -5,7 +5,6 @@ export const defaultSettings = {
   heroEm: 'CHAOS.',
   heroSub: 'Everyday essentials. Elevated streetwear. Made for your movement.',
   announcement: 'NEW DROP · FIND YOUR FIT',
-  dropNote: 'Fresh styles. Same attitude.',
   heroOffer: 'FLAT 25% OFF',
   heroCashback: '+10% CASHBACK',
   shipping: 'Free Shipping',
@@ -16,13 +15,6 @@ export const defaultSettings = {
   couponCode: 'ROXR25',
   supportWhatsapp: '',
   supportEmail: '',
-  categoryChips: [
-    { q: 'Round Neck', a: 'CORE TEE' },
-    { q: 'Oversized', a: 'OVERSIZED' },
-    { q: 'French Terry', a: 'FRENCH TERRY' },
-    { q: 'Crop Top', a: 'CROP TOP' },
-    { q: 'Polo', a: 'POLO' },
-  ],
   faq: [
     {
       q: 'How do I choose my size?',
@@ -90,7 +82,7 @@ export const contentFields = Object.keys(defaultSettings).filter(key => !commerc
 
 // Admin textareas use "Question | Answer" lines; the browser stores arrays.
 export function parsePairs(value, fallback = []) {
-  if (!value) return [];
+  if (!value) return fallback;
   const pairs = Array.isArray(value)
     ? value.map(item => ({ q: String(item?.q ?? '').trim(), a: String(item?.a ?? '').trim() }))
     : String(value)
@@ -109,6 +101,9 @@ export const formatPairs = value =>
     .join('\n');
 
 export const whatsappLink = value => {
-  const digits = String(value || '').replace(/\D/g, '');
-  return digits.length >= 8 ? `https://wa.me/${digits}` : '';
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.length === 10 && digits.startsWith('0')) digits = `91${digits.slice(1)}`;
+  else if (digits.length === 11 && digits.startsWith('0')) digits = `91${digits.slice(1)}`;
+  else if (digits.length >= 12 && digits.startsWith('910')) digits = `91${digits.slice(3)}`;
+  return digits.length >= 10 ? `https://wa.me/${digits}` : '';
 };

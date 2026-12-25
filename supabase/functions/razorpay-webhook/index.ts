@@ -44,28 +44,37 @@ Deno.serve(async (request: Request) => {
       if (mismatch) {
         console.warn(JSON.stringify({ msg: 'razorpay_payment_mismatch', event: kind, order_id: order.id, razorpay_order_id: razorpayOrderId, payment_id: payment?.id ?? null, expected_paise: Number(order.total_paise), received_paise: payment?.amount ?? null, currency: payment?.currency ?? null, payment_status: payment?.status ?? null }));
         await db.from('order_events').insert({ order_id: order.id, payment_status: order.payment_status, note: 'Payment confirmation needs review. Our team will verify this payment shortly.' });
+      } else if (order.status === 'cancelled') {
+        // Money arrived for a cancelled order: never resurrect or fulfil.
+        console.warn(JSON.stringify({ msg: 'razorpay_capture_on_cancelled', event: kind, order_id: order.id, payment_id: payment.id }));
+        await db.from('order_events').insert({ order_id: order.id, payment_status: order.payment_status, note: 'Payment captured for a cancelled order; refund review required.' });
       } else {
         const { data: updated } = await db.from('orders')
           .update({ payment_status: 'paid', status: 'confirmed', razorpay_payment_id: payment.id })
-          .eq('id', order.id).eq('payment_status', 'unpaid').select('id');
+          .eq('id', order.id).eq('payment_status', 'unpaid').neq('status', 'cancelled').select('id');
         if (updated?.length) {
-          await db.rpc('fulfil_stock', { p_order: order.id });
+          const { error: fulfilError } = await db.rpc('fulfil_stock', { p_order: order.id });
+          if (fulfilError) {
+            // Unwind the claim so Razorpay's retry can redo capture+fulfil.
+            await db.from('orders').update({ payment_status: 'unpaid', status: 'pending', razorpay_payment_id: null })
+              .eq('id', order.id).eq('payment_status', 'paid');
+            return json({ error: 'Fulfilment failed; retry' }, 500);
+          }
           await db.from('order_events').insert({ order_id: order.id, status: 'confirmed', payment_status: 'paid', note: `Razorpay event ${kind}.` });
         }
       }
     }
   } else if (kind === 'payment.failed') {
-    // Replays must not release stock twice or cancel a later capture.
-    const { data: priorFailure } = await db.from('order_events').select('id').eq('order_id', order.id).eq('note', 'Payment failed; stock released.').maybeSingle();
-    if (order.payment_status === 'paid' || order.payment_status === 'refunded' || priorFailure) return json({ received: true });
-    const { data: items } = await db.from('order_items').select('product_id,size,quantity').eq('order_id', order.id);
-    if (items?.length) await db.rpc('release_stock', { items });
-    await db.from('orders').update({ payment_status: 'unpaid' }).eq('id', order.id);
-    await db.from('order_events').insert({ order_id: order.id, payment_status: 'unpaid', note: 'Payment failed; stock released.' });
+    // Razorpay allows retrying payment on the same order, so a failure must
+    // NOT release stock: the reservation is freed only by cancellation or
+    // the stale-reservation expiry (expire_stale_orders).
+    if (order.payment_status === 'paid' || order.payment_status === 'refunded' || order.status === 'cancelled') return json({ received: true });
+    await db.from('order_events').insert({ order_id: order.id, payment_status: 'unpaid', note: 'Razorpay event payment.failed.' });
   } else if (kind.startsWith('refund.')) {
-    // Only a processed refund changes payment; failed/created refunds must not.
+    // Only a processed refund changes payment; status stays with the admin
+    // flow (returned -> refunded), never forced to cancelled here.
     if (kind !== 'refund.processed' || order.payment_status === 'refunded') return json({ received: true });
-    await db.from('orders').update({ payment_status: 'refunded', status: 'cancelled' }).eq('id', order.id);
+    await db.from('orders').update({ payment_status: 'refunded' }).eq('id', order.id);
     await db.from('order_events').insert({ order_id: order.id, payment_status: 'refunded', note: `Razorpay event ${kind}.` });
   }
   return json({ received: true });

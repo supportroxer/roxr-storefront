@@ -53,9 +53,16 @@ Deno.serve(async (request: Request) => {
       const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email);
       if (inviteError || !invited.user) return fail(inviteError?.message || 'Could not invite this administrator.', 400);
       const userId = invited.user.id;
+      const { data: existingAdmin } = await db.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle();
+      if (existingAdmin) return json({ ok: true, user_id: userId });
       const { error: insertError } = await db.from('admin_users').insert({ user_id: userId, role });
       if (insertError) {
-        try { await db.auth.admin.deleteUser(userId); } catch { /* best-effort cleanup */ }
+        // Only delete the Auth user when THIS request created it. A unique
+        // violation means a concurrent invite won the race — deleting would
+        // cascade-erase that owner's admin row.
+        if (!/23505|duplicate key/i.test(insertError.message || '')) {
+          try { await db.auth.admin.deleteUser(userId); } catch { /* best-effort cleanup */ }
+        }
         throw insertError;
       }
       await audit('admin_user_invite', userId, { role }); // Do not persist invited email.
@@ -72,8 +79,9 @@ Deno.serve(async (request: Request) => {
       if (target?.role === 'owner' && role !== 'owner' && await ownerCount(db) <= 1) {
         return fail('Cannot demote the last owner.');
       }
-      const { error } = await db.from('admin_users').update({ role }).eq('user_id', userId);
+      const { data: updatedRows, error } = await db.from('admin_users').update({ role }).eq('user_id', userId).select('user_id');
       if (error) throw error;
+      if (!updatedRows?.length) return fail('Administrator not found.', 404);
       await audit('admin_user_role', userId, { role });
       return json({ ok: true });
     }

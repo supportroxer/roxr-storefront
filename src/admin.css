@@ -1,0 +1,5 @@
+/* Admin-only styles, loaded by AdminPage so storefront routes don't pay
+   for them. Import order mirrors the old global position (after features,
+   before responsive) as closely as a separate entry allows. */
+@import "./legacy/admin.css";
+@import "./legacy/admin-auth.css";

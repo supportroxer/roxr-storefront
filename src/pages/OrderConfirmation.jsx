@@ -1,4 +1,4 @@
-const money = value => `₹${(Number(value || 0) / 100).toLocaleString('en-IN')}`;
+import { formatPaise as money } from '../lib/format.js';
 
 export default function OrderConfirmation() {
   let order;

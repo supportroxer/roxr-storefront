@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense } from 'react';
+import { useLegacyBoot } from '../lib/useLegacyBoot.js';
 import Announcement from '../components/Announcement.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import BestSellers from '../components/BestSellers.jsx';
@@ -18,30 +19,7 @@ const MobileBottomNav = lazy(() => import('../components/MobileBottomNav.jsx'));
 // app.js resolves slug -> state from the URL (see applyRouteFilter), so
 // refresh, direct access and back/forward all preserve the collection.
 export default function CollectionPage() {
-  useEffect(() => {
-    let active = true;
-    let observer;
-    const required = ['#product-grid', '#feature-drawer', '#overlay', '#toast'];
-    const ready = () => required.every(selector => document.querySelector(selector));
-    const start = async () => {
-      if (!active) return;
-      await import('../legacy/app.js');
-      if (active) await import('../legacy/features.js');
-    };
-    if (ready()) start();
-    else {
-      observer = new MutationObserver(() => {
-        if (!ready()) return;
-        observer.disconnect();
-        start();
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
-    }
-    return () => {
-      active = false;
-      observer?.disconnect();
-    };
-  }, []);
+  useLegacyBoot();
 
   return (
     <>

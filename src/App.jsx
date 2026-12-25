@@ -1,4 +1,3 @@
-import { StoreProvider } from './store.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import OfflineNotice from './components/OfflineNotice.jsx';
 import Router from './router.jsx';
@@ -8,10 +7,8 @@ import './rx-ui.css';
 export default function App() {
   return (
     <ErrorBoundary>
-      <StoreProvider>
-        <OfflineNotice />
-        <Router />
-      </StoreProvider>
+      <OfflineNotice />
+      <Router />
     </ErrorBoundary>
   );
 }

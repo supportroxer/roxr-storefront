@@ -1,6 +1,8 @@
 const MAX_BYTES = 8 * 1024 * 1024;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export const IMAGE_WIDTHS = [320, 480, 640, 960, 1280, 1600];
+import { IMAGE_WIDTHS } from './images.js';
+
+export { IMAGE_WIDTHS };
 
 export function validateImageFile(file) {
   if (!file || !TYPES.includes(file.type)) throw new Error('Choose a JPG, PNG or WebP image.');
@@ -18,15 +20,6 @@ function draw(bitmap, width) {
 }
 
 const toWebP = canvas => new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.78));
-
-export async function compressToWebP(file, maxDimension = 1600) {
-  validateImageFile(file);
-  const bitmap = await createImageBitmap(file);
-  const blob = await toWebP(draw(bitmap, maxDimension));
-  bitmap.close?.();
-  if (!blob) throw new Error('Image could not be converted to WebP.');
-  return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
-}
 
 // Client-side equivalent of npm run images: no upscaling, WebP quality 78.
 export async function createImageSizes(file) {

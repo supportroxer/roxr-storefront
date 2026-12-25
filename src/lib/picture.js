@@ -1,6 +1,6 @@
 import { escapeHtml } from './sanitize.js';
 import { imageManifest } from './image-manifest.js';
-import { imageUrl } from './images.js';
+import { IMAGE_WIDTHS, imageUrl } from './images.js';
 
 const aliases = {
   neutral: 'neutral',
@@ -117,29 +117,6 @@ export function pictureHtml(value, options = {}) {
   </picture>`;
 }
 
-export function artPictureHtml(mobileValue, desktopValue, options = {}) {
-  const build = (value, media) => {
-    const entry = imageManifest[resolveImageKey(value)] || imageManifest.neutral;
-    const widths = Object.keys(entry.files).filter(size => entry.files[size]?.webp).map(Number).sort((a, b) => a - b);
-    const srcset = format => widths.map(size => `${entry.files[String(size)][format] || entry.files[String(size)].webp} ${size}w`).join(', ');
-    const sizes = escapeHtml(options.sizes || '100vw');
-    const fallback = widths.find(size => size >= (options.width || 1280)) || widths.at(-1);
-    return {
-      sources: ['avif', 'webp'].map(format => `<source type="image/${format}" srcset="${escapeHtml(srcset(format))}" sizes="${sizes}" media="${media}" />`).join(''),
-      fallback: entry.files[String(fallback)]?.jpeg || entry.files[String(fallback)]?.webp,
-      width: entry.width,
-      height: entry.height,
-      blur: entry.blur
-    };
-  };
-  const mobile = build(mobileValue, '(max-width: 767px)');
-  const desktop = build(desktopValue, '(min-width: 768px)');
-  return `<picture class="roxr-picture ${options.className || ''}" style="--blur:url('${desktop.blur}')">
-    ${mobile.sources}${desktop.sources}
-    <img class="roxr-image" src="${escapeHtml(desktop.fallback)}" sizes="100vw" width="${desktop.width}" height="${desktop.height}" alt="${escapeHtml(options.alt || '')}" loading="${options.eager ? 'eager' : 'lazy'}" decoding="async" ${options.eager ? 'fetchpriority="high"' : ''}${options.context ? ` data-img-context="${escapeHtml(options.context)}"` : ''}${options.productId ? ` data-product-id="${escapeHtml(String(options.productId))}"` : ''} data-neutral-image />
-  </picture>`;
-}
-
 // Replace legacy <img src="photo-id|campaign:alias"> tags with the shared picture markup.
 export function resolvePictureMarkup(markup) {
   return String(markup ?? '').replace(
@@ -148,16 +125,22 @@ export function resolvePictureMarkup(markup) {
       const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(attributes)?.[1];
       if (!src) return tag;
       // Admin uploads are valid remote URLs; keep them intact but add the shared error fallback.
+      // Strip event handlers either way: this helper is the storefront's central image sink.
       if (/^https?:\/\//i.test(src)) {
-        if (/\bdata-neutral-image\b/.test(attributes)) return tag;
-        return tag.replace(/(\/?)>$/, (_, slash) => ` data-neutral-image${slash ? ' /' : ''}>`);
+        const cleaned = tag.replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        if (/\bdata-neutral-image\b/.test(cleaned)) return cleaned;
+        return cleaned.replace(/(\/?)>$/, (_, slash) => ` data-neutral-image${slash ? ' /' : ''}>`);
       }
       const alt = /\balt\s*=\s*["']([^"']*)["']/i.exec(attributes)?.[1] || '';
       const sizes = /\bsizes\s*=\s*["']([^"']+)["']/i.exec(attributes)?.[1];
       const className = /\bclass\s*=\s*["']([^"']+)["']/i.exec(attributes)?.[1] || '';
       const eager = /\bloading\s*=\s*["']eager["']/i.test(attributes) || /\bfetchpriority\s*=\s*["']high["']/i.test(attributes);
-      const extra = attributes.replace(/\b(src|srcset|sizes|alt|class|loading|decoding|fetchpriority|width|height)\s*=\s*(["']).*?\2/gi, '').trim();
-      return pictureHtml(src, { alt, sizes, className, eager, extra });
+      const decodeEntities = s => String(s ?? '').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      const extra = attributes.replace(/\b(src|srcset|sizes|alt|class|loading|decoding|fetchpriority|width|height)\s*=\s*(["']).*?\2/gi, '').trim()
+        .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .split(/\s+/).filter(part => /^data-[a-z0-9-]+(\s*=\s*("[^"]*"|'[^']*'))?$/i.test(part)).join(' ')
+        .replace(/\s+/g, ' ').trim();
+      return pictureHtml(src, { alt: decodeEntities(alt), sizes, className: decodeEntities(className), eager, extra });
     }
   );
 }
@@ -179,7 +162,7 @@ const FALLBACK_IMAGE = '/images/neutral-640.webp';
 const IMG_RETRY_DELAYS_MS = [350, 1200];
 const imgState = new WeakMap();
 
-export function logImageFailure(image, category, extra = {}) {
+function logImageFailure(image, category, extra = {}) {
   const entry = {
     t: new Date().toISOString(),
     category,
@@ -232,7 +215,13 @@ function scheduleRetry(image, state) {
   }, delay);
 }
 
-const STORAGE_VARIANT_WIDTHS = [1600, 1280, 960, 640, 480, 320];
+// Derived lazily: images.js imports this module, so IMAGE_WIDTHS is not yet
+// initialised while this module body first evaluates.
+let storageVariantWidthsCache = null;
+const storageVariantWidths = () => {
+  if (!storageVariantWidthsCache) storageVariantWidthsCache = [...IMAGE_WIDTHS].sort((a, b) => b - a);
+  return storageVariantWidthsCache;
+};
 
 // Partial admin uploads may only have generated smaller variants (e.g. up to
 // 640w while the storefront asks for 1280w). Probe descending variants of the
@@ -242,7 +231,7 @@ export function stepDownCandidate(image, state) {
   const match = String(src).match(/-(\d+)\.webp(?:\?.*)?$/);
   if (!match) return null;
   const current = Number(match[1]);
-  const width = STORAGE_VARIANT_WIDTHS.find(w => w < current && !state.stepped.has(w));
+  const width = storageVariantWidths().find(w => w < current && !state.stepped.has(w));
   if (!width) return null;
   return { width, url: String(src).replace(/-\d+\.webp(?:\?.*)?$/, `-${width}.webp`) };
 }
@@ -263,7 +252,7 @@ function tryStepDown(image, state) {
     image.removeAttribute('srcset');
     image.src = candidate.url;
   };
-  probe.onerror = () => tryStepDown(image, state);
+  probe.onerror = () => { if (!tryStepDown(image, state)) applyFallback(image, state); };
   probe.src = candidate.url;
   return true;
 }
@@ -303,7 +292,7 @@ function applyFallback(image, state) {
   }
 }
 
-export function handleImageError(image) {
+function handleImageError(image) {
   const state = stateFor(image);
   const currentSrc = image.currentSrc || '';
   if (currentSrc.endsWith(FALLBACK_IMAGE)) { image.classList.add('is-loaded'); return; }
@@ -315,7 +304,7 @@ export function handleImageError(image) {
   applyFallback(image, state);
 }
 
-export function handleImageLoad(image) {
+function handleImageLoad(image) {
   const state = imgState.get(image);
   const isFallbackLoad = (image.currentSrc || '').endsWith(FALLBACK_IMAGE);
   if (state) {
@@ -331,7 +320,7 @@ export function handleImageLoad(image) {
 }
 
 // Images started while the tab was hidden/backgrounded can stay incomplete.
-export function retryStuckImages(root = document) {
+function retryStuckImages(root = document) {
   for (const image of root.querySelectorAll?.('img[data-neutral-image]') || []) {
     if (image.complete && image.naturalWidth > 0) { handleImageLoad(image); continue; }
     if (image.complete && image.naturalWidth === 0) { handleImageError(image); }

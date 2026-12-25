@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { artPictureHtml, imageSrc, pictureHtml, resolveImageKey, stepDownCandidate } from '../../src/lib/picture.js';
+import { imageSrc, pictureHtml, resolveImageKey, stepDownCandidate } from '../../src/lib/picture.js';
 import { imageUrl } from '../../src/lib/images.js';
 
 describe('shared picture helper', () => {
@@ -7,8 +7,9 @@ describe('shared picture helper', () => {
     expect(resolveImageKey('photo-1521572163474-6864f9cf17ab')).toBe('categories/men-core-tee');
     expect(imageSrc('campaign:fabric', 640)).toMatch(/^\/images\/campaign\/fabric-detail-\d+\.webp$/);
     expect(imageUrl('photo-1521572163474-6864f9cf17ab')).toMatch(/^\/images\/categories\/men-core-tee-\d+\.webp$/);
-    // Legacy storage refs must resolve locally; 8-char word tails are not build hashes.
-    expect(imageUrl('storage:product-images/men-core-tee.jpg')).toMatch(/^\/images\/categories\/men-core-tee-\d+\.webp$/);
+    // storage: refs are real bucket objects and must resolve to Storage URLs,
+    // even when the basename collides with a local manifest entry.
+    expect(imageUrl('storage:product-images/men-core-tee.jpg')).toMatch(/\/storage\/v1\/object\/public\/product-images\/men-core-tee\.jpg$/);
     expect(resolveImageKey('storage:product-images/women-crop-top.jpg')).toBe('categories/women-crop-top');
     expect(imageUrl('https://example.com/a.jpg')).toBe('https://example.com/a.jpg');
   });
@@ -39,13 +40,5 @@ describe('shared picture helper', () => {
     expect(stepDownCandidate(image, { stepped: new Set([960, 640, 480, 320]) })).toBeNull();
     const local = { dataset: {}, getAttribute: () => '/images/categories/men-core-tee-480.avif', currentSrc: '' };
     expect(stepDownCandidate(local, { stepped: new Set() })).toBeNull();
-  });
-
-  it('provides separate mobile and desktop hero crops', () => {
-    const html = artPictureHtml('campaign:hero-mobile', 'campaign:hero-desktop', { eager: true });
-    expect(html).toContain('media="(max-width: 767px)"');
-    expect(html).toContain('media="(min-width: 768px)"');
-    expect(html).toContain('/images/campaign/hero-mobile-');
-    expect(html).toContain('/images/campaign/hero-desktop-');
   });
 });

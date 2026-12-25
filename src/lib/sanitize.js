@@ -14,5 +14,5 @@ export const safeColor = (value, fallback = '#171715') => {
 // Blocks javascript:/data: URLs from reaching src attributes via stored records.
 export const safeImageUrl = value => {
   const url = String(value ?? '');
-  return /^(https?:\/\/|\/|blob:)/i.test(url) ? url : '';
+  return /^(https?:\/\/(?!\/)|\/(?!\/)|blob:)/i.test(url) ? url : '';
 };

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useLegacyBoot } from '../lib/useLegacyBoot.js';
 import Announcement from '../components/Announcement.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import HeroBanner from '../components/HeroBanner.jsx';
@@ -95,31 +96,7 @@ const Drawers = () => (
 );
 
 export default function StorefrontPage() {
-  useEffect(() => {
-    let active = true;
-    let observer;
-    const required = ['#product-grid', '#feature-drawer', '#overlay', '#toast'];
-    const ready = () => required.every(selector => document.querySelector(selector));
-    const start = async () => {
-      if (!active) return;
-      await import('../legacy/app.js');
-      if (active) await import('../legacy/features.js');
-    };
-    if (ready()) start();
-    else {
-      // Lazy sections mount after this effect; bind legacy UI only when their shells exist.
-      observer = new MutationObserver(() => {
-        if (!ready()) return;
-        observer.disconnect();
-        start();
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
-    }
-    return () => {
-      active = false;
-      observer?.disconnect();
-    };
-  }, []);
+  useLegacyBoot();
 
   return (
     <>

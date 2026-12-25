@@ -1,5 +1,5 @@
 // Small CSV boundary helpers. Values are never interpreted as formulas.
-export function csvCell(value) {
+function csvCell(value) {
   let text = String(value ?? '');
   if (/^[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;

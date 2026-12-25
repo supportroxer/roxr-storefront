@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import '../admin.css';
 import AdminLogin from '../components/AdminLogin.jsx';
 import AdminWorkspace from '../components/AdminWorkspace.jsx';
 import AdminProductDialog from '../components/AdminProductDialog.jsx';

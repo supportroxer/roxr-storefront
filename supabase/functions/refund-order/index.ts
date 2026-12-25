@@ -32,21 +32,35 @@ Deno.serve(async (request: Request) => {
       .update({ payment_status: 'refunded' }).eq('id', order.id).eq('payment_status', 'paid')
       .select('id').maybeSingle();
     if (claimError) throw claimError;
-    if (!claimed) return json({ reference: order.reference, refunded: true });
+    if (!claimed) return fail('A refund is already being processed for this order.', 409);
 
-    const response = await fetch('https://api.razorpay.com/v1/refunds', {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${btoa(`${keyId}:${secret}`)}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        payment_id: order.razorpay_payment_id,
-        notes: { order_reference: order.reference, requested_by: user.id },
-      }),
-    });
+    const revertClaim = async () => {
+      const { error: revertError } = await db.from('orders')
+        .update({ payment_status: 'paid' }).eq('id', order.id).eq('payment_status', 'refunded');
+      if (revertError) console.error('refund claim revert failed', order.id, revertError.message);
+      return !revertError;
+    };
+
+    let response: Response;
+    try {
+      response = await fetch('https://api.razorpay.com/v1/refunds', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${btoa(`${keyId}:${secret}`)}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          payment_id: order.razorpay_payment_id,
+          notes: { order_reference: order.reference, requested_by: user.id },
+        }),
+      });
+    } catch (fetchError) {
+      await revertClaim();
+      console.error('refund fetch failed', order.id, fetchError);
+      return fail('The refund could not be started. Check the payment dashboard and try again.', 502);
+    }
     if (!response.ok) {
-      await db.from('orders').update({ payment_status: 'paid' }).eq('id', order.id).eq('payment_status', 'refunded');
+      await revertClaim();
       return fail('The refund could not be started. Check the payment dashboard and try again.', 502);
     }
     const refund = await response.json();

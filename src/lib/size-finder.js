@@ -172,13 +172,13 @@ export function convertMeasurement(value, fromUnit) {
   return fromUnit === 'cm' ? cmToInches(number) : number;
 }
 
-export function formatMeasurement(inches, unit = 'in') {
+function formatMeasurement(inches, unit = 'in') {
   if (!Number.isFinite(Number(inches))) return '—';
   if (unit === 'cm') return `${round1(inchesToCm(inches))} cm`;
   return `${round1(inches)}"`;
 }
 
-export function formatChartValue(value, unit = 'in') {
+function formatChartValue(value, unit = 'in') {
   if (Array.isArray(value)) {
     return `${formatMeasurement(value[0], unit)}–${formatMeasurement(value[1], unit)}`;
   }
@@ -315,6 +315,22 @@ export function recommendSize({
     primary = nearestGarmentIndex(chestRow.values, effectiveChest);
   }
 
+  // Reject measurements far outside the chart instead of clamping to an
+  // edge size (catches unit mix-ups like cm typed as inches).
+  {
+    const vals = chestRow.values.map(v => Number(v)).filter(Number.isFinite);
+    if (vals.length > 1) {
+      const sorted = [...vals].sort((a, b) => a - b);
+      const steps = sorted.slice(1).map((v, i) => v - sorted[i]).filter(s => s > 0);
+      const step = steps.length ? Math.min(...steps) : 0;
+      const lo = Math.min(...vals), hi = Math.max(...vals);
+      if (step > 0 && (effectiveChest < lo - step || effectiveChest > hi + step)) {
+        return { status: 'out-of-range', chart, method, message: effectiveChest < lo
+          ? 'That chest measurement is smaller than this chart covers. Please re-measure (check the unit).'
+          : 'That chest measurement is larger than this chart covers. Please re-measure (check the unit).' };
+      }
+    }
+  }
   const shoulderRow = rowFor(chart, 'Shoulder');
   const shoulder = shoulderIn === null || shoulderIn === '' ? NaN : Number(shoulderIn);
   let shoulderIndex = null;

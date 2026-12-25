@@ -63,19 +63,33 @@ export async function buildQuote(db: any, rawItems: unknown, couponCode = '') {
   }
 
   const subtotalPaise = lines.reduce((sum, line) => sum + line.line_total_paise, 0);
+
+  // Settings first: a settings failure must never burn a coupon redemption.
+  const { data: storedSettings, error: settingsError } = await db.from('store_settings').select('data').eq('id', 'storefront').maybeSingle();
+  if (settingsError) throw settingsError;
+  const settings = storedSettings?.data || {};
+
+  // Coupon is READ-ONLY here (peek): the authoritative claim is
+  // redeem_coupon inside create_order_atomic. Mirrors redeem_coupon rules.
   let discountPaise = 0;
   let appliedCoupon = '';
   const requested = String(couponCode || '').trim().toUpperCase();
   if (requested) {
-    const { data: redeemed, error: couponError } = await db.rpc('redeem_coupon', { code: requested, subtotal: subtotalPaise });
-    if (couponError) throw new Error(/INVALID_COUPON/i.test(couponError.message) ? 'Invalid coupon code.' : 'Coupon could not be applied.');
-    discountPaise = Math.min(subtotalPaise, Math.max(0, Number(redeemed?.[0]?.discount_paise || 0)));
+    const { data: coupon, error: couponError } = await db.from('coupons')
+      .select('active,expires_at,max_uses,used_count,min_order_paise,type,value')
+      .ilike('code', requested).maybeSingle();
+    if (couponError) throw couponError;
+    const valid = coupon && coupon.active
+      && (!coupon.expires_at || new Date(coupon.expires_at) > new Date())
+      && (coupon.max_uses == null || Number(coupon.used_count) < Number(coupon.max_uses))
+      && Number(coupon.min_order_paise || 0) <= subtotalPaise;
+    if (!valid) throw new Error('Invalid coupon code.');
+    discountPaise = coupon.type === 'percent'
+      ? Math.min(subtotalPaise, Math.round(subtotalPaise * Number(coupon.value || 0) / 100))
+      : Math.min(subtotalPaise, Math.max(0, Number(coupon.value || 0)));
     appliedCoupon = requested;
   }
 
-  const { data: storedSettings, error: settingsError } = await db.from('store_settings').select('data').eq('id', 'storefront').maybeSingle();
-  if (settingsError) throw settingsError;
-  const settings = storedSettings?.data || {};
   const envShipping = Number(Deno.env.get('SHIPPING_PAISE') || 0);
   const configuredShipping = Number(settings.shippingPaise ?? envShipping ?? 0);
   const shippingBase = Number.isFinite(configuredShipping) ? Math.max(0, Math.round(configuredShipping)) : 0;
@@ -84,7 +98,7 @@ export async function buildQuote(db: any, rawItems: unknown, couponCode = '') {
   const shippingPaise = Number.isFinite(freeShippingThreshold) && freeShippingThreshold > 0 && discountedSubtotal >= freeShippingThreshold ? 0 : shippingBase;
   const taxInput = Number(Deno.env.get('TAX_RATE_BASIS_POINTS') || 0);
   const taxBasisPoints = Number.isFinite(taxInput) ? Math.max(0, Math.round(taxInput)) : 0;
-  const taxPaise = Math.round(subtotalPaise * taxBasisPoints / 10000);
+  const taxPaise = Math.round(discountedSubtotal * taxBasisPoints / 10000);
   const totalPaise = subtotalPaise - discountPaise + shippingPaise + taxPaise;
   return {
     lines,
@@ -94,11 +108,16 @@ export async function buildQuote(db: any, rawItems: unknown, couponCode = '') {
     shippingPaise,
     taxPaise,
     totalPaise,
-    reserveItems: lines.map(line => ({ product_id: line.product_id, size: line.size, quantity: line.quantity })),
+    // Sorted so concurrent reservations lock variant rows in one global
+    // order (no opposite-order deadlocks in reserve_stock).
+    reserveItems: lines
+      .map(line => ({ product_id: line.product_id, size: line.size, quantity: line.quantity }))
+      .sort((a, b) => `${a.product_id}|${a.size}`.localeCompare(`${b.product_id}|${b.size}`)),
   };
 }
 
 export async function releaseCoupon(db: any, couponCode: string) {
   if (!couponCode) return;
-  await db.rpc('release_coupon', { code: couponCode });
+  const { error } = await db.rpc('release_coupon', { p_code: couponCode });
+  if (error) console.error('release_coupon failed', couponCode, error.message);
 }
