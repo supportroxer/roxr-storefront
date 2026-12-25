@@ -736,7 +736,7 @@ body { color:#111; }
 /* Responsive horizontal image rails. Grid order follows the source list on every screen. */
 img,video,svg{max-width:100%}
 html,body,#root{max-width:100%;overflow-x:clip}
-.horizontal-rail-wrap{position:relative;width:100%;max-width:1240px;margin-inline:auto;min-width:0}
+.horizontal-rail-wrap{position:relative;width:100%;min-width:0}
 .category-tile-grid,.quick-category-grid,.style-grid,.social-images{
   display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-rows:auto;
   overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;

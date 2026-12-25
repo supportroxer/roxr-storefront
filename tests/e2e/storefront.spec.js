@@ -61,6 +61,91 @@ test('collection navigation survives refresh and browser back/forward', async ({
   await expect(page).toHaveURL(/#best\?filter=Women/);
 });
 
+test('top navigation links and category cards open dedicated collection pages', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+  // Every desktop nav entry is a real link (Track Order stays a button action).
+  // Read hrefs from the DOM directly: the desktop nav is display:none on
+  // mobile and some links hide at mid widths, but their targets must exist.
+  const navHrefs = await page.locator('#roxr-main-nav a').evaluateAll(els =>
+    els.map(el => ({ text: el.textContent.trim(), href: el.getAttribute('href') })));
+  const byText = (t) => navHrefs.find(n => n.text.toLowerCase().includes(t));
+  expect(byText('men')?.href).toBe('/collections/men');
+  expect(byText('women')?.href).toBe('/collections/women');
+  expect(byText('shop all')?.href).toBe('/collections/all');
+  expect(byText('bestsellers')?.href).toBe('/collections/all');
+  expect(byText('collections')?.href).toBe('/collections/all');
+  expect(byText('new arrivals')?.href).toBeTruthy();
+
+  // Shop All navigates to its collection page (not a scroll to the bottom).
+  // The desktop nav is hidden below 768px (mobile uses the bottom bar/drawer,
+  // whose Shop entry is covered by the exhaustive-controls test).
+  test.skip((page.viewportSize()?.width || 0) < 768, 'Desktop nav hidden on mobile.');
+  await page.locator('#roxr-nav-shop-link').click();
+  await page.waitForURL(/\/collections\/all$/);
+  await expect(page.locator('#product-grid .product-card').first()).toBeVisible({ timeout: 15000 });
+
+  // A category card opens its collection page directly, banner first.
+  await page.goto('/');
+  await page.waitForFunction(() => document.documentElement.dataset.roxrFeaturesReady === '1');
+  await page.locator('.merged-cat-card').nth(1).scrollIntoViewIfNeeded();
+  await page.locator('.merged-cat-card').nth(1).click();
+  await page.waitForURL(/\/collections\/oversized$/);
+  await expect(page.locator('#category-banner')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#category-banner-title')).toContainText(/OVERSIZED/i);
+
+  // Refresh + back preserve the collection page; unknown slug is a 404 page.
+  await page.reload();
+  await expect(page.locator('#category-banner')).toBeVisible({ timeout: 15000 });
+  await page.goto('/collections/nope-xyz');
+  await expect(page.locator('#product-grid')).toHaveCount(0);
+});
+
+test('all content sections share the same left/right edges', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('/');
+  await page.waitForFunction(() => document.documentElement.dataset.roxrFeaturesReady === '1');
+  await page.evaluate(async () => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    for (let y = 0; y <= document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise(r => setTimeout(r, 150)); }
+  });
+  // Lazy below-fold sections mount when the DeferredRest sentinel intersects;
+  // scroll it into view, then wait for Story (proof the rest mounted). The
+  // Featured Picks lazy chunk can be slow under parallel test load, so its
+  // inclusion is best-effort; the edge assertion runs on every section that
+  // is mounted (all share .section-wrap/.rx-story/.footer-grid containers).
+  await page.evaluate(() => {
+    const sentinel = document.querySelector('main .roxr-skeleton[style*="320"]') || document.querySelector('#footer');
+    sentinel?.scrollIntoView();
+  });
+  await page.waitForSelector('.rx-story', { state: 'attached', timeout: 60000 });
+  // Featured Picks/Arrivals are lazy chunks that can lag badly when four
+  // workers saturate the dev server; require the four always-mounted
+  // sections, then give the lazy ones a brief chance to join the measure.
+  await page.waitForFunction(() => {
+    const required = ['#shop-categories', '#best', '.rx-story', '#footer'];
+    return required.every(s => document.querySelector(s));
+  }, null, { timeout: 90000 });
+  await page.waitForTimeout(2500);
+  const edges = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const pick = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const child = el.querySelector('.rx-story-grid, .section-heading, .shop-categories-heading, .product-grid, .footer-grid');
+      const r = (child || el).getBoundingClientRect();
+      return { left: Math.round(r.left), rightGap: Math.round(vw - r.right) };
+    };
+    return ['#shop-categories', '#best', '#new-arrivals', '#featured-picks', '.rx-story', '#footer'].map(pick).filter(Boolean);
+  });
+  expect(edges.length).toBeGreaterThanOrEqual(4);
+  const { left, rightGap } = edges[0];
+  for (const e of edges) {
+    expect(e.left, `left edge ${JSON.stringify(e)} vs ${JSON.stringify(edges[0])}`).toBe(left);
+    expect(e.rightGap, `right edge ${JSON.stringify(e)} vs ${JSON.stringify(edges[0])}`).toBe(rightGap);
+  }
+});
+
 test('drawer traps focus and restores it on Escape', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);

@@ -7,6 +7,7 @@ export default function FeaturedPicks() {
   const [, setTick] = useState(0);
   useEffect(() => {
     const refresh = () => setTick(t => t + 1);
+    refresh(); // catalogue may already be loaded before this lazy chunk mounts
     document.addEventListener('roxr:products-loaded', refresh);
     return () => document.removeEventListener('roxr:products-loaded', refresh);
   }, []);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { slugForGenderCategory } from '../lib/collections.js';
 
 const LAYERS = (
   <svg className="mega-layers" viewBox="0 0 24 24" aria-hidden="true">
@@ -37,9 +38,7 @@ function GsmStack({ cat }) {
 function MegaCard({ cat, gender }) {
   return (
     <a
-      href="#best"
-      data-collection-category={cat.category}
-      data-gender={gender}
+      href={`/collections/${slugForGenderCategory(gender, cat.category)}`}
       className="mega-card"
       data-weight={cat.weight}
     >
@@ -55,9 +54,7 @@ function SheetBody() {
   const other = gender === 'Men' ? 'Women' : 'Men';
   const otherCats = other === 'Men' ? MEN_CATS : WOMEN_CATS;
   const open = (g, category) => {
-    if (typeof window.ROXRStore?.openCollection === 'function') {
-      window.ROXRStore.openCollection(g, category);
-    }
+    window.location.assign(`/collections/${slugForGenderCategory(g, category)}`);
   };
   return (
     <>
@@ -237,9 +234,9 @@ export default function SiteHeader() {
       <nav className="rx-nav main-nav" id="roxr-main-nav" aria-label="Shop categories">
         <a className="rx-nav-link roxr-nav-home" href="#home">Home</a>
         <div className="rx-nav-item" data-mega-item data-mega-gender="Men">
-          <button className="rx-nav-toggle main-nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="roxr-submenu">
+          <a className="rx-nav-toggle main-nav-toggle" href="/collections/men" data-nav-toggle aria-expanded="false" aria-controls="roxr-submenu">
             Men <span aria-hidden="true">▾</span>
-          </button>
+          </a>
           <div className="mega-menu mega-menu-combined" id="roxr-submenu" hidden>
             <div className="mega-col is-active" data-mega-col="Men">
               <p className="mega-col-head"><i aria-hidden="true" />MEN</p>
@@ -253,15 +250,15 @@ export default function SiteHeader() {
           </div>
         </div>
         <div className="rx-nav-item" data-mega-item data-mega-gender="Women">
-          <button className="rx-nav-toggle main-nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="roxr-submenu">
+          <a className="rx-nav-toggle main-nav-toggle" href="/collections/women" data-nav-toggle aria-expanded="false" aria-controls="roxr-submenu">
             Women <span aria-hidden="true">▾</span>
-          </button>
+          </a>
         </div>
         <a className="rx-nav-link rx-nav-extra" href="#new-arrivals">New Arrivals</a>
-        <a className="rx-nav-link rx-nav-extra" href="#best" data-filter="All">Bestsellers</a>
-        <button type="button" className="rx-nav-link" id="roxr-nav-shop-link">Shop All</button>
+        <a className="rx-nav-link rx-nav-extra" href="/collections/all">Bestsellers</a>
+        <a className="rx-nav-link" href="/collections/all" id="roxr-nav-shop-link">Shop All</a>
         <button type="button" className="rx-nav-link" data-feature="track">Track Order</button>
-        <a className="rx-nav-link rx-nav-extra" href="#best" data-filter="All">Collections</a>
+        <a className="rx-nav-link rx-nav-extra" href="/collections/all">Collections</a>
         <button type="button" className="rx-nav-link rx-nav-utility heart-open">Saved items</button>
         <button type="button" className="rx-nav-link rx-nav-utility" data-feature="account">Account</button>
       </nav>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Picture from './Picture.jsx';
+import { slugForFilter } from '../lib/collections.js';
 
 // Keys resolve through the shared image helper to local AVIF/WebP/JPEG assets.
 const menHero = 'categories/mens-streetwear-hero-ai';
@@ -96,7 +97,7 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
       <div><p className="eyebrow">{eyebrow}</p><h3>{title}</h3></div>
       <span>{products.length} featured pieces</span>
     </div>
-    <a className={`category-hero category-hero-${gender.toLowerCase()}`} href="#best" data-collection-category="All" data-gender={gender}>
+    <a className={`category-hero category-hero-${gender.toLowerCase()}`} href={`/collections/${gender.toLowerCase()}`}>
       <Picture name={image} alt={alt} sizes="100vw" width={1280} />
       <span className="category-hero-shade" aria-hidden="true"></span>
       <span className="category-hero-copy"><strong>{headline}</strong><span>{action} <b aria-hidden="true">↗</b></span></span>
@@ -108,7 +109,7 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
           const pid = match?.id;
           const saved = pid ? !!window.ROXRStore?.isSaved?.(pid) : false;
           const colors = Array.isArray(match?.colors) ? match.colors.filter(c => /^#[0-9a-f]{6}$/i.test(String(c))) : [];
-          return <a className="category-tile" href="#best" data-collection-category="All" data-gender={gender} onClick={(e) => openTile(e, product)} key={product.title}>
+          return <a className="category-tile" href={`/collections/${gender.toLowerCase()}`} onClick={(e) => openTile(e, product)} key={product.title}>
             <span className="category-tile-image"><Picture name={product.image} alt={product.alt} sizes="(max-width: 767px) 45vw, 300px" width={640} eager /></span>
             {pid && <button type="button" className={`category-tile-heart${saved ? ' saved' : ''}`} aria-label={saved ? `Remove ${product.title} from saved items` : `Save ${product.title}`} aria-pressed={saved} onClick={async (e) => { e.preventDefault(); e.stopPropagation(); await window.ROXRStore?.toggleWishlist?.(pid, e.currentTarget); setTick(t => t + 1); }}>{saved ? '♥' : '♡'}</button>}
             <span className="category-tile-copy"><strong>{product.title}</strong><b>{product.price}</b><small>{product.note}</small>{colors.length > 0 && <span className="category-tile-swatches" aria-hidden="true">{colors.map(c => <i key={c} style={{ background: c }} />)}</span>}</span>
@@ -126,8 +127,7 @@ function Collection({ gender, eyebrow, title, image, alt, headline, action, prod
 export default function ShopCategories() {
   const handleMergedClick = (event, category) => {
     event.preventDefault();
-    if (typeof window.ROXRStore?.setFilter === 'function') { window.ROXRStore.setFilter(category.filter); return; }
-    document.querySelector(`.filter[data-filter="${category.filter}"]`)?.click();
+    window.location.assign(`/collections/${slugForFilter(category.filter)}`);
   };
   return <section className="shop-categories section-wrap" id="shop-categories" aria-label="Shop ROXR collections">
     <div className="shop-categories-heading">
