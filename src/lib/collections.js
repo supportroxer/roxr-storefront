@@ -13,7 +13,11 @@ export const COLLECTIONS = {
   'crop-top': { kind: 'filter', filter: 'Crop', title: 'Crop Tops' },
   hoodies: { kind: 'gender', gender: 'Men', category: 'Hoodie', title: 'Hoodies' },
   'drop-shoulder': { kind: 'gender', gender: 'Men', category: 'Drop Shoulder', title: 'Drop Shoulder' },
+  'women-drop-shoulder': { kind: 'gender', gender: 'Women', category: 'Drop Shoulder', title: 'Drop Shoulder' },
   'acid-wash': { kind: 'gender', gender: 'Men', category: 'Acid Wash', title: 'Acid Wash' },
+  'women-core-tee': { kind: 'gender', gender: 'Women', category: 'CORE TEE', title: 'Round Neck' },
+  'women-oversized': { kind: 'gender', gender: 'Women', category: 'OVERSIZED', title: 'Oversized' },
+  'women-crop-top': { kind: 'gender', gender: 'Women', category: 'CROP TOP', title: 'Crop Top' },
   sweatshirts: { kind: 'gender', gender: 'Men', category: 'Hoodie', title: 'Sweatshirts' },
   jackets: { kind: 'filter', filter: 'Men', title: 'Jackets' },
 };
