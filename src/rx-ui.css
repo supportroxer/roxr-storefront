@@ -6,7 +6,7 @@
   --rx-card: #ffffff;
   --rx-border: #e8e8e8;
   --rx-text: #111111;
-  --rx-muted: #777777;
+  --rx-muted: #6f6f6f;
   --rx-header-bg: #ffffff;
   --rx-red: #e10600;
   /* One container system for every storefront section (see .section-wrap below). */
@@ -231,25 +231,37 @@ html[data-roxr-theme='dark'] main { background: #0b0b0d; }
   .rx-search-mobile { display: none; }
   .rx-actions { gap: 2px; flex: 0 0 auto; }
 }
-@media (min-width: 768px) and (max-width: 1439px) { .rx-nav-extra { display: none !important; } }
+@media (min-width: 768px) and (max-width: 1439px) {
+  .rx-nav-extra { display: none !important; }
+  /* Hide the whole wrapper too, not just its link (no phantom 0-height boxes). */
+  .rx-nav-item:has(> .rx-nav-extra) { display: none; }
+}
 @media (min-width: 768px) and (max-width: 900px) { .rx-tagline { display: none; } }
 @media (min-width: 768px) and (max-width: 800px) { #roxr-heart-open { display: none; } }
+/* Tablet header budget: the desktop search pill + full nav overflowed past
+   the viewport at ~820px (menu button offscreen). Use the search icon and
+   tighter nav padding until there is room for the pill again. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .rx-search { display: none; }
+  .rx-search-mobile { display: grid; }
+  .rx-nav-link, .rx-nav-toggle { padding: 0 6px; }
+  .rx-nav-item .rx-nav-toggle span { display: none; }
+}
 @media (min-width: 1024px) { .rx-search input { width: 130px; } }
 @media (max-width: 767px) {
   #roxr-heart-open, #roxr-account-open { display: none; }
 }
 
-/* ---------- Mega menu (combined) ---------- */
-.mega-menu-combined {
-  position: fixed;
-  top: 102px;
+/* ---------- Mega menu (per-item panels) ---------- */
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  width: min(680px, 94vw);
+  width: min(340px, 92vw);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 20px;
-  padding: 16px;
+  gap: 8px;
+  padding: 14px;
   background: var(--rx-card);
   color: var(--rx-text);
   border: 1px solid var(--rx-border);
@@ -257,7 +269,10 @@ html[data-roxr-theme='dark'] main { background: #0b0b0d; }
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
   z-index: 55;
 }
-.mega-menu-combined[hidden] { display: none !important; }
+.nav-panel[hidden] { display: none !important; }
+@media (max-width: 1100px) {
+  .nav-panel { left: auto; right: 0; transform: none; }
+}
 .mega-col { display: grid; gap: 8px; align-content: start; }
 .mega-col + .mega-col { border-left: 1px solid var(--rx-border); padding-left: 20px; }
 .mega-col-head { display: flex; align-items: center; gap: 8px; margin: 2px 0 2px; font: 800 13px var(--roxr-font-sans); letter-spacing: 0.06em; color: var(--rx-muted); }
@@ -741,6 +756,37 @@ html[data-roxr-theme='dark'] .product-photo .quick-add {
   outline: 2px solid var(--rx-red); outline-offset: 2px;
 }
 
+/* ---------- Dark-theme coverage for legacy hardcoded surfaces ---------- */
+html[data-roxr-theme='dark'] .drawer-head { background: var(--rx-surface); color: var(--rx-text); border-bottom-color: var(--rx-border); }
+html[data-roxr-theme='dark'] .products-section.is-gender-filter { background: var(--rx-page); color: var(--rx-text); }
+html[data-roxr-theme='dark'] .feature-drawer.product-mode .drawer-head { background: var(--rx-surface); }
+html[data-roxr-theme='dark'] .service-field input,
+html[data-roxr-theme='dark'] .service-field select,
+html[data-roxr-theme='dark'] .service-field textarea,
+html[data-roxr-theme='dark'] .fit-field input,
+html[data-roxr-theme='dark'] .rx-search input {
+  background: var(--rx-surface); color: var(--rx-text);
+  border-color: var(--rx-border); color-scheme: dark;
+}
+html[data-roxr-theme='dark'] .service-field input::placeholder,
+html[data-roxr-theme='dark'] .service-field textarea::placeholder,
+html[data-roxr-theme='dark'] .rx-search input::placeholder { color: var(--rx-muted); }
+html[data-roxr-theme='dark'] .notice-box,
+html[data-roxr-theme='dark'] .auth-result { background: var(--rx-surface); color: var(--rx-text); border-left-color: var(--rx-red); }
+html[data-roxr-theme='dark'] .support-menu button,
+html[data-roxr-theme='dark'] .service-action,
+html[data-roxr-theme='dark'] .measurement-steps span { background: var(--rx-surface); color: var(--rx-text); border-color: var(--rx-border); }
+html[data-roxr-theme='dark'] .size-choices button,
+html[data-roxr-theme='dark'] .detail-colour,
+html[data-roxr-theme='dark'] .size-pick { background: var(--rx-surface); color: var(--rx-text); border-color: var(--rx-border); }
+html[data-roxr-theme='dark'] .size-choices button.selected { background: var(--rx-text); color: var(--rx-page); }
+html[data-roxr-theme='dark'] .size-pick button { background: var(--rx-card); color: var(--rx-text); border-color: var(--rx-border); }
+html[data-roxr-theme='dark'] .roxr-skeleton { background: linear-gradient(100deg, #17181b 30%, #1f2024 50%, #17181b 70%) 0 0/200% 100%; }
+html[data-roxr-theme='dark'] .shop-filters select,
+html[data-roxr-theme='dark'] .collection-sort select,
+html[data-roxr-theme='dark'] .collection-search input { background: var(--rx-surface); color: var(--rx-text); border-color: var(--rx-border); }
+html[data-roxr-theme='dark'] input, html[data-roxr-theme='dark'] select, html[data-roxr-theme='dark'] textarea { color-scheme: dark; }
+
 /* ---------- Dedicated product page (see ProductPage) ---------- */
 .product-page-main { background: var(--rx-page); }
 .product-breadcrumb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-block: 14px 4px; font-size: 12px; color: var(--rx-muted); }
@@ -750,6 +796,18 @@ html[data-roxr-theme='dark'] .product-photo .quick-add {
 #product-page-root .product-detail-layout { align-items: start; }
 @media (min-width: 768px) {
   #product-page-root .detail-buy { position: sticky; top: 84px; }
+}
+/* Subtle page entrance (runs while content loads; never blocks navigation). */
+/* Opacity only (no transform): a transformed ancestor would become the
+   containing block for the fixed mobile purchase bar and break its
+   bottom anchoring. */
+.page-enter { animation: roxr-page-in 200ms ease-out both; }
+@keyframes roxr-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
 }
 .product-notfound { padding-block: 48px; text-align: center; }
 .product-notfound h2 { font-family: var(--roxr-font-display); font-size: clamp(26px, 4vw, 40px); margin: 8px 0; }

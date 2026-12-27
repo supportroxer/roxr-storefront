@@ -25,7 +25,16 @@ export default function CollectionPage() {
     <>
       <Announcement />
       <SiteHeader />
-      <main id="home" className="roxr-page-bottom-padding">
+      <main id="home" className="roxr-page-bottom-padding page-enter">
+        <div className="section-wrap" style={{ paddingBottom: 0 }}>
+          <nav className="product-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span aria-hidden="true">›</span>
+            <a href="/collections/all">Shop</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page" data-breadcrumb-collection>Collection</span>
+          </nav>
+        </div>
         <BestSellers />
       </main>
       <Suspense fallback={<div className="roxr-skeleton" aria-hidden="true" />}><SiteFooter /></Suspense>

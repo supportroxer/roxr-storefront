@@ -73,7 +73,7 @@ test('top navigation links and category cards open dedicated collection pages', 
   expect(byText('men')?.href).toBe('/collections/men');
   expect(byText('women')?.href).toBe('/collections/women');
   expect(byText('shop all')?.href).toBe('/collections/all');
-  expect(byText('bestsellers')?.href).toBe('/collections/all');
+  expect(byText('bestsellers')?.href).toBe('/collections/bestsellers');
   expect(byText('collections')?.href).toBe('/collections/all');
   expect(byText('new arrivals')?.href).toBeTruthy();
 
@@ -222,7 +222,9 @@ test('desktop keeps horizontal nav and hover mega menus in one row; hamburger is
   const men = page.locator('[data-nav-toggle]').filter({ hasText: 'Men' }).first();
   await expect(men).toBeVisible();
   await men.hover();
-  await expect(page.locator('#roxr-submenu')).toBeVisible();
+  await expect(page.locator('#roxr-panel-men')).toBeVisible();
+  // Per-item panel: Women's panel stays closed while Men's is open.
+  await expect(page.locator('#roxr-panel-women')).toBeHidden();
   const nav = page.locator('#roxr-main-nav');
   const box = await nav.boundingBox();
   expect(box.height).toBeLessThan(72);

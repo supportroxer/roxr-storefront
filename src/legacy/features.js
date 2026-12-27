@@ -103,7 +103,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
     },
     about:()=>open('ABOUT ROXR',`<div class="about-panel"><p class="eyebrow">WEAR WHO YOU ARE.</p><h3>OWN YOUR CHAOS.</h3><p>ROXR is for people who move differently, think differently and choose their own way. Clothing should bring comfort, confidence and room to express yourself.</p><p>From fabric choices to confident fits, every piece is imagined for everyday movement—without following someone else's rules.</p><strong>BE COMFORTABLE. BE CONFIDENT. BE ROXR.</strong></div>`),
     account:async()=>{
-      const seq=++openSeq;open('YOUR ROXR ACCOUNT', '<p class="service-lede">Loading account…</p>');
+      open('YOUR ROXR ACCOUNT', '<p class="service-lede">Loading account…</p>');const seq=openSeq;
       try {
         const client = await authClient();
         const { data, error } = await client.auth.getUser();

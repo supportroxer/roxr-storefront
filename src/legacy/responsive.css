@@ -409,14 +409,24 @@ html,body { overflow-x: clip; }
   .full-look-rail,.look-card img { scroll-behavior: auto; transition: none; }
 }
 
-/* Keep the storefront's page surfaces pure white across desktop and mobile. */
-:root { --paper: #fff; }
-html, body, #root, main, .products-section, .section-wrap, .full-look,
-.drawer, .feature-drawer, .feature-drawer.product-mode,
-.feature-drawer.product-mode .drawer-head, .detail-main-photo,
-.detail-thumb, .product-photo { background-color: #fff; }
-.full-look { background: #fff; }
-.products-section.is-gender-filter { background: #fff; color: var(--ink); }
+/* Keep the storefront's page surfaces pure white across desktop and mobile.
+   Light theme only: dark surfaces come from rx-ui.css variables. */
+html:not([data-roxr-theme='dark']) { --paper: #fff; }
+html:not([data-roxr-theme='dark']) body,
+html:not([data-roxr-theme='dark']) #root,
+html:not([data-roxr-theme='dark']) main,
+html:not([data-roxr-theme='dark']) .products-section,
+html:not([data-roxr-theme='dark']) .section-wrap,
+html:not([data-roxr-theme='dark']) .full-look,
+html:not([data-roxr-theme='dark']) .drawer,
+html:not([data-roxr-theme='dark']) .feature-drawer,
+html:not([data-roxr-theme='dark']) .feature-drawer.product-mode,
+html:not([data-roxr-theme='dark']) .feature-drawer.product-mode .drawer-head,
+html:not([data-roxr-theme='dark']) .detail-main-photo,
+html:not([data-roxr-theme='dark']) .detail-thumb,
+html:not([data-roxr-theme='dark']) .product-photo { background-color: #fff; }
+html:not([data-roxr-theme='dark']) .full-look { background: #fff; }
+html:not([data-roxr-theme='dark']) .products-section.is-gender-filter { background: #fff; color: var(--ink); }
 .products-section.is-gender-filter .collection-tools { border-color: var(--line); }
 .products-section.is-gender-filter .smart-filters summary,
 .products-section.is-gender-filter .collection-search,
@@ -488,12 +498,25 @@ html, body, #root, main, .products-section, .section-wrap, .full-look,
  .mega-menu{position:static;left:auto;right:auto;top:auto;grid-template-columns:1fr 1fr;gap:20px;padding:14px 12px 18px;background:#191917;box-shadow:none;border-top:1px solid #ffffff24;color:#fff}
 }
 
-/* White canvas and black, high-contrast actions across the storefront. */
-:root { --paper:#fff; }
-html,body,#root,main,.section-wrap,.products-section,.shop-categories,.full-look,
-.quality,.social-strip,.drawer,.drawer-head,.feature-content,.search-drawer,
-.cart-drawer,.fit-drawer { background-color:#fff; }
-body { color:#111; }
+/* White canvas and black, high-contrast actions across the storefront.
+   Light theme only (dark surfaces: rx-ui.css variables). */
+html:not([data-roxr-theme='dark']) { --paper:#fff; }
+html:not([data-roxr-theme='dark']) body,
+html:not([data-roxr-theme='dark']) #root,
+html:not([data-roxr-theme='dark']) main,
+html:not([data-roxr-theme='dark']) .section-wrap,
+html:not([data-roxr-theme='dark']) .products-section,
+html:not([data-roxr-theme='dark']) .shop-categories,
+html:not([data-roxr-theme='dark']) .full-look,
+html:not([data-roxr-theme='dark']) .quality,
+html:not([data-roxr-theme='dark']) .social-strip,
+html:not([data-roxr-theme='dark']) .drawer,
+html:not([data-roxr-theme='dark']) .drawer-head,
+html:not([data-roxr-theme='dark']) .feature-content,
+html:not([data-roxr-theme='dark']) .search-drawer,
+html:not([data-roxr-theme='dark']) .cart-drawer,
+html:not([data-roxr-theme='dark']) .fit-drawer { background-color:#fff; }
+html:not([data-roxr-theme='dark']) body { color:#111; }
 .announcement { background:#fff; color:#111; border-bottom:1px solid #e5e5e5; }
 .site-header { background:rgba(255,255,255,.98); color:#111; border-color:#e5e5e5; }
 .main-nav { color:#333; }

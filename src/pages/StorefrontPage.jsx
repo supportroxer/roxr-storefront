@@ -102,7 +102,7 @@ export default function StorefrontPage() {
     <>
       <Announcement />
       <SiteHeader />
-      <main id="home" className="roxr-page-bottom-padding">
+      <main id="home" className="roxr-page-bottom-padding page-enter">
         <HeroBanner />
         <BelowFold />
         <DeferredRest />

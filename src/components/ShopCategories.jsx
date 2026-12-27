@@ -53,8 +53,8 @@ const mergedCategories = [
   { title: 'Crop Top', image: womenOversized, filter: 'Crop' },
   { title: 'Women', image: 'categories/womens-tops-hero', filter: 'Women', pos: '72% 20%' },
   { title: 'Hoodies', image: menHoodieGreen, filter: 'Hoodie', pos: '78% 20%' },
-  { title: 'Sweatshirts', image: menHoodieBlack, filter: 'Hoodie' },
-  { title: 'Jackets', image: menStreetFit, filter: 'Men', pos: '38% 20%' },
+  { title: 'Sweatshirts', image: menHoodieBlack, filter: 'SWEATSHIRT' },
+  { title: 'Jackets', image: menStreetFit, filter: 'JACKET', pos: '38% 20%' },
 ];
 
 function useRailEdges(ref, dependency) {

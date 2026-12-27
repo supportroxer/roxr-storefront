@@ -25,7 +25,7 @@ export default function ProductPage() {
     <>
       <Announcement />
       <SiteHeader />
-      <main id="home" className="roxr-page-bottom-padding product-page-main">
+      <main id="home" className="roxr-page-bottom-padding product-page-main page-enter">
         <div className="section-wrap">
           <nav className="product-breadcrumb" aria-label="Breadcrumb">
             <a href="/">Home</a>
