@@ -90,7 +90,6 @@
 /* Thumb-friendly collection discovery on mobile. */
 @media(max-width:620px){
   .main-nav.show{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
-  .mega-menu{max-height:none;overflow:visible}
   .shop-categories{padding:46px 16px 52px;gap:18px}
   .shop-category-collection{gap:12px}
   .shop-category-collection-men{padding-top:26px}
@@ -486,16 +485,14 @@ html:not([data-roxr-theme='dark']) .products-section.is-gender-filter { backgrou
 .site-header{z-index:40}
 .main-nav .nav-item{height:76px;display:flex;align-items:center;position:static}
 .main-nav .nav-item>a{height:76px}
-.mega-menu{display:none;position:absolute;top:100%;left:0;right:0;z-index:41;grid-template-columns:1fr 1fr 1.25fr;gap:clamp(28px,5vw,76px);padding:34px 7.5%;background:#f5f3ee;color:#111;border-top:1px solid #ffffff24;box-shadow:0 22px 34px #0003;text-transform:none;letter-spacing:normal}
-.nav-item:hover>.mega-menu,.nav-item:focus-within>.mega-menu,.nav-item.is-open>.mega-menu{display:grid}
-@media(max-width:900px) and (min-width:621px){.main-nav{gap:12px}.main-nav .nav-item{height:76px}.main-nav .nav-item>a{font-size:9px}.mega-menu{padding:24px 4%;gap:22px}}
+@media(max-width:900px) and (min-width:621px){.main-nav{gap:12px}.main-nav .nav-item{height:76px}.main-nav .nav-item>a{font-size:9px}}
 @media(max-width:620px){
  .main-nav .nav-item{height:auto;display:flex;align-items:stretch;flex-direction:column;position:relative}
  .main-nav .nav-item>a{height:46px;min-height:46px;width:100%}
  .main-nav .nav-item>a[aria-expanded="true"]:after,.main-nav .nav-item>a[aria-expanded="false"]:after{position:static;display:inline;width:auto;height:auto;left:auto;right:auto;bottom:auto;margin-left:auto;background:none;transform:none}
  .main-nav .nav-item>a[aria-expanded="true"]:after{content:"−";font-size:18px;color:var(--lime)}
  .main-nav .nav-item>a[aria-expanded="false"]:after{content:"+";font-size:16px;color:#aaa}
- .mega-menu{position:static;left:auto;right:auto;top:auto;grid-template-columns:1fr 1fr;gap:20px;padding:14px 12px 18px;background:#191917;box-shadow:none;border-top:1px solid #ffffff24;color:#fff}
+
 }
 
 /* White canvas and black, high-contrast actions across the storefront.
@@ -524,7 +521,6 @@ html:not([data-roxr-theme='dark']) body { color:#111; }
 .main-nav a.active:after { background:#111; }
 .icon-button,.menu-toggle { color:#111; }
 .cart-count,.fit-dot { background:#000;color:#fff; }
-.mega-menu { background:#fff;color:#111;border-color:#e5e5e5; }
 .button,.button-dark,.button-light,.button-outline,.button-outline-dark,
 .quick-add,.category-hero-copy>span,.newsletter button,
 .products-section.is-gender-filter .quick-add,
@@ -551,7 +547,6 @@ html:not([data-roxr-theme='dark']) body { color:#111; }
 @media(max-width:620px) {
   .main-nav { background:#fff;color:#111; }
   .main-nav a { color:#111; }
-  .mega-menu { background:#fff;color:#111;border-color:#e5e5e5; }
 }
 
 /* Clear, local campaign photography for the editorial sections. */

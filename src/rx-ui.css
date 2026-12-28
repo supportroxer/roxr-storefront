@@ -270,15 +270,11 @@ html[data-roxr-theme='dark'] main { background: #0b0b0d; }
   z-index: 55;
 }
 .nav-panel[hidden] { display: none !important; }
-@media (max-width: 1100px) {
-  .nav-panel { left: auto; right: 0; transform: none; }
-}
-.mega-col { display: grid; gap: 8px; align-content: start; }
-.mega-col + .mega-col { border-left: 1px solid var(--rx-border); padding-left: 20px; }
+/* Centred under the toggle at every width: measured centres keep the
+   340px panel inside the viewport from 768px up (worst case 31px margin),
+   whereas right-aligning at <=1100px pushed Men/Women off the left edge. */
 .mega-col-head { display: flex; align-items: center; gap: 8px; margin: 2px 0 2px; font: 800 13px var(--roxr-font-sans); letter-spacing: 0.06em; color: var(--rx-muted); }
 .mega-col-head i { width: 9px; height: 9px; border-radius: 50%; background: #bdbdbd; flex: 0 0 auto; }
-.mega-col.is-active .mega-col-head { color: var(--rx-text); }
-.mega-col.is-active .mega-col-head i { background: var(--rx-red); }
 .mega-card,
 .mobile-category-card {
   display: flex;

@@ -237,7 +237,7 @@ export default function SiteHeader() {
           <a className="rx-nav-toggle main-nav-toggle" href="/collections/men" data-nav-toggle aria-expanded="false" aria-controls="roxr-panel-men">
             Men <span aria-hidden="true">▾</span>
           </a>
-          <div className="mega-menu nav-panel" id="roxr-panel-men" role="menu" aria-label="Men categories" hidden>
+          <div className="nav-panel" id="roxr-panel-men" role="menu" aria-label="Men categories" hidden>
             <p className="mega-col-head"><i aria-hidden="true" />MEN</p>
             {MEN_CATS.map(cat => <MegaCard key={cat.title} cat={cat} gender="Men" />)}
             <p className="mega-guide">ⓘ FABRIC GUIDE: 180 GSM = LIGHT • 200–220 GSM = MID-HEAVY • 240 GSM = HEAVYWEIGHT</p>
@@ -247,7 +247,7 @@ export default function SiteHeader() {
           <a className="rx-nav-toggle main-nav-toggle" href="/collections/women" data-nav-toggle aria-expanded="false" aria-controls="roxr-panel-women">
             Women <span aria-hidden="true">▾</span>
           </a>
-          <div className="mega-menu nav-panel" id="roxr-panel-women" role="menu" aria-label="Women categories" hidden>
+          <div className="nav-panel" id="roxr-panel-women" role="menu" aria-label="Women categories" hidden>
             <p className="mega-col-head is-active"><i aria-hidden="true" />WOMEN</p>
             {WOMEN_CATS.map(cat => <MegaCard key={cat.title} cat={cat} gender="Women" />)}
             <p className="mega-guide">ⓘ FABRIC GUIDE: 180 GSM = LIGHT • 200–220 GSM = MID-HEAVY • 240 GSM = HEAVYWEIGHT</p>
@@ -255,7 +255,7 @@ export default function SiteHeader() {
         </div>
         <div className="rx-nav-item" data-mega-item data-mega-gender="New">
           <a className="rx-nav-link rx-nav-extra" href="/collections/new-arrivals" data-nav-toggle aria-expanded="false" aria-controls="roxr-panel-new">New Arrivals <span aria-hidden="true">▾</span></a>
-          <div className="mega-menu nav-panel" id="roxr-panel-new" role="menu" aria-label="New arrivals shortcuts" hidden>
+          <div className="nav-panel" id="roxr-panel-new" role="menu" aria-label="New arrivals shortcuts" hidden>
             <a className="mega-card nav-shortcut" href="/collections/new-arrivals"><span className="mega-text"><b>All New Arrivals</b><small>Just landed this season</small></span></a>
             <a className="mega-card nav-shortcut" href="/collections/oversized"><span className="mega-text"><b>Oversized</b><small>Heavyweight fits</small></span></a>
             <a className="mega-card nav-shortcut" href="/collections/crop-top"><span className="mega-text"><b>Crop Tops</b><small>New-season cuts</small></span></a>
@@ -264,7 +264,7 @@ export default function SiteHeader() {
         </div>
         <div className="rx-nav-item" data-mega-item data-mega-gender="Bestsellers">
           <a className="rx-nav-link rx-nav-extra" href="/collections/bestsellers" data-nav-toggle aria-expanded="false" aria-controls="roxr-panel-best">Bestsellers <span aria-hidden="true">▾</span></a>
-          <div className="mega-menu nav-panel" id="roxr-panel-best" role="menu" aria-label="Bestseller shortcuts" hidden>
+          <div className="nav-panel" id="roxr-panel-best" role="menu" aria-label="Bestseller shortcuts" hidden>
             <a className="mega-card nav-shortcut" href="/collections/bestsellers"><span className="mega-text"><b>All Bestsellers</b><small>Most bought pieces</small></span></a>
             <a className="mega-card nav-shortcut" href="/collections/oversized"><span className="mega-text"><b>Oversized</b><small>Crowd favourites</small></span></a>
             <a className="mega-card nav-shortcut" href="/collections/men"><span className="mega-text"><b>Men</b><small>Men's top sellers</small></span></a>
@@ -273,7 +273,7 @@ export default function SiteHeader() {
         </div>
         <div className="rx-nav-item" data-mega-item data-mega-gender="ShopAll">
           <a className="rx-nav-link" href="/collections/all" id="roxr-nav-shop-link" data-nav-toggle aria-expanded="false" aria-controls="roxr-panel-shop">Shop All <span aria-hidden="true">▾</span></a>
-          <div className="mega-menu nav-panel" id="roxr-panel-shop" role="menu" aria-label="Shop all shortcuts" hidden>
+          <div className="nav-panel" id="roxr-panel-shop" role="menu" aria-label="Shop all shortcuts" hidden>
             <a className="mega-card nav-shortcut" href="/collections/all"><span className="mega-text"><b>Shop All</b><small>The full catalogue</small></span></a>
             <a className="mega-card nav-shortcut" href="/collections/men"><span className="mega-text"><b>Men</b><small>Men's collection</small></span></a>
             <a className="mega-card nav-shortcut" href="/collections/women"><span className="mega-text"><b>Women</b><small>Women's collection</small></span></a>
