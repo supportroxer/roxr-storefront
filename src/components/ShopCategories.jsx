@@ -139,7 +139,7 @@ export default function ShopCategories() {
       {mergedCategories.map((category, index) => (
         <a
           className="merged-cat-card"
-          href="#best"
+          href={`/collections/${slugForFilter(category.filter)}`}
           key={category.title}
           aria-label={`${index + 1} of ${mergedCategories.length}: ${category.title}`}
           data-filter={category.filter}

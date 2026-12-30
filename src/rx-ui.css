@@ -50,6 +50,17 @@ body { background: var(--rx-page); color: var(--rx-text); }
 .rx-announcement .announcement-item { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .rx-announcement .divider { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.3); flex: 0 0 auto; }
 .rx-announcement svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+/* Content is ~452px wide at base sizes: below that the third offer clipped
+   inside the scroll strip. Compact sizes keep all three offers visible. */
+@media (max-width: 480px) {
+  .rx-announcement { gap: 6px; padding: 6px 8px; font-size: 11px; letter-spacing: 0; }
+  .rx-announcement .announcement-item { gap: 6px; }
+  .rx-announcement svg { width: 16px; height: 16px; }
+  .rx-announcement .divider { display: none; }
+}
+@media (max-width: 360px) {
+  .rx-announcement svg { display: none; }
+}
 
 /* ---------- Header ---------- */
 .rx-header {
@@ -633,6 +644,27 @@ html[data-roxr-theme='dark'] .final-cta { background: #0b0b0d; color: #ffffff; }
 html[data-roxr-theme='dark'] .full-look h2, html[data-roxr-theme='dark'] .fit-promo h2,
 html[data-roxr-theme='dark'] .social-strip h2, html[data-roxr-theme='dark'] .final-cta h2 { color: #ffffff; }
 html[data-roxr-theme='dark'] .look-card-copy b, html[data-roxr-theme='dark'] .look-card-copy { color: #ffffff; }
+/* Dark contrast: legacy light-theme greys/red leaked into dark mode
+   (.filter active measured 1.04:1, .copyright 2.64:1, red nav 3.96:1). */
+html[data-roxr-theme='dark'] .filter { color: #a7a7ad; }
+html[data-roxr-theme='dark'] .filter.active, html[data-roxr-theme='dark'] .filter:hover { color: #ffffff; border-bottom-color: #ffffff; }
+html[data-roxr-theme='dark'] .copyright, html[data-roxr-theme='dark'] .newsletter small { color: #a7a7ad; }
+html[data-roxr-theme='dark'] .rx-header .rx-nav a[href].active,
+html[data-roxr-theme='dark'] .rx-nav-link.active,
+html[data-roxr-theme='dark'] .roxr-hero-code-pill code,
+html[data-roxr-theme='dark'] .roxr-hero-code-action,
+html[data-roxr-theme='dark'] .roxr-recently-viewed .roxr-view-all,
+html[data-roxr-theme='dark'] .roxr-recently-viewed .roxr-recent-price-strip b,
+html[data-roxr-theme='dark'] .rx-bottom-item.active { color: #ff5f52 !important; }
+/* PDP page mode: legacy .product-page{color:#171715} forced near-black
+   title/price text onto the dark page (invisible in dark mode). */
+html[data-roxr-theme='dark'] .product-page { color: var(--rx-text); }
+html[data-roxr-theme='dark'] .product-detail p,
+html[data-roxr-theme='dark'] .detail-price-row span,
+html[data-roxr-theme='dark'] .detail-fit-copy { color: #a7a7ad; }
+html[data-roxr-theme='dark'] .detail-promo { background: #22301f; color: #d7ecd0; border-left-color: #7fae6d; }
+html[data-roxr-theme='dark'] .eyebrow,
+html[data-roxr-theme='dark'] .detail-buy p { color: #a7a7ad; }
 @media (min-width: 768px) { .rx-bottom-nav { display: none; } }
 
 /* ---------- Unified product cards + desktop grids ---------- */

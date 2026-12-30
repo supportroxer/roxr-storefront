@@ -272,7 +272,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
         // roxr:products-loaded listener re-invokes openProductFromHash).
         // Only declare not-found once the catalogue itself has loaded.
         if(!(window.ROXRStore?.getProducts?.()||[]).length)return false;
-        detailRoot.innerHTML='<div class="product-notfound"><p class="eyebrow">404</p><h2>Product not found.</h2><p>This piece may have moved or sold out.</p><a class="button button-dark" href="/#best">CONTINUE SHOPPING</a></div>';
+        detailRoot.innerHTML='<div class="product-notfound"><p class="eyebrow">404</p><h2>Product not found.</h2><p>This piece may have moved or sold out.</p><a class="button button-dark" href="/collections/all">CONTINUE SHOPPING</a></div>';
         document.title='Product not found - ROXR';
       }
       return false;
@@ -322,7 +322,7 @@ import { SIZE_ORDER, chartRowsForDisplay, convertMeasurement, getSizeChart, reco
   })).catch(error=>console.warn('Password recovery could not start:',error));
   document.addEventListener('click',async e=>{
     if(e.target.closest('[data-account-logout]')) { authClient().then(client=>client.auth.signOut()).then(()=>{window.ROXRStore?.clearSaved?.();return startPage.account()}).catch(error=>note(error.message)); return; }
-    if(e.target.closest('[data-feature="shop"]')){e.preventDefault();overlay.click();document.querySelector('#best')?.scrollIntoView({behavior:'smooth'});return}
+    if(e.target.closest('[data-feature="shop"]')){e.preventDefault();overlay.click();const bestSection=document.querySelector('#best');if(bestSection)bestSection.scrollIntoView({behavior:'smooth'});else location.assign('/collections/all');return}
     const trackOrder=e.target.closest('[data-track-order]');if(trackOrder&&trackOrder.dataset.trackOrder){e.preventDefault();startPage.track();const field=content.querySelector('[name="order"]');if(field)field.value=trackOrder.dataset.trackOrder;return}
     const cancel=e.target.closest('[data-cancel-order]');if(cancel){e.preventDefault();const reference=cancel.dataset.cancelOrder;if(!reference)return;if(!confirm(`Cancel order ${reference}?`))return;cancel.disabled=true;try{const client=await authClient();await callFunction(client,'cancel-order',{reference});await startPage.account();note('Order cancelled. Reserved stock has been released.')}catch(error){note(error.message);cancel.disabled=false}return}
     const authTab=e.target.closest('[data-auth-tab]'); if(authTab){e.preventDefault();showAuthPanel(authTab.dataset.authTab);return}

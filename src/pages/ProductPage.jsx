@@ -30,7 +30,7 @@ export default function ProductPage() {
           <nav className="product-breadcrumb" aria-label="Breadcrumb">
             <a href="/">Home</a>
             <span aria-hidden="true">›</span>
-            <a href="/#best">Shop</a>
+            <a href="/collections/all">Shop</a>
             <span aria-hidden="true">›</span>
             <span aria-current="page" data-breadcrumb-product>Product</span>
           </nav>

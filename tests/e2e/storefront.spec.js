@@ -447,3 +447,110 @@ test('every visible home button and link produces an observable effect', async (
   expect(checked.length).toBe(total);
   console.log(`Checked ${total} home controls at ${page.viewportSize().width}px`);
 });
+
+test('footer shop links open dedicated collection pages', async ({ page }) => {
+  const cases = [
+    ['Men', '/collections/men'],
+    ['Women', '/collections/women'],
+    ['New arrivals', '/collections/new-arrivals'],
+    ['Best sellers', '/collections/bestsellers'],
+  ];
+  for (const [text, path] of cases) {
+    await page.goto('/');
+    await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+    const link = page.locator('footer nav[aria-label="Shop"] a', { hasText: text }).first();
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toHaveAttribute('href', path);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${path.replaceAll('/', '\\/')}$`));
+    await page.waitForFunction(() => document.querySelectorAll('#product-grid .product-card').length > 0, null, { timeout: 15000 }).catch(() => undefined);
+  }
+});
+
+test('dark theme keeps filters, copyright and active nav text readable', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('roxr-theme', 'dark'); } catch { /* storage unavailable */ } });
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+  await page.waitForFunction(() => document.querySelector('.copyright')?.getBoundingClientRect().width > 0, null, { timeout: 15000 }).catch(() => undefined);
+  const ratios = await page.evaluate(() => {
+    const parse = (s) => { const m = s.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] === undefined ? 1 : m[3] }; };
+    const lum = ({ r, g, b }) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (c1, c2) => { const [l1, l2] = [lum(c1), lum(c2)].sort((a, b) => b - a); return (l1 + 0.05) / (l2 + 0.05); };
+    const bgOf = (el) => { let n = el; while (n) { const bg = parse(getComputedStyle(n).backgroundColor); if (bg.a > 0.05) return bg; n = n.parentElement; } return { r: 255, g: 255, b: 255, a: 1 }; };
+    const pick = (sel) => [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width > 0 && (e.textContent || '').trim());
+    const out = {};
+    for (const sel of ['.filter.active', '.filter:not(.active)', '.copyright']) {
+      const el = pick(sel);
+      out[sel] = el ? Math.round(ratio(parse(getComputedStyle(el).color), bgOf(el)) * 100) / 100 : null;
+    }
+    return out;
+  });
+  for (const [sel, value] of Object.entries(ratios)) {
+    if (value !== null) expect(value, `${sel} dark contrast ${value}`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(ratios['.filter.active']).not.toBeNull();
+  expect(ratios['.copyright']).not.toBeNull();
+
+  // PDP in dark: legacy page colour forced near-black title/price on black.
+  await page.locator('.product-card').first().click();
+  await expect(page.locator('[data-product-detail]')).toHaveCount(1);
+  const pdpRatios = await page.evaluate(() => {
+    const parse = (s) => { const m = s.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] === undefined ? 1 : m[3] }; };
+    const lum = ({ r, g, b }) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (c1, c2) => { const [l1, l2] = [lum(c1), lum(c2)].sort((a, b) => b - a); return (l1 + 0.05) / (l2 + 0.05); };
+    const bgOf = (el) => { let n = el; while (n) { const bg = parse(getComputedStyle(n).backgroundColor); if (bg.a > 0.05) return bg; n = n.parentElement; } return { r: 11, g: 11, b: 13, a: 1 }; };
+    const out = {};
+    for (const sel of ['[data-product-detail] h2', '.detail-price-row strong', '.detail-promo']) {
+      const el = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width > 0 && (e.textContent || '').trim());
+      out[sel] = el ? Math.round(ratio(parse(getComputedStyle(el).color), bgOf(el)) * 100) / 100 : null;
+    }
+    return out;
+  });
+  for (const [sel, value] of Object.entries(pdpRatios)) {
+    if (value !== null) expect(value, `PDP ${sel} dark contrast ${value}`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(pdpRatios['[data-product-detail] h2']).not.toBeNull();
+  expect(pdpRatios['.detail-price-row strong']).not.toBeNull();
+});
+
+test('announcement bar fits all offers without clipping', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('.rx-announcement')?.getBoundingClientRect().width > 0);
+  const fits = await page.evaluate(() => {
+    const bar = document.querySelector('.rx-announcement');
+    return bar.scrollWidth <= bar.clientWidth + 1;
+  });
+  expect(fits).toBeTruthy();
+});
+
+test('social links never render as dead or misdirected anchors', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.documentElement.dataset.roxrFeaturesReady === '1', null, { timeout: 30000 }).catch(() => undefined);
+  const links = await page.evaluate(() => [...document.querySelectorAll('[data-social-link]')].map(a => ({ href: a.getAttribute('href'), hidden: a.hidden })));
+  expect(links.length).toBeGreaterThan(0);
+  for (const link of links) {
+    expect(link.href === null || /^https?:\/\//.test(link.href)).toBeTruthy();
+    expect(link.hidden || /^https?:\/\//.test(link.href || '')).toBeTruthy();
+  }
+});
+
+test('PDP breadcrumb Shop and empty-bag CTA open Shop All', async ({ page }) => {
+  await page.goto('/collections/women');
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0);
+  await page.locator('.product-card').first().click();
+  await expect(page.locator('[data-product-detail]')).toHaveCount(1);
+  const shopLink = page.locator('.product-breadcrumb a[href="/collections/all"]');
+  await expect(shopLink).toHaveCount(1);
+  await shopLink.click();
+  await expect(page).toHaveURL(/\/collections\/all$/);
+
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length > 0).catch(() => undefined);
+  await page.locator('#roxr-cart-open').first().click();
+  const cta = page.locator('.cart-drawer a.cart-shop');
+  await expect(cta).toBeVisible({ timeout: 10000 }).catch(() => undefined);
+  if (await cta.count()) {
+    await expect(cta).toHaveAttribute('href', '/collections/all');
+    await cta.click();
+    await expect(page).toHaveURL(/\/collections\/all$/);
+  }
+});

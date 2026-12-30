@@ -39,7 +39,7 @@ export default function NewArrivals() {
           const discount = cmp > pricePaise ? Math.round((1 - pricePaise / cmp) * 100) : 0;
           const image = (Array.isArray(product.images) && product.images[0]) || product.image || '';
           return (
-            <a className="category-tile" href="#best" key={product.id} aria-label={product.name} onClick={(e) => openProduct(e, product.id)}>
+            <a className="category-tile" href={product.slug ? `/products/${product.slug}` : '#best'} key={product.id} aria-label={product.name} onClick={(e) => openProduct(e, product.id)}>
               <span className="category-tile-image">
                 <Picture name={image} alt={product.name} sizes="(max-width: 767px) 45vw, 300px" width={640} eager />
               </span>
