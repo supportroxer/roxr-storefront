@@ -1543,7 +1543,7 @@ body:has(.drawer.open) .support-bubble { display: none; }
 /* Typography: display tracking at most -.02em, readable minimum sizes. */
 .hero h1, .fabric-story h2, .oversized-banner h2, .why-roxr h2, .final-cta h2,
 .shop-categories-heading h2, .category-hero-copy > strong, .collection-feature-copy h2,
-.detail-buy h2, .detail-related-heading h3, .shop-category-title h3, .look-card-copy b,
+.detail-buy h1, .detail-related-heading h3, .shop-category-title h3, .look-card-copy b,
 .section-heading h2, .mega-feature > b { letter-spacing: -0.02em; }
 .hero h1 { line-height: 1; }
 .category-hero-copy > strong, .fabric-story h2, .oversized-banner h2, .why-roxr h2, .final-cta h2 { line-height: 1; }

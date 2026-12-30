@@ -500,7 +500,7 @@ test('dark theme keeps filters, copyright and active nav text readable', async (
     const ratio = (c1, c2) => { const [l1, l2] = [lum(c1), lum(c2)].sort((a, b) => b - a); return (l1 + 0.05) / (l2 + 0.05); };
     const bgOf = (el) => { let n = el; while (n) { const bg = parse(getComputedStyle(n).backgroundColor); if (bg.a > 0.05) return bg; n = n.parentElement; } return { r: 11, g: 11, b: 13, a: 1 }; };
     const out = {};
-    for (const sel of ['[data-product-detail] h2', '.detail-price-row strong', '.detail-promo']) {
+    for (const sel of ['[data-product-detail] h1', '.detail-price-row strong', '.detail-promo']) {
       const el = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width > 0 && (e.textContent || '').trim());
       out[sel] = el ? Math.round(ratio(parse(getComputedStyle(el).color), bgOf(el)) * 100) / 100 : null;
     }
@@ -509,7 +509,7 @@ test('dark theme keeps filters, copyright and active nav text readable', async (
   for (const [sel, value] of Object.entries(pdpRatios)) {
     if (value !== null) expect(value, `PDP ${sel} dark contrast ${value}`).toBeGreaterThanOrEqual(4.5);
   }
-  expect(pdpRatios['[data-product-detail] h2']).not.toBeNull();
+  expect(pdpRatios['[data-product-detail] h1']).not.toBeNull();
   expect(pdpRatios['.detail-price-row strong']).not.toBeNull();
 });
 
